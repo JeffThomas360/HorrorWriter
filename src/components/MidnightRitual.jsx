@@ -270,20 +270,11 @@ function MidnightRitual() {
   }
 
   return (
-    <div id="midnight-ritual" className="midnight-ritual relative border border-[var(--color-upside)] bg-[var(--color-void)] p-6 my-10 overflow-hidden shadow-[0_0_30px_rgba(25,165,184,0.15)]">
-      {/* CRT Scanline Overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-15"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(0deg, rgba(25,165,184,0.1) 0px, rgba(25,165,184,0.1) 1px, transparent 1px, transparent 3px)',
-          backgroundSize: '100% 3px'
-        }}
-      />
-
+    <div id="midnight-ritual" className="midnight-ritual relative border border-[var(--color-upside)] bg-[var(--color-void)] p-6 my-10">
       {/* Terminal Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-4 mb-5">
         <div className="flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-ember)] shadow-[0_0_10px_var(--color-ember)] animate-pulse" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-ember)]" />
           <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-upside)] font-bold">
             The Midnight Ritual · weekly writing prompt
           </span>
@@ -305,7 +296,7 @@ function MidnightRitual() {
               title={idx === 0 ? "This week's prompt" : `Prompt from ${idx} ${idx === 1 ? 'week' : 'weeks'} ago, still open`}
               className={`font-mono text-xs px-3 py-2 min-h-[36px] border transition-all cursor-pointer ${
                 activeChannelIndex === idx
-                  ? 'bg-[var(--color-upside)] text-[var(--color-void)] border-[var(--color-upside)] font-black shadow-[0_0_10px_rgba(25,165,184,0.3)]'
+                  ? 'bg-[var(--color-upside)] text-[var(--color-void)] border-[var(--color-upside)] font-black'
                   : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'
               }`}
             >
@@ -357,7 +348,7 @@ function MidnightRitual() {
           <button
             type="button"
             onClick={() => setIsWriting(!isWriting)}
-            className="border border-[var(--color-upside)] text-[var(--color-upside)] font-mono text-xs uppercase px-5 py-3 tracking-wider shadow-[0_0_20px_rgba(25,165,184,0.25)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] transition-all cursor-pointer text-center font-bold"
+            className="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-5 py-3 tracking-wider hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-all cursor-pointer text-center font-bold"
           >
             {isWriting ? 'Close the editor' : 'Write your response'}
           </button>

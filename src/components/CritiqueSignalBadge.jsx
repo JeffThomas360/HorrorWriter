@@ -5,7 +5,7 @@ export default function CritiqueSignalBadge({ currentBookVersion = 1, commentBoo
 
   let bars = '||||'
   let label = `SIG 100% (v${comVer})`
-  let colorClass = 'text-[var(--color-upside)] border-[var(--color-upside)] shadow-[0_0_8px_rgba(25,165,184,0.3)]'
+  let colorClass = 'text-[var(--color-upside)] border-[var(--color-upside)]'
 
   if (delta === 1) {
     bars = '||| '

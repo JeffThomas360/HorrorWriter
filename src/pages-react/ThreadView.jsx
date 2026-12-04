@@ -582,7 +582,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
             </h1>
           )}
           <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-            <span className="w-1 h-1 rounded-full bg-red-800 animate-pulse"></span>
+            <span className="w-1 h-1 rounded-full bg-red-800"></span>
             {activeReadersCount} {activeReadersCount === 1 ? 'writer reading' : 'writers reading'}
           </span>
         </div>
