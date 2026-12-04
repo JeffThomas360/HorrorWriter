@@ -6,12 +6,9 @@
 
 export const SITE_DESCRIPTION = 'A community for serious horror writers: publish stories in The Library, get real critique in The Crypt, and write to dark-fiction prompts.';
 
-// The site's own subreddit (created by Jeff 2026-11-13). The site only links out to it:
-// Reddit no longer lets outside sites pull posts (RSS ended 2026-11-13, API closed to new apps).
-// SUBREDDIT_URL is the canonical address, listed as the Organization's `sameAs` so search
-// engines tie the two together. Visitors are sent to old.reddit, Jeff's choice.
-export const SUBREDDIT_URL = 'https://www.reddit.com/r/HorrorWriterOrg/';
-export const SUBREDDIT_VISIT_URL = 'https://old.reddit.com/r/HorrorWriterOrg/';
+// The site's own Bluesky profile (the domain is the handle, proved by the _atproto TXT
+// record). Linked in the footer and listed as the Organization's `sameAs`.
+export const BLUESKY_URL = 'https://bsky.app/profile/horrorwriter.org';
 
 /**
  * Build a meta description from free text (a story lede, a bio, a series blurb).
@@ -51,7 +48,7 @@ export function buildWebSiteSchema({ url = 'https://horrorwriter.org', name = 'H
         '@id': `${url}/#organization`,
         name: 'Horror Writer',
         url,
-        sameAs: [SUBREDDIT_URL],
+        sameAs: [BLUESKY_URL],
         logo: {
           '@type': 'ImageObject',
           url: `${url}/og.png`,
@@ -182,7 +179,7 @@ export function buildCreativeWorkSeriesSchema({ url, name, description }) {
   }
 }
 
-const xmlEscape = (s) => String(s)
+export const xmlEscape = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 
@@ -191,12 +188,5 @@ export function buildSitemapXml(urls) {
     `<url><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`
   ).join('')
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`
-}
-
-export function buildSitemapIndexXml(sitemaps) {
-  const body = sitemaps.map(({ loc, lastmod }) =>
-    `<sitemap><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</sitemap>`
-  ).join('')
-  return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</sitemapindex>`
 }
 
