@@ -10,6 +10,7 @@ const PAGES = [
   ['The Crypt', '/forum/'],
   ['Writing Prompts', '/prompts/'],
   ['Needs a First Reader', '/first-reader/'],
+  ['About', '/about/'],
   ['House Rules', '/rules/'],
   ['Help', '/help/'],
   ['Transparency Log', '/transparency/'],

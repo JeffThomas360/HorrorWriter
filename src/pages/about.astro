@@ -1,0 +1,115 @@
+---
+// /about/: what the site is and why it exists. The "why" and the questions used to
+// sit on the home page; they moved here so the home page can lead with the Ritual.
+import MainLayout from '../layouts/MainLayout.astro';
+import StructuredData from '../components/StructuredData.astro';
+import { buildFAQSchema, buildBreadcrumbSchema } from '../lib/seo';
+
+const faqs = [
+  {
+    question: "What is Horror Writer?",
+    answer: "Horror Writer (horrorwriter.org) is an independent circle and community for serious dark fiction authors. It offers constructive critique in The Crypt, retro VHS cassette publishing in The Library, and sensory flash fiction writing challenges."
+  },
+  {
+    question: "Who owns the copyright to stories published on Horror Writer?",
+    answer: "You retain 100% of your copyright. By publishing on Horror Writer, you only grant a non-exclusive display license to show your work to members. You can edit your stories at any time."
+  },
+  {
+    question: "How does critique work in The Crypt?",
+    answer: "Members critique under the core rule: 'Critique the art, respect the author.' Post a thread or enter a Midnight Ritual, and other writers reply with critique right in the thread."
+  },
+  {
+    question: "What is The Midnight Ritual writing challenge?",
+    answer: "The Midnight Ritual is a horror writing prompt released once a week. Write up to 2,000 words right on the home page. Sign in to save your draft to your account, where only you can see it."
+  }
+];
+
+const WHY = [
+  {
+    ic: 'I.',
+    label: 'No algorithm',
+    body: 'Chronological. Hand-curated. The best work rises because readers say so — not because a feed decided.',
+  },
+  {
+    ic: 'II.',
+    label: 'Real critique',
+    body: 'A Critique Code every member agrees to. Praise is cheap; we deal in useful. Cruelty is shown the door.',
+  },
+  {
+    ic: 'III.',
+    label: 'No ads. Ever.',
+    body: 'Run by hand, not by advertisers. Your attention is not for sale. Your work is not the product.',
+  },
+];
+
+const faqSchema = buildFAQSchema(faqs);
+const breadcrumbSchema = buildBreadcrumbSchema([
+  { name: 'Home', url: 'https://horrorwriter.org/' },
+  { name: 'About', url: 'https://horrorwriter.org/about/' },
+]);
+
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL;
+const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0] + '-auth-token' : null;
+---
+
+<MainLayout
+  title="About Horror Writer — A Community for Horror Fiction Writers"
+  description="What Horror Writer is and how it works: no algorithm, real critique under a shared code, no ads, and you keep the rights to everything you write."
+>
+  <StructuredData data={faqSchema} />
+  <StructuredData data={breadcrumbSchema} />
+
+  <div class="max-w-3xl mx-auto mt-8">
+    <h1 class="title text-4xl font-serif font-black mb-6">About Horror Writer</h1>
+    <p class="font-serif text-lg text-[var(--color-text-secondary)] leading-relaxed mb-12">
+      A free circle for horror writers. Answer a weekly prompt, post your pages
+      for honest critique, and read what other writers left in the dark.
+    </p>
+
+    <section class="mb-12">
+      <h2 class="text-2xl font-serif font-black mb-6">Why we're different</h2>
+      {WHY.map((w) => (
+        <div class="border-t border-[var(--color-line)] py-5">
+          <h3 class="text-lg font-serif font-bold text-[var(--color-text-primary)] mb-2">{w.label}</h3>
+          <p class="font-serif text-base text-[var(--color-text-secondary)] leading-relaxed">{w.body}</p>
+        </div>
+      ))}
+    </section>
+
+    <section class="mb-12">
+      <h2 class="text-2xl font-serif font-black mb-6">Questions, answered</h2>
+      {faqs.map((faq) => (
+        <div class="border-t border-[var(--color-line)] py-5">
+          <h3 class="text-lg font-serif font-bold text-[var(--color-text-primary)] mb-2">{faq.question}</h3>
+          <p class="font-serif text-base text-[var(--color-text-secondary)] leading-relaxed">{faq.answer}</p>
+        </div>
+      ))}
+    </section>
+
+    <!-- Rendered visible from the server; the inline script hides it for members. -->
+    <section id="about-join" class="border-t border-[var(--color-line)] pt-10 mb-8">
+      <h2 class="text-2xl font-serif font-black mb-3">Pull up a chair. Bring your pages.</h2>
+      <p class="font-serif text-base text-[var(--color-text-secondary)] mb-6">
+        No cost. No algorithm deciding who sees you. Just other writers and a blank page.
+      </p>
+      <button id="cta-join-closing" class="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-6 py-3.5 tracking-wider hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-colors cursor-pointer">
+        Join free and start writing
+      </button>
+    </section>
+    <script is:inline define:vars={{ sessionKey }}>
+      try {
+        if (sessionKey && localStorage.getItem(sessionKey)) {
+          document.getElementById('about-join')?.classList.add('hidden');
+        }
+      } catch (e) {
+        // The invitation simply stays.
+      }
+    </script>
+  </div>
+</MainLayout>
+
+<script>
+  document.getElementById('cta-join-closing')?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('open-signin', { detail: { mode: 'signup' } }));
+  });
+</script>

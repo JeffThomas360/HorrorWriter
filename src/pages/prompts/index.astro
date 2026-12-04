@@ -3,6 +3,7 @@ export const prerender = false;
 
 import MainLayout from '../../layouts/MainLayout.astro';
 import StructuredData from '../../components/StructuredData.astro';
+import VoidWhispers from '../../components/VoidWhispers.jsx';
 import { fetchPromptArchive, OPEN_PROMPTS } from '../../lib/promptArchive';
 import { buildBreadcrumbSchema } from '../../lib/seo';
 import { threadPath, promptCardPath, absoluteUrl } from '../../lib/urls';
@@ -80,5 +81,10 @@ const shareLinks = (p) => shareTargets({
         ))}
       </ol>
     )}
+  </div>
+
+  <!-- Story seeds: one-paragraph premises to start from. Moved here from the home page. -->
+  <div class="mt-16">
+    <VoidWhispers client:load />
   </div>
 </MainLayout>
