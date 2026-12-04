@@ -6,7 +6,7 @@ import ReportModal from '../components/ReportModal'
 import AppealButton from '../components/AppealButton'
 import CommunityGuidelines from '../components/CommunityGuidelines'
 import InlineModControls from '../components/mod/InlineModControls'
-import MarkdownEditor from '../components/MarkdownEditor'
+import MarkdownEditor from '../components/LazyMarkdownEditor'
 import RitualEntryActions, { EditedMarker, RestoredMarker } from '../components/RitualEntryActions'
 import RitualRevisionPanel, { StartRevision } from '../components/RitualRevisionPanel'
 import { fetchRevisionPlaceholders } from '../lib/ritualRevision'
@@ -19,6 +19,9 @@ import { isMissingRow } from '../lib/loadFailure'
 import KindleReader, { useKindlePrefs } from '../components/KindleReader'
 import { authorLabel, isTombstone, TOMBSTONE_TEXT } from '../lib/storyHelpers'
 import { categorySidebarLabel } from '../lib/forumCategories'
+import ShareBar from '../components/ShareBar'
+import { promptShareTitle } from '../lib/share'
+import { threadPath } from '../lib/urls'
 
 const PAGE_SIZE = 15
 
@@ -579,7 +582,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
             </h1>
           )}
           <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-            <span className="w-1 h-1 rounded-full bg-red-800 animate-pulse"></span>
+            <span className="w-1 h-1 rounded-full bg-red-800"></span>
             {activeReadersCount} {activeReadersCount === 1 ? 'writer reading' : 'writers reading'}
           </span>
         </div>
@@ -635,6 +638,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
           <p className="font-serif italic text-sm text-[var(--color-text-primary)] leading-relaxed">
             &ldquo;{thread.ritual_prompts.body}&rdquo;
           </p>
+          <ShareBar path={threadPath(thread.id)} title={promptShareTitle(thread.ritual_prompts.body)} />
         </div>
       )}
 

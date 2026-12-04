@@ -330,7 +330,7 @@ function Forum() {
           {/* Users Online */}
           <div className="vintage-card p-4">
             <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ember)] animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ember)]"></span>
               Writers Online ({writersOnline.length})
             </h4>
             <div className="flex flex-wrap gap-2">
@@ -385,7 +385,7 @@ function Forum() {
                       onClick={() => setActivePromptId(sub.id)}
                       className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-[var(--color-upside)] text-[var(--color-void)] border-[var(--color-upside)] font-black shadow-[0_0_10px_rgba(25,165,184,0.3)]'
+                          ? 'bg-[var(--color-upside)] text-[var(--color-void)] border-[var(--color-upside)] font-black'
                           : 'border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-white'
                       }`}
                     >
@@ -401,7 +401,7 @@ function Forum() {
                 if (!cur) return null
                 const count = promptEntryCount(cur.promptId)
                 return (
-                  <div className="vintage-card p-5 border-l-4 border-l-[var(--color-upside)] mb-6 bg-[var(--color-void)] shadow-[0_0_20px_rgba(25,165,184,0.1)]">
+                  <div className="vintage-card p-5 border-l-4 border-l-[var(--color-upside)] mb-6 bg-[var(--color-void)]">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <span className="font-mono text-xs uppercase tracking-widest text-[var(--color-upside)] font-bold">
                         ◈ {cur.slotLabel}

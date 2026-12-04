@@ -9,11 +9,9 @@ import {
   buildFAQSchema,
   buildBreadcrumbSchema,
   buildArticleSchema,
-  buildSitemapIndexXml,
   metaDescription,
   SITE_DESCRIPTION,
-  SUBREDDIT_URL,
-  SUBREDDIT_VISIT_URL
+  BLUESKY_URL
 } from './seo'
 
 describe('metaDescription', () => {
@@ -52,14 +50,10 @@ describe('buildWebSiteSchema', () => {
     expect(result['@graph'][1]).toMatchObject({ '@type': 'Organization', name: 'Horror Writer' })
   })
 
-  it('lists the subreddit as the Organization sameAs', () => {
-    const org = buildWebSiteSchema({})['@graph'][1]
-    expect(org.sameAs).toEqual(['https://www.reddit.com/r/HorrorWriterOrg/'])
-  })
-
-  it('sends visitors to the same subreddit on old.reddit', () => {
-    expect(SUBREDDIT_VISIT_URL).toBe('https://old.reddit.com/r/HorrorWriterOrg/')
-    expect(new URL(SUBREDDIT_VISIT_URL).pathname).toBe(new URL(SUBREDDIT_URL).pathname)
+  it('lists the Bluesky profile as the Organization sameAs', () => {
+    const org = buildWebSiteSchema({})['@graph'].find((n) => n['@type'] === 'Organization')
+    expect(org.sameAs).toEqual(['https://bsky.app/profile/horrorwriter.org'])
+    expect(BLUESKY_URL).toBe(org.sameAs[0])
   })
 })
 
@@ -179,19 +173,6 @@ describe('buildBreadcrumbSchema', () => {
       name: 'Library',
       item: 'https://horrorwriter.org/library'
     })
-  })
-})
-
-describe('buildSitemapIndexXml', () => {
-  it('builds a sitemapindex with loc and lastmod', () => {
-    const xml = buildSitemapIndexXml([
-      { loc: 'https://horrorwriter.org/sitemap-stories.xml', lastmod: '2026-09-07T00:00:00Z' }
-    ])
-    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>')
-    expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
-    expect(xml).toContain('<loc>https://horrorwriter.org/sitemap-stories.xml</loc>')
-    expect(xml).toContain('<lastmod>2026-09-07T00:00:00Z</lastmod>')
-    expect(xml).toContain('</sitemapindex>')
   })
 })
 

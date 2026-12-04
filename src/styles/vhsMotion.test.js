@@ -4,28 +4,15 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const GLOBAL_CSS = join(__dirname, 'global.css')
+const css = () => readFileSync(join(__dirname, 'global.css'), 'utf8')
+const layout = () => readFileSync(join(__dirname, '..', 'layouts', 'MainLayout.astro'), 'utf8')
 
-describe('VHS Phase 5 motion set piece', () => {
-  const css = () => readFileSync(GLOBAL_CSS, 'utf8')
-
-  it('defines vhs-signal-lock and vhs-signal-sweep classes', () => {
-    const src = css()
-    expect(src).toMatch(/\.vhs-signal-lock/)
-    expect(src).toMatch(/\.vhs-signal-sweep/)
-  })
-
-  it('defines vhsSignalBloom and vhsSweepDown keyframe animations', () => {
-    const src = css()
-    expect(src).toMatch(/@keyframes\s+vhsSignalBloom/)
-    expect(src).toMatch(/@keyframes\s+vhsSweepDown/)
-  })
-
-  it('disables motion completely under prefers-reduced-motion media query', () => {
-    const src = css()
-    expect(src).toMatch(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/)
-    expect(src).toMatch(/\.vhs-signal-lock/)
-    expect(src).toMatch(/animation:\s*none\s*!important/)
+// The VHS page-load sweep, scanlines and glows were removed in the simplification pass.
+// These keep them from drifting back in.
+describe('no VHS motion or overlays', () => {
+  it('has no signal-lock sweep in the stylesheet or the layout', () => {
+    expect(css()).not.toMatch(/vhs-signal|vhsSignalBloom|vhsSweepDown|vhs-scanlines/)
+    expect(layout()).not.toMatch(/vhs-signal/)
   })
 
   it('stops animate-pulse under prefers-reduced-motion', () => {
