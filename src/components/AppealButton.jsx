@@ -15,7 +15,7 @@ export default function AppealButton({ modActionId, targetType }) {
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="text-xs uppercase border border-[var(--color-line)] hover:border-[var(--color-bone)] px-2 py-0.5 text-[var(--color-ash)] cursor-pointer">
+      <button onClick={() => setOpen(true)} className="text-xs border border-[var(--color-line)] hover:border-[var(--color-bone)] px-2 py-0.5 text-[var(--color-ash)] cursor-pointer">
         Appeal this
       </button>
     )
@@ -49,7 +49,7 @@ export default function AppealButton({ modActionId, targetType }) {
         rows={3}
         className="bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-ember)] outline-none"
       />
-      <button onClick={handleSubmit} disabled={busy} className="self-start bg-[var(--color-blood)] hover:bg-[var(--color-ember)] px-4 py-2 font-mono text-xs uppercase text-white cursor-pointer disabled:opacity-50 transition-colors">
+      <button onClick={handleSubmit} disabled={busy} className="self-start bg-[var(--color-blood)] hover:bg-[var(--color-ember)] px-4 py-2 font-mono text-xs text-white cursor-pointer disabled:opacity-50 transition-colors">
         {busy ? 'Submitting…' : 'Submit Appeal'}
       </button>
     </div>

@@ -75,7 +75,7 @@ function Profile() {
   if (!profile) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40vh]">
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-text-secondary)] animate-pulse">Loading profile…</p>
+        <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading profile…</p>
       </div>
     )
   }
@@ -190,7 +190,7 @@ function Profile() {
       <KeptRitualEntries />
       <div className="flex justify-between items-center mb-8 border-b border-[var(--color-line)] pb-6">
         <div>
-          <span className="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-text-secondary)] mb-2">Your Account</span>
+          <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Your Account</span>
           <h2 className="title text-3xl font-serif font-black">Edit <em className="italic text-[var(--color-accent-crimson)] font-serif">profile</em></h2>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
@@ -210,7 +210,7 @@ function Profile() {
         <ProfileHead profile={profile} />
         <div className="text-right flex flex-col gap-2 items-center sm:items-end">
           {joinedFmt && <p className="font-mono text-xs text-[var(--color-text-secondary)]">Joined {joinedFmt}</p>}
-          <label className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs uppercase px-4 py-2 cursor-pointer transition-colors text-center inline-block">
+          <label className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs px-4 py-2 cursor-pointer transition-colors text-center inline-block">
             {uploading ? 'Uploading…' : 'Change Avatar'}
             <input
               type="file"
@@ -278,7 +278,7 @@ function Profile() {
         <div className="flex items-center gap-4 mt-4 border-t border-[var(--color-line)] pt-6">
           <button 
             type="submit" 
-            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs uppercase px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
+            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
             disabled={saving}
           >
             {saving ? 'Saving…' : 'Save Changes'}
@@ -293,7 +293,7 @@ function Profile() {
 
       {/* ── Passkeys ── */}
       <div className="mt-16 border-t border-[var(--color-line)] pt-12">
-        <span className="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-text-secondary)] mb-2">Security</span>
+        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Security</span>
         <h3 className="text-xl font-serif font-black mb-4">Fast <em className="italic text-[var(--color-accent-crimson)] font-serif">sign-in</em></h3>
         <p className="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed mb-6">
           Passkeys let you sign in with Face ID, Touch ID, your device PIN — or your Bitwarden vault. No email needed.
@@ -337,7 +337,7 @@ function Profile() {
 
         <button
           type="button"
-          className="border border-[var(--color-line)] hover:border-white font-mono text-xs uppercase px-4 py-2 cursor-pointer transition-colors mb-6"
+          className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 cursor-pointer transition-colors mb-6"
           disabled={enrollingPasskey}
           onClick={onAddPasskey}
         >
@@ -349,7 +349,7 @@ function Profile() {
         </p>
 
         <details className="mt-8 border border-[var(--color-line)] bg-neutral-900/10 p-4 font-serif text-xs leading-relaxed max-w-xl">
-          <summary className="font-bold cursor-pointer hover:text-[var(--color-accent-crimson)] uppercase font-mono tracking-wider text-xs">Using a password manager?</summary>
+          <summary className="font-bold cursor-pointer hover:text-[var(--color-accent-crimson)] font-mono text-xs">Using a password manager?</summary>
           <div className="mt-4 flex flex-col gap-3 text-[var(--color-text-secondary)]">
             <p>
               To save it to a password manager instead of this device:
@@ -383,7 +383,7 @@ function Field({ label, hint, children }) {
   const id = useId()
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-xs font-mono text-[var(--color-text-secondary)] uppercase">{label}</label>
+      <label htmlFor={id} className="text-xs font-mono text-[var(--color-text-secondary)]">{label}</label>
       {cloneElement(children, { id })}
       {hint && <span className="font-mono text-xs text-[var(--color-text-secondary)] leading-relaxed mt-1">{hint}</span>}
     </div>

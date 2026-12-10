@@ -3,7 +3,7 @@ import { searchUsers, fetchActiveSanctions } from '../../lib/modActions'
 import { isPermanentBan } from '../../lib/moderation'
 import UserModProfile from './UserModProfile'
 
-const GHOST = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs uppercase tracking-wider text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
+const GHOST = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
 const FIELD = 'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none'
 
 /**
@@ -77,7 +77,7 @@ export default function SanctionsTab() {
 
         {results && (
           <div>
-            <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] mb-2">Results ({results.length})</h4>
+            <h4 className="font-mono text-xs text-[var(--color-ash)] mb-2">Results ({results.length})</h4>
             {results.length === 0 ? (
               <p className="text-sm text-[var(--color-ash)] italic font-serif">No matching users.</p>
             ) : (
@@ -94,11 +94,11 @@ export default function SanctionsTab() {
         )}
 
         <div>
-          <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] mb-2">
+          <h4 className="font-mono text-xs text-[var(--color-ash)] mb-2">
             Currently sanctioned ({roster.length})
           </h4>
           {rosterLoading ? (
-            <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading…</p>
+            <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
           ) : roster.length === 0 ? (
             <p className="text-sm text-[var(--color-ash)] italic font-serif">Nobody is currently suspended.</p>
           ) : (

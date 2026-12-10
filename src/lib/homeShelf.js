@@ -12,7 +12,7 @@ export function storyTiles(rows) {
     const minutes = readMinutes(s.content)
     const handle = s.profiles?.handle
     return {
-      tag: minutes ? `▸ STORY · ${minutes} MIN READ` : '▸ STORY',
+      tag: minutes ? `Story · ${minutes} min read` : 'Story',
       title: s.title,
       body: String(s.lede ?? '').trim(),
       meta: handle ? `By @${handle} · read it →` : 'Read it →',

@@ -71,7 +71,7 @@ function metricClass(column, value) {
 
 function SubmissionsTable({ kind, rows, suspected }) {
   const { first, columns } = LAYOUT[kind]
-  const th = 'font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] py-2 pr-4 font-normal'
+  const th = 'font-mono text-xs text-[var(--color-ash)] py-2 pr-4 font-normal'
   return (
     <table className="w-full text-sm border-collapse">
       <thead>
@@ -111,7 +111,7 @@ function SubmissionsStacked({ kind, rows, suspected }) {
       {rows.map((row) => (
         <li key={row.id} className="py-2.5 border-b border-[var(--color-line)] text-sm">
           <RowHeading row={row} />
-          <span className="block mt-1 font-mono text-[11px] leading-relaxed text-[var(--color-ash)]">
+          <span className="block mt-1 font-mono text-xs leading-relaxed text-[var(--color-ash)]">
             {day(row.created_at)}
             {columns.map((c) => {
               const value = row[c.key] ?? 0
@@ -185,7 +185,7 @@ export default function UserSubmissions({ userId, bannedUntil }) {
 
   if (error) return <div className="card-error p-4 text-sm">Could not load submissions: {error}</div>
   if (!rows) {
-    return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Gathering submissions…</p>
+    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Gathering submissions…</p>
   }
 
   const active = picked ?? SUBMISSION_KINDS.find((k) => groups[k.id].length > 0)?.id ?? SUBMISSION_KINDS[0].id

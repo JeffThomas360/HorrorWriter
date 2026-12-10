@@ -7,13 +7,13 @@ import KeepRitualEntry from './KeepRitualEntry'
 
 const RitualEditor = lazy(() => import('./RitualEditor'))
 
-const LINK = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
-const ACTION = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] cursor-pointer'
+const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
+const ACTION = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] cursor-pointer'
 
 /** Shown on an entry that came back out of its author's vault. */
 export function RestoredMarker() {
   return (
-    <span className="self-start font-mono text-[10px] uppercase tracking-widest text-[var(--color-ember)] font-bold">
+    <span className="self-start font-mono text-xs text-[var(--color-ember)] font-bold">
       Brought back from the dead
     </span>
   )
@@ -24,7 +24,7 @@ export function EditedMarker({ at }) {
   const [text, setText] = useState('')
   useEffect(() => setText(formatEdited(at)), [at])
   if (!text) return null
-  return <span className="font-mono text-[11px] italic text-[var(--color-text-secondary)]">{text}</span>
+  return <span className="font-mono text-xs italic text-[var(--color-text-secondary)]">{text}</span>
 }
 
 /**
@@ -97,7 +97,7 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
   if (mode === 'edit') {
     return (
       <form onSubmit={save} className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-        <label htmlFor={`edit-title-${entry.id}`} className="font-mono text-xs uppercase tracking-wider text-[var(--color-upside)] font-bold">
+        <label htmlFor={`edit-title-${entry.id}`} className="font-mono text-xs text-[var(--color-upside)] font-bold">
           Title
         </label>
         <input
@@ -108,7 +108,7 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
           className="bg-[var(--color-void)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-upside)] focus:outline-none"
         />
         <div className="flex items-center justify-between">
-          <label htmlFor={`edit-body-${entry.id}`} className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
+          <label htmlFor={`edit-body-${entry.id}`} className="font-mono text-xs text-[var(--color-text-secondary)]">
             Your response
           </label>
           <span className={`font-mono text-xs font-bold ${inRange ? 'text-[var(--color-upside)]' : 'text-[var(--color-ember)]'}`}>

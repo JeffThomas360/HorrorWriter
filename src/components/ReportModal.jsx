@@ -91,7 +91,7 @@ export default function ReportModal({ isOpen, onClose, targetType, targetId }) {
             {error && <div className="text-sm text-[var(--color-ember)]">{error}</div>}
 
             <div className="flex flex-col gap-2">
-              <label className="font-mono text-xs uppercase text-[var(--color-text-secondary)]">Category</label>
+              <label className="font-mono text-xs text-[var(--color-text-secondary)]">Category</label>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
@@ -106,7 +106,7 @@ export default function ReportModal({ isOpen, onClose, targetType, targetId }) {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-mono text-xs uppercase text-[var(--color-text-secondary)]">Additional Details (Optional)</label>
+              <label className="font-mono text-xs text-[var(--color-text-secondary)]">Additional Details (Optional)</label>
               <textarea
                 value={details}
                 onChange={e => setDetails(e.target.value)}
@@ -119,7 +119,7 @@ export default function ReportModal({ isOpen, onClose, targetType, targetId }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-[var(--color-accent-crimson)] px-5 py-3 font-mono text-xs uppercase tracking-wider text-white transition-colors hover:bg-red-700 cursor-pointer disabled:opacity-50"
+              className="w-full bg-[var(--color-accent-crimson)] px-5 py-3 font-mono text-xs text-white transition-colors hover:bg-red-700 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Report'}
             </button>

@@ -33,7 +33,7 @@ function StatTile({ label, value, tone = 'default', onJump }) {
       disabled={!onJump}
       className={`card-surface flex flex-col items-start gap-1 p-4 text-left border ${toneClass} transition-colors ${onJump ? 'hover:border-[var(--color-bone)] cursor-pointer' : 'cursor-default'}`}
     >
-      <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)]">{label}</span>
+      <span className="font-mono text-xs text-[var(--color-ash)]">{label}</span>
       <span className="font-['Fraunces'] font-black text-3xl leading-none">{value}</span>
     </button>
   )
@@ -56,7 +56,7 @@ export default function OverviewTab({ profile, onNavigate }) {
   })
 
   if (countsLoading) {
-    return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Reading the log…</p>
+    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the log…</p>
   }
 
   const c = counts ?? { openReports: 0, openAppeals: 0, pendingStorms: 0, activeSanctions: 0 }
@@ -65,7 +65,7 @@ export default function OverviewTab({ profile, onNavigate }) {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] mb-3">Queue status</h3>
+        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Queue status</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatTile label="Open reports" value={c.openReports} tone="alert" onJump={() => onNavigate?.('reports')} />
           <StatTile label="Open appeals" value={c.openAppeals} tone="alert" onJump={() => onNavigate?.('appeals')} />
@@ -78,13 +78,13 @@ export default function OverviewTab({ profile, onNavigate }) {
       </div>
 
       <div>
-        <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] mb-3">Recent activity</h3>
+        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Recent activity</h3>
         {!canReadAudit ? (
           <div className="card-surface p-4 text-sm text-[var(--color-ash)]">
             Requires Warden access to view the audit trail.
           </div>
         ) : recentLoading ? (
-          <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading…</p>
+          <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
         ) : recent.length === 0 ? (
           <div className="card-surface p-4 text-sm text-[var(--color-ash)] italic font-serif">No recorded actions yet.</div>
         ) : (

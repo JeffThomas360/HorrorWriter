@@ -26,7 +26,7 @@ export default function SuspectedAiTab() {
 
   if (error) return <div className="card-error p-4 text-sm">Could not load the tagged list: {error}</div>
   if (!rows) {
-    return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Gathering what is tagged…</p>
+    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Gathering what is tagged…</p>
   }
   if (rows.length === 0) {
     return <p className="py-4 text-sm italic font-serif text-[var(--color-ash)]">Nothing is tagged.</p>
@@ -42,7 +42,7 @@ export default function SuspectedAiTab() {
       <p className="text-sm text-[var(--color-ash)]">{EVIDENCE_CAVEAT}</p>
 
       <div className="flex flex-col gap-1 max-w-xs">
-        <label htmlFor="suspected-member" className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-ash)]">
+        <label htmlFor="suspected-member" className="font-mono text-xs text-[var(--color-ash)]">
           Filter by member
         </label>
         <input
@@ -62,7 +62,7 @@ export default function SuspectedAiTab() {
         <ul>
           {shown.map((row) => (
             <li key={`${row.target_type}-${row.target_id}`} className="py-3 border-b border-[var(--color-line)] text-sm">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] mr-2">
+              <span className="font-mono text-xs text-[var(--color-ash)] mr-2">
                 {KIND[row.target_type] ?? row.target_type}
               </span>
               <a

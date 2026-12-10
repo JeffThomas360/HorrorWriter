@@ -49,11 +49,11 @@ const others = entry ? pages.filter((p) => p.id !== entry.id) : []
     <StructuredData data={crumbs} />
     <article class="prose-book mt-8">
       {entry.data.draft && (
-        <p class="font-mono text-xs uppercase tracking-widest text-[var(--color-ember)] mb-4">▸ Draft: only visible in npm run dev</p>
+        <p class="font-mono text-xs text-[var(--color-ember)] mb-4">Draft: only visible in npm run dev</p>
       )}
-      <a href="/craft/" class="inline-block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-text-secondary)] mb-4 hover:text-[var(--color-ember)]">▸ Craft</a>
+      <a href="/craft/" class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4 hover:text-[var(--color-ember)]">Craft</a>
       <h1 class="title text-4xl font-serif font-black mb-4">{entry.data.title}</h1>
-      <p class="font-mono text-xs uppercase tracking-widest text-[var(--color-text-secondary)] mb-10">
+      <p class="font-mono text-xs text-[var(--color-text-secondary)] mb-10">
         By <a href={`/u/${entry.data.author}/`} class="hover:text-[var(--color-ember)]">{entry.data.author}</a>
         {entry.data.published && <> · <time datetime={isoDate(entry.data.published)}>{longDate(entry.data.published)}</time></>}
         {entry.data.updated && <> · updated <time datetime={isoDate(entry.data.updated)}>{longDate(entry.data.updated)}</time></>}
@@ -75,7 +75,7 @@ const others = entry ? pages.filter((p) => p.id !== entry.id) : []
 ) : (
   <MainLayout title="Craft — Critique and Horror Writing Guides | Horror Writer" description="Guides on giving and taking critique and on the craft of horror, written by the people who run and write for Horror Writer.">
     <div class="prose-book mt-8">
-      <span class="inline-block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-text-secondary)] mb-4">▸ Craft</span>
+      <span class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4">Craft</span>
       <h1 class="title text-4xl font-serif font-black mb-6">Craft</h1>
       <p class="text-lg font-serif italic text-[var(--color-text-secondary)] mb-12 leading-relaxed">
         How to give a critique worth reading, how to take one, and how horror works on the page.

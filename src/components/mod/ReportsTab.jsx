@@ -93,7 +93,7 @@ export default function ReportsTab() {
     return id
   }
 
-  if (loading) return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading reports…</p>
+  if (loading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading reports…</p>
   if (error) return <p className="text-sm text-[var(--color-blood)]">{error}</p>
 
   return (
@@ -117,7 +117,7 @@ export default function ReportsTab() {
             <option value="all">All types</option>
             {TARGET_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          <label className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] cursor-pointer">
+          <label className="flex items-center gap-1.5 font-mono text-xs text-[var(--color-ash)] cursor-pointer">
             <input type="checkbox" checked={urgentOnly} onChange={(e) => setUrgentOnly(e.target.checked)} />
             Urgent only
           </label>

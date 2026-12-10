@@ -11,7 +11,7 @@ const KIND_LABEL = {
 }
 
 const FIELD = 'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none'
-const GHOST = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs uppercase tracking-wider text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer'
+const GHOST = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer'
 
 export default function FilterRulesTab() {
   const [rules, setRules] = useState([])
@@ -63,7 +63,7 @@ export default function FilterRulesTab() {
     }
   }
 
-  if (loading) return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading AutoMod rules…</p>
+  if (loading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading AutoMod rules…</p>
 
   return (
     <div className="max-w-3xl flex flex-col gap-6">
@@ -104,12 +104,12 @@ export default function FilterRulesTab() {
         {rules.map((r) => (
           <div key={r.id} className={`card-surface flex flex-wrap items-center gap-4 p-3 ${r.enabled ? '' : 'opacity-50'}`}>
             <div className="flex-1 min-w-[10rem] text-sm">
-              <strong className="text-[var(--color-blood)] font-mono text-xs uppercase">{KIND_LABEL[r.kind] || r.kind}</strong>
+              <strong className="text-[var(--color-blood)] font-mono text-xs">{KIND_LABEL[r.kind] || r.kind}</strong>
               <span className="text-[var(--color-bone)]">: <code className="font-mono">{r.value}</code></span>
             </div>
             <button className={GHOST} onClick={() => handleToggle(r.id, r.enabled)}>{r.enabled ? 'Disable' : 'Enable'}</button>
             <button
-              className="border border-[var(--color-blood)] px-3 py-2 font-mono text-xs uppercase tracking-wider text-[var(--color-blood)] transition-colors hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] cursor-pointer"
+              className="border border-[var(--color-blood)] px-3 py-2 font-mono text-xs text-[var(--color-blood)] transition-colors hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] cursor-pointer"
               onClick={() => setPendingDelete(r.id)}
             >
               Delete

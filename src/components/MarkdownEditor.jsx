@@ -19,7 +19,7 @@ function ToolButton({ label, onClick, disabled, children, className = '' }) {
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap border border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1 font-mono text-[10px] uppercase tracking-wide text-[var(--color-text-secondary)] opacity-0 transition-opacity duration-100 group-hover/tip:opacity-100 shadow-md"
+        className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap border border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1 font-mono text-xs text-[var(--color-text-secondary)] opacity-0 transition-opacity duration-100 group-hover/tip:opacity-100 shadow-md"
       >
         {label}
       </span>
@@ -38,7 +38,7 @@ function getWordMilestone(count) {
 export default function MarkdownEditor({
   value = '',
   onChange,
-  placeholder = 'Speak into the void...',
+  placeholder = 'Start writing…',
   rows = 10,
   disabled = false,
 }) {
@@ -136,7 +136,7 @@ export default function MarkdownEditor({
 
           {/* Story RTF Helpers: Scene break & Dialogue Em-Dash */}
           <ToolButton label="Scene Break (* * *)" onClick={() => insertText('\n\n* * *\n\n')} disabled={isEditorDisabled}>
-            <span className="font-mono text-xs tracking-widest">***</span>
+            <span className="font-mono text-xs">***</span>
           </ToolButton>
           <ToolButton label="Dialogue Em-Dash (—)" onClick={() => insertText('— ')} disabled={isEditorDisabled}>
             <span className="font-serif font-bold text-xs">—</span>
@@ -175,7 +175,7 @@ export default function MarkdownEditor({
             label="Import .txt, .md, or .docx"
             onClick={() => fileInputRef.current?.click()}
             disabled={isEditorDisabled || isUploading}
-            className="w-auto gap-1.5 px-2 font-mono text-[11px] uppercase tracking-wide"
+            className="w-auto gap-1.5 px-2 font-mono text-xs"
           >
             <span aria-hidden="true">{isUploading ? '⏳' : '📁'}</span>
             <span>{isUploading ? 'Parsing…' : 'Import'}</span>
@@ -187,7 +187,7 @@ export default function MarkdownEditor({
           {/* Word Count Milestone */}
           <div
             title={`Current word count: ${wordCount} words`}
-            className="hidden md:flex items-center gap-1.5 font-mono text-[11px] tracking-wide"
+            className="hidden md:flex items-center gap-1.5 font-mono text-xs"
           >
             <span className={milestone.color}>{milestone.badge}</span>
           </div>
@@ -198,7 +198,7 @@ export default function MarkdownEditor({
               type="button"
               onClick={() => setViewMode('write')}
               aria-pressed={viewMode === 'write'}
-              className={`px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide transition-colors ${
+              className={`px-2.5 py-1 font-mono text-xs transition-colors ${
                 viewMode === 'write'
                   ? 'bg-[var(--color-blood)] text-white'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -210,7 +210,7 @@ export default function MarkdownEditor({
               type="button"
               onClick={() => setViewMode('split')}
               aria-pressed={viewMode === 'split'}
-              className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide transition-colors ${
+              className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-xs transition-colors ${
                 viewMode === 'split'
                   ? 'bg-[var(--color-blood)] text-white'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -222,7 +222,7 @@ export default function MarkdownEditor({
               type="button"
               onClick={() => setViewMode('preview')}
               aria-pressed={viewMode === 'preview'}
-              className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wide transition-colors ${
+              className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-xs transition-colors ${
                 viewMode === 'preview'
                   ? 'bg-[var(--color-blood)] text-white'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'

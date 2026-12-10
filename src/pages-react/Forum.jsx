@@ -215,7 +215,7 @@ function Forum() {
         index: i,
         id: p?.id || `prompt-${i}`,
         promptId: p?.id || null,
-        slotLabel: i === 0 ? 'Prompt 1 · Current Transmission' : `Prompt ${i + 1} · Week ${i + 1} of 5`,
+        slotLabel: i === 0 ? 'Prompt 1 · this week' : `Prompt ${i + 1} · Week ${i + 1} of 5`,
         shortLabel: `Prompt ${i + 1}`,
         body: p?.body || ROTATING_FALLBACK_PROMPTS[i],
         goes_live_at: p?.goes_live_at,
@@ -251,11 +251,11 @@ function Forum() {
   if (loading) return (
     <div className="mt-8">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-text-secondary)] mb-2">The Forums</span>
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Crypt</em> <span className="text-sm font-mono uppercase tracking-widest block text-[var(--color-text-secondary)] mt-1 font-normal">Horror Writing Workshop & Critique Forum</span></h1>
+        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forums</span>
+        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Crypt</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror Writing Workshop & Critique Forum</span></h1>
       </div>
       <div className="flex flex-col items-center justify-center min-h-[30vh]">
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-text-secondary)] animate-pulse">Entering the crypt…</p>
+        <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading the Crypt…</p>
       </div>
     </div>
   )
@@ -271,8 +271,8 @@ function Forum() {
   return (
     <div className="mt-8">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-text-secondary)] mb-2">The Forums</span>
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Crypt</em> <span className="text-sm font-mono uppercase tracking-widest block text-[var(--color-text-secondary)] mt-1 font-normal">Horror Writing Workshop & Critique Forum</span></h1>
+        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forums</span>
+        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Crypt</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror Writing Workshop & Critique Forum</span></h1>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Where the conversations live. Pick a category, or search the dark.</p>
       </div>
 
@@ -281,7 +281,7 @@ function Forum() {
         <aside className="flex flex-col gap-6 md:col-span-1">
           {/* Category Filter */}
           <div className="vintage-card p-4">
-            <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2">Categories</h4>
+            <h4 className="font-mono text-xs text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2">Categories</h4>
             <ul className="flex flex-col gap-2 font-serif text-xs">
               <li
                 className={`flex justify-between items-center py-1 px-2 cursor-pointer transition-colors ${'all' === activeCat ? 'bg-[var(--color-accent-crimson)] text-white font-bold' : 'hover:text-[var(--color-accent-crimson)] text-[var(--color-text-secondary)]'}`}
@@ -309,8 +309,7 @@ function Forum() {
                     }}
                   >
                     <span className="flex items-center gap-1.5">
-                      {c.id === 'rituals' && <span className="text-[var(--color-upside)]">◈</span>}
-                      {categorySidebarLabel(c)}
+                                            {categorySidebarLabel(c)}
                     </span>
                     <span className="font-mono text-xs">{count.toLocaleString()}</span>
                   </li>
@@ -321,7 +320,7 @@ function Forum() {
 
           {/* Guidelines Block */}
           <div className="vintage-card p-4">
-            <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-2 border-b border-[var(--color-line)] pb-2">House Rules</h4>
+            <h4 className="font-mono text-xs text-[var(--color-text-primary)] mb-2 border-b border-[var(--color-line)] pb-2">House Rules</h4>
             <p className="text-xs font-serif leading-relaxed text-[var(--color-text-secondary)]">
               Read before posting. Critique is a gift; cruelty is not. Spoilers warned. No promo without a story attached.
             </p>
@@ -329,7 +328,7 @@ function Forum() {
 
           {/* Users Online */}
           <div className="vintage-card p-4">
-            <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2 flex items-center gap-2">
+            <h4 className="font-mono text-xs text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ember)]"></span>
               Writers Online ({writersOnline.length})
             </h4>
@@ -345,7 +344,7 @@ function Forum() {
               ))}
               {writersOnline.length === 0 && (
                 <span className="font-serif italic text-xs text-[var(--color-text-secondary)] py-2">
-                  The dark is quiet.
+                  No one else is here right now.
                 </span>
               )}
             </div>
@@ -361,8 +360,8 @@ function Forum() {
           {activeCat === 'rituals' && (
             <div className="mb-6">
               <div className="flex flex-wrap items-center gap-1.5 mb-4 border-b border-[var(--color-line)] pb-3">
-                <span className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)] mr-2">
-                  Prompt Sub-Categories:
+                <span className="font-mono text-xs text-[var(--color-text-secondary)] mr-2">
+                  Prompts:
                 </span>
                 <button
                   type="button"
@@ -403,10 +402,10 @@ function Forum() {
                 return (
                   <div className="vintage-card p-5 border-l-4 border-l-[var(--color-upside)] mb-6 bg-[var(--color-void)]">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <span className="font-mono text-xs uppercase tracking-widest text-[var(--color-upside)] font-bold">
-                        ◈ {cur.slotLabel}
+                      <span className="font-mono text-xs text-[var(--color-upside)] font-bold">
+                        {cur.slotLabel}
                       </span>
-                      <span className="font-mono text-[10px] text-[var(--color-text-secondary)] uppercase">
+                      <span className="font-mono text-xs text-[var(--color-text-secondary)]">
                         {count} {count === 1 ? 'submission' : 'submissions'} · critiques open
                       </span>
                     </div>
@@ -416,15 +415,15 @@ function Forum() {
                     <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[var(--color-line)] text-xs font-mono">
                       <span className="text-[var(--color-text-secondary)]">Member submissions for critique below</span>
                       <a href={cur.promptId ? `/?prompt=${encodeURIComponent(cur.promptId)}#midnight-ritual` : `/#midnight-ritual`} className="text-[var(--color-upside)] hover:underline flex items-center gap-1 font-bold">
-                        ⚡ Write for this prompt on front page →
+                        Write to this prompt →
                       </a>
                     </div>
                   </div>
                 )
               })() : (
                 <div className="vintage-card p-4 border-l-4 border-l-[var(--color-upside)] mb-6 bg-[var(--color-void)]">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[var(--color-upside)] font-bold block mb-1">
-                    ◈ Midnight Rituals Critique Room
+                  <span className="font-mono text-xs text-[var(--color-upside)] font-bold block mb-1">
+                    Midnight Rituals
                   </span>
                   <p className="font-serif italic text-xs text-[var(--color-text-secondary)]">
                     Five weekly rotating prompts live here for 5 weeks. Select any prompt sub-category above to filter submissions, or read and critique community pieces below.
@@ -437,8 +436,8 @@ function Forum() {
           {/* Purposeful Room Banner for Non-Ritual Categories */}
           {activeCat !== 'all' && activeCat !== 'rituals' && activeCategoryMeta?.mission && (
             <div className="vintage-card p-5 border-l-4 border-l-[var(--color-accent-crimson)] mb-6 bg-[var(--color-void)]" data-testid="category-purpose-banner">
-              <span className="font-mono text-xs uppercase tracking-widest text-[var(--color-ember)] font-bold block mb-1">
-                ▸ {activeCategoryMeta.fullTitle}
+              <span className="font-mono text-xs text-[var(--color-ember)] font-bold block mb-1">
+                {activeCategoryMeta.fullTitle}
               </span>
               <p className="font-serif text-sm text-[var(--color-text-primary)] leading-relaxed">
                 {activeCategoryMeta.mission}
@@ -462,7 +461,7 @@ function Forum() {
               />
             </div>
             {session && canPostInActiveCat ? (
-              <a href={newThreadHref} className="shrink-0 text-center bg-[var(--color-accent-crimson)] text-white font-mono text-xs uppercase px-4 py-2 hover:bg-red-700 transition-colors">
+              <a href={newThreadHref} className="shrink-0 text-center bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-4 py-2 hover:bg-red-700 transition-colors">
                 New Thread
               </a>
             ) : null}
@@ -473,20 +472,20 @@ function Forum() {
               <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-6">
                 {activeCat !== 'all' && activeCategoryMeta?.starterPrompt
                   ? activeCategoryMeta.starterPrompt
-                  : 'Nothing here. The dark is quiet tonight.'}
+                  : 'Nothing here yet.'}
               </p>
               {session ? (
                 canPostInActiveCat ? (
-                  <a href={activeCat === 'rituals' ? '/#midnight-ritual' : newThreadHref} className="border border-[var(--color-line)] hover:border-white font-mono text-xs uppercase px-4 py-2 transition-colors">
-                    {activeCat === 'rituals' ? '⚡ Summon the first ritual entry' : 'Start the first thread'}
+                  <a href={activeCat === 'rituals' ? '/#midnight-ritual' : newThreadHref} className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">
+                    {activeCat === 'rituals' ? 'Write the first entry' : 'Start the first thread'}
                   </a>
                 ) : (
-                  <span className="font-mono text-xs text-[var(--color-text-secondary)] uppercase">
+                  <span className="font-mono text-xs text-[var(--color-text-secondary)]">
                     Official dispatches from the Keeper appear here
                   </span>
                 )
               ) : (
-                <span className="font-mono text-xs border border-[var(--color-line)] text-[var(--color-text-secondary)] px-3 py-1.5 uppercase">Sign in to post</span>
+                <span className="font-mono text-xs border border-[var(--color-line)] text-[var(--color-text-secondary)] px-3 py-1.5">Sign in to post</span>
               )}
             </div>
           )}
@@ -517,7 +516,7 @@ function Forum() {
                     <div>
                       <h4 className="font-serif font-bold text-sm text-[var(--color-text-primary)] flex items-center gap-2 mb-1">
                         {t.pinned && <span className="text-xs" title="Pinned">📌</span>}
-                        {isRitual && <span className="font-mono text-[10px] text-[var(--color-upside)] uppercase font-bold">◈ Ritual</span>}
+                        {isRitual && <span className="font-mono text-xs text-[var(--color-upside)] font-bold">Ritual</span>}
                         {isTombstone(t) ? TOMBSTONE_TEXT : t.title}
                       </h4>
                       <div className="font-mono text-xs text-[var(--color-text-secondary)]">
@@ -528,7 +527,7 @@ function Forum() {
                   </div>
                   <div className="text-right shrink-0">
                     <span className="block font-mono text-sm font-bold text-[var(--color-text-primary)]">{rowCount}</span>
-                    <span className="block font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">{rowUnit}</span>
+                    <span className="block font-mono text-xs text-[var(--color-text-secondary)]">{rowUnit}</span>
                   </div>
                 </a>
               )

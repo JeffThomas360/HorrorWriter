@@ -40,7 +40,7 @@ afterEach(() => cleanup())
 test('shows the Keeper answered strip with the subject, linking to that ticket', async () => {
   render(<TicketReplyBanner />)
   const strip = await screen.findByRole('status')
-  expect(strip).toHaveTextContent('▸ The Keeper answered your ticket: My passkey vanished')
+  expect(strip).toHaveTextContent('The Keeper answered your ticket: My passkey vanished')
   expect(screen.getByRole('link')).toHaveAttribute('href', '/my-tickets/#tk1')
   expect(strip.className).toContain('border-[var(--color-ember)]')
 })

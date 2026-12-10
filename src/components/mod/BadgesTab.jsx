@@ -4,7 +4,7 @@ import { useModBadges } from '../../lib/useModBadges'
 import { setRoleBadge } from '../../lib/modActions'
 
 const FIELD = 'bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-2 py-1.5 text-sm focus:border-[var(--color-ember)] outline-none'
-const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
+const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-1.5 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
 
 export default function BadgesTab() {
   const { data: badges, isLoading } = useModBadges()
@@ -13,7 +13,7 @@ export default function BadgesTab() {
   const [busy, setBusy] = useState(null)        // role currently saving
   const [error, setError] = useState(null)
 
-  if (isLoading) return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading badges…</p>
+  if (isLoading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading badges…</p>
 
   const valueFor = (b) => draft[b.role] ?? { emoji: b.emoji, label: b.label }
 

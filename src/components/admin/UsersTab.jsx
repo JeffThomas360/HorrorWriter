@@ -107,7 +107,7 @@ export default function UsersTab() {
         <button
           type="button"
           onClick={closeCaseFile}
-          className="self-start font-mono text-xs uppercase text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
+          className="self-start font-mono text-xs text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
         >
           ← Back to directory
         </button>
@@ -117,7 +117,7 @@ export default function UsersTab() {
   }
 
   if (isLoading) {
-    return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Counting members…</p>
+    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Counting members…</p>
   }
 
   if (error) {
@@ -144,7 +144,7 @@ export default function UsersTab() {
           aria-label="Sort users"
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="card-surface px-3 py-2 text-xs font-mono uppercase border border-[var(--color-line-hi)] cursor-pointer"
+          className="card-surface px-3 py-2 text-xs font-mono border border-[var(--color-line-hi)] cursor-pointer"
         >
           {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
@@ -157,12 +157,12 @@ export default function UsersTab() {
             type="button"
             onClick={() => setFilter(f.id)}
             aria-pressed={filter === f.id}
-            className={`font-mono text-[10px] uppercase tracking-wider px-3 py-1.5 border cursor-pointer transition-colors ${filter === f.id ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]' : 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:text-[var(--color-bone)]'}`}
+            className={`font-mono text-xs px-3 py-1.5 border cursor-pointer transition-colors ${filter === f.id ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]' : 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:text-[var(--color-bone)]'}`}
           >
             {f.label}
           </button>
         ))}
-        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-ash)] self-center ml-auto">
+        <span className="font-mono text-xs text-[var(--color-ash)] self-center ml-auto">
           {rows.length} of {users.length}
         </span>
       </div>
@@ -174,13 +174,13 @@ export default function UsersTab() {
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="border-b border-[var(--color-line)] text-left">
-                <th className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] py-2 pr-3">Handle</th>
-                <th className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] py-2 pr-3">Role</th>
-                <th className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] py-2 pr-3">Status</th>
+                <th className="font-mono text-xs text-[var(--color-ash)] py-2 pr-3">Handle</th>
+                <th className="font-mono text-xs text-[var(--color-ash)] py-2 pr-3">Role</th>
+                <th className="font-mono text-xs text-[var(--color-ash)] py-2 pr-3">Status</th>
                 {SUBMISSION_KINDS.map((k) => (
-                  <th key={k.id} className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] py-2 pr-4 text-right">{k.label}</th>
+                  <th key={k.id} className="font-mono text-xs text-[var(--color-ash)] py-2 pr-4 text-right">{k.label}</th>
                 ))}
-                <th className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] py-2">Joined</th>
+                <th className="font-mono text-xs text-[var(--color-ash)] py-2">Joined</th>
               </tr>
             </thead>
             <tbody>

@@ -69,7 +69,7 @@ export function useKindlePrefs() {
  *  eyebrow     small line above the title ("A story by …")
  *  title, lede header text; title may be omitted
  *  children    the prose
- *  endNote     optional node under "~ Finis ~" (e.g. copyright)
+ *  endNote     optional node under "The end" (e.g. copyright)
  *  exitLabel   label for the end-of-text exit button
  *  footerLeft  bottom-left HUD text (author)
  *  wordCount   drives the minutes-left estimate
@@ -128,11 +128,11 @@ export default function KindleReader({
             setShowSettings(false)
             onExit()
           }}
-          className="flex items-center gap-2 px-3 py-1.5 border text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer"
+          className="flex items-center gap-2 px-3 py-1.5 border text-xs font-mono transition-colors cursor-pointer"
           title="Exit Focus mode (or press Esc)"
         >
           <span>←</span>
-          <span>Exit Focus <kbd className="hidden sm:inline opacity-60 text-[10px] font-sans">[Esc]</kbd></span>
+          <span>Exit Focus <kbd className="hidden sm:inline opacity-60 text-xs font-sans">[Esc]</kbd></span>
         </button>
 
         <div className="hidden md:block max-w-md truncate text-center font-serif italic text-sm opacity-80">
@@ -149,14 +149,14 @@ export default function KindleReader({
             title="Typography & Theme Settings (Aa)"
           >
             <span className="text-base leading-none">Aa</span>
-            <span className="text-[11px] font-mono font-normal">Theme & Type</span>
+            <span className="text-xs font-mono font-normal">Theme & Type</span>
           </button>
 
           {/* Floating Aa Popover */}
           {showSettings && (
             <div className="absolute right-0 top-12 w-80 sm:w-96 p-5 rounded-sm border shadow-2xl z-50 kindle-hud bg-[var(--color-surface)] text-[var(--color-text-primary)]">
               <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-3 mb-4">
-                <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--color-ember)]">Reader Settings</h3>
+                <h3 className="font-mono text-xs text-[var(--color-ember)]">Reader Settings</h3>
                 <button
                   type="button"
                   onClick={() => setShowSettings(false)}
@@ -168,7 +168,7 @@ export default function KindleReader({
 
               {/* Theme selection */}
               <div className="mb-4">
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">
+                <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">
                   Reading Theme
                 </label>
                 <div className="grid grid-cols-3 gap-2 text-xs font-mono">
@@ -181,7 +181,7 @@ export default function KindleReader({
                         : 'border-[var(--color-line)] bg-[#0a0a0c] text-neutral-400 hover:text-white'
                     }`}
                   >
-                    🌑 Void Dark
+                    Dark
                   </button>
                   <button
                     type="button"
@@ -192,7 +192,7 @@ export default function KindleReader({
                         : 'border-[var(--color-line)] bg-[#E8DFD8] text-[#5C4E43] hover:text-[#2B231D]'
                     }`}
                   >
-                    📜 Sepia
+                    Sepia
                   </button>
                   <button
                     type="button"
@@ -203,14 +203,14 @@ export default function KindleReader({
                         : 'border-[var(--color-line)] bg-[#ECEBE4] text-[#4A4A4A] hover:text-[#1A1A1A]'
                     }`}
                   >
-                    📄 Paper Light
+                    Light
                   </button>
                 </div>
               </div>
 
               {/* Font family selection */}
               <div className="mb-4">
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">
+                <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">
                   Font Family
                 </label>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -264,7 +264,7 @@ export default function KindleReader({
               {/* Font size step */}
               <div className="mb-4">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)]">Font Size</span>
+                  <span className="font-mono text-xs text-[var(--color-text-secondary)]">Font Size</span>
                   <span className="font-mono text-xs text-[var(--color-ember)] font-bold">{prefs.size}px</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -288,7 +288,7 @@ export default function KindleReader({
               {/* Margins & Spacing */}
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)] mb-1.5">
+                  <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-1.5">
                     Column Width
                   </label>
                   <div className="flex border border-[var(--color-line)]">
@@ -301,7 +301,7 @@ export default function KindleReader({
                         key={w.id}
                         type="button"
                         onClick={() => prefs.update('width', w.id)}
-                        className={`flex-1 py-1 font-mono text-[10px] uppercase transition-colors cursor-pointer ${
+                        className={`flex-1 py-1 font-mono text-xs transition-colors cursor-pointer ${
                           prefs.width === w.id
                             ? 'bg-[var(--color-blood)] text-white font-bold'
                             : 'hover:text-white'
@@ -314,7 +314,7 @@ export default function KindleReader({
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)] mb-1.5">
+                  <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-1.5">
                     Line Height
                   </label>
                   <div className="flex border border-[var(--color-line)]">
@@ -327,7 +327,7 @@ export default function KindleReader({
                         key={sp.id}
                         type="button"
                         onClick={() => prefs.update('spacing', sp.id)}
-                        className={`flex-1 py-1 font-mono text-[10px] uppercase transition-colors cursor-pointer ${
+                        className={`flex-1 py-1 font-mono text-xs transition-colors cursor-pointer ${
                           prefs.spacing === sp.id
                             ? 'bg-[var(--color-blood)] text-white font-bold'
                             : 'hover:text-white'
@@ -342,7 +342,7 @@ export default function KindleReader({
 
               {/* Paragraph Formatting Mode */}
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)] mb-1.5">
+                <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-1.5">
                   Paragraph Style
                 </label>
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -382,7 +382,7 @@ export default function KindleReader({
       >
         <div className="text-center pb-8 mb-10 border-b border-current opacity-70">
           {eyebrow && (
-            <p className="font-mono text-xs uppercase tracking-widest mb-3 opacity-60">{eyebrow}</p>
+            <p className="font-mono text-xs mb-3 opacity-60">{eyebrow}</p>
           )}
           {title && (
             <h1 className="text-3xl md:text-5xl font-serif font-black tracking-tight mb-4 leading-tight">{title}</h1>
@@ -399,7 +399,7 @@ export default function KindleReader({
         )}
 
         <div className="mt-16 pt-8 border-t border-current opacity-40 text-center font-serif italic text-sm">
-          <p className="mb-4">~ Finis ~</p>
+          <p className="mb-4">The end</p>
           {endNote}
           <div className="flex flex-wrap justify-center gap-3">
             <button
@@ -408,7 +408,7 @@ export default function KindleReader({
                 setShowSettings(false)
                 onExit()
               }}
-              className="font-mono text-xs uppercase tracking-wider px-4 py-2 border border-current hover:opacity-100 transition-opacity cursor-pointer"
+              className="font-mono text-xs px-4 py-2 border border-current hover:opacity-100 transition-opacity cursor-pointer"
             >
               {exitLabel}
             </button>
@@ -416,7 +416,7 @@ export default function KindleReader({
               <button
                 type="button"
                 onClick={onNext}
-                className="font-mono text-xs uppercase tracking-wider px-4 py-2 border border-current hover:opacity-100 transition-opacity cursor-pointer"
+                className="font-mono text-xs px-4 py-2 border border-current hover:opacity-100 transition-opacity cursor-pointer"
               >
                 {nextLabel || 'Next →'}
               </button>

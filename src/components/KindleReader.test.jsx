@@ -48,6 +48,6 @@ test('theme choice persists to localStorage and T cycles it', () => {
   expect(viewport.className).toContain('kindle-theme-sepia')
   expect(localStorage.getItem('hw_kindle_theme')).toBe('sepia')
   fireEvent.click(screen.getByTitle(/Typography & Theme Settings/))
-  fireEvent.click(screen.getByRole('button', { name: /Paper Light/ }))
+  fireEvent.click(screen.getByRole('button', { name: 'Light' }))
   expect(viewport.className).toContain('kindle-theme-paper')
 })

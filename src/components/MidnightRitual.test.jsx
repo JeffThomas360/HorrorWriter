@@ -51,23 +51,23 @@ const open = async () => {
   return screen.findByRole('textbox')
 }
 
-test('renders multi-channel frequencies tuner with CH 13.0 through CH 13.4', async () => {
+test('offers this week\'s prompt and the four still open, by name', async () => {
   render(<MidnightRitual />)
-  expect(screen.getByRole('button', { name: 'CH 13.0' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'CH 13.1' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'CH 13.2' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'CH 13.3' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'CH 13.4' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'This week' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Prompt 2 of 5' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Prompt 3 of 5' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Prompt 4 of 5' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Prompt 5 of 5' })).toBeInTheDocument()
 })
 
-test('tuning to CH 13.1 switches prompt to second rotating frequency', async () => {
+test('choosing the second prompt shows it', async () => {
   render(<MidnightRitual />)
-  fireEvent.click(screen.getByRole('button', { name: 'CH 13.1' }))
-  expect(await screen.findByText(/prompt 2/i)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Prompt 2 of 5' }))
+  expect((await screen.findAllByText(/prompt 2/i)).length).toBeGreaterThan(0)
   expect(await screen.findByText(/Every year, the village buries a carved wooden effigy/i)).toBeInTheDocument()
 })
 
-test('shows the current prompt from the database and the next unlock on CH 13.0', async () => {
+test('shows the current prompt from the database and the next unlock', async () => {
   current = PROMPT
   next = '2026-10-16T07:00:00Z'
   render(<MidnightRitual />)
@@ -75,14 +75,14 @@ test('shows the current prompt from the database and the next unlock on CH 13.0'
   expect(await screen.findByText(/next: fri 16 oct, 03:00 et/i)).toBeInTheDocument()
 })
 
-test('shows a red entry count on a channel that has entries', async () => {
+test('shows an entry count on a prompt that has entries', async () => {
   current = PROMPT
   render(<MidnightRitual />)
-  const chBtn = await screen.findByRole('button', { name: 'CH 13.0, 3 entries' })
+  const chBtn = await screen.findByRole('button', { name: /^(This week|Latest), 3 entries$/ })
   expect(chBtn).toBeInTheDocument()
-  // Ensure space between frequency and badge so textContent does not concatenate "CH 13.03"
-  expect(chBtn.textContent).toBe('CH 13.0 3')
-  expect(screen.getByRole('button', { name: 'CH 13.1' })).toBeInTheDocument()
+  // A space sits between the name and the count, so they do not run together.
+  expect(chBtn.textContent).toMatch(/^(This week|Latest) 3$/)
+  expect(screen.getByRole('button', { name: 'Prompt 2 of 5' })).toBeInTheDocument()
 })
 
 test('counts words against 2000 and blocks saving over the cap', async () => {

@@ -64,7 +64,7 @@ const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-US', { year: 'nume
   <UserProfile handle={handle} initialProfile={profile ?? undefined} client:load />
   {stories.length > 0 && (
     <section class="mt-10 max-w-2xl mx-auto" aria-labelledby="stories-heading">
-      <h2 id="stories-heading" class="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-text-secondary)] mb-4">Stories by {displayName}</h2>
+      <h2 id="stories-heading" class="font-mono text-xs text-[var(--color-text-secondary)] mb-4">Stories by {displayName}</h2>
       <ul class="flex flex-col">
         {stories.map((b) => (
           <li class="border-t border-[var(--color-line)] py-4">

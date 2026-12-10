@@ -17,7 +17,7 @@ const CASE_FILE_TABS = [
 // What happened after they joined. Keeper only: the database refuses anyone else.
 const DOSSIER_TAB = { id: 'dossier', label: 'Dossier' }
 
-const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs uppercase tracking-wider text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
+const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
 
 const SANCTION_OPTIONS = [
   { key: '1d', label: '1 Day', days: 1 },
@@ -139,7 +139,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
   if (loading) {
     return (
       <div className="card-raised p-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading case file…</p>
+        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading case file…</p>
       </div>
     )
   }
@@ -185,11 +185,11 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
           <div className="flex flex-col gap-6">
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-ash)]">Joined</span>
+                <span className="block font-mono text-xs text-[var(--color-ash)]">Joined</span>
                 <span className="text-[var(--color-bone)]">{new Date(profile.created_at).toLocaleDateString()}</span>
               </div>
               <div>
-                <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-ash)]">Status</span>
+                <span className="block font-mono text-xs text-[var(--color-ash)]">Status</span>
                 {isSanctioned ? (
                   <span className="text-[var(--color-blood)]">
                     {isPermanent ? 'Permanently banned' : `Suspended until ${new Date(profile.banned_until).toLocaleString()}`}
@@ -215,7 +215,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
             {isKeeper && user?.id !== userId && profile?.mod_role !== 'keeper' && (
               <section>
-                <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+                <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
                   Moderator role
                 </h4>
                 <div className="flex flex-wrap items-center gap-2">
@@ -263,7 +263,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             )}
 
             <section>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
                 Reports against this user ({caseFile?.reportsAgainst.length ?? 0})
               </h4>
               {(caseFile?.reportsAgainst.length ?? 0) === 0 ? (
@@ -273,7 +273,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                   {caseFile.reportsAgainst.map((r) => (
                     <li key={r.id} className="text-xs text-[var(--color-bone)]">
                       <span className="font-mono text-[var(--color-ash)]">{new Date(r.created_at).toLocaleDateString()}</span>{' '}
-                      <span className="uppercase text-[var(--color-blood)]">{r.category}</span> — {r.details || 'no details'}{' '}
+                      <span className="text-[var(--color-blood)]">{r.category}</span> — {r.details || 'no details'}{' '}
                       <span className="font-mono text-[var(--color-ash)]">[{r.status}]</span>
                     </li>
                   ))}
@@ -282,7 +282,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             </section>
 
             <section>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
                 Reports filed by this user ({caseFile?.reportsFiled.length ?? 0})
               </h4>
               {(caseFile?.reportsFiled.length ?? 0) === 0 ? (
@@ -294,7 +294,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                     return (
                       <li key={r.id} className="text-xs text-[var(--color-bone)]">
                         <span className="font-mono text-[var(--color-ash)]">{new Date(r.created_at).toLocaleDateString()}</span>{' '}
-                        reported a <span className="uppercase">{r.target_type}</span> for <span className="text-[var(--color-blood)]">{r.category}</span>{' '}
+                        reported a <span>{r.target_type}</span> for <span className="text-[var(--color-blood)]">{r.category}</span>{' '}
                         <span className="font-mono text-[var(--color-ash)]">[{r.status}]</span>
                         {href && <a href={href} className="underline ml-1 hover:text-[var(--color-blood)]">view</a>}
                       </li>
@@ -305,7 +305,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             </section>
 
             <section>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
                 Actions taken against this user
               </h4>
               {!canReadAudit ? (
@@ -328,7 +328,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             </section>
 
             <section>
-              <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
                 Mod notes
               </h4>
               <div className="flex flex-col gap-2 mb-3">

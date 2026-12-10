@@ -6,7 +6,7 @@ import { takeReturnPath } from '../lib/returnPath'
 import { setPasskeyPrompt, takeEmailLinkRequest } from '../lib/passkeyPrompt'
 
 function AuthCallback() {
-  useDocumentTitle('Summoning…')
+  useDocumentTitle('Signing you in…')
   const [error, setError] = useState(null)
 
   useEffect(() => {
@@ -131,11 +131,11 @@ function AuthCallback() {
     <section className="surface active" style={{ textAlign: 'center', paddingTop: 120 }}>
       {error ? (
         <>
-          <p className="eyebrow" style={{ color: 'var(--blood)' }}>Summoning Failed</p>
+          <p className="eyebrow" style={{ color: 'var(--blood)' }}>Sign-in failed</p>
           <p style={{ color: 'var(--bone-dim)', marginTop: 12 }}>{error}</p>
         </>
       ) : (
-        <p className="eyebrow">Summoning…</p>
+        <p className="eyebrow">Signing you in…</p>
       )}
     </section>
   )

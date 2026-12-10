@@ -26,7 +26,7 @@ function Toggle({ id, label, description, checked, onChange, danger }) {
   return (
     <div className="flex items-start justify-between gap-4 py-3 border-b border-[var(--color-line)] last:border-0">
       <div className="flex flex-col gap-0.5">
-        <label htmlFor={id} className="font-mono text-xs uppercase tracking-wider text-[var(--color-bone)] cursor-pointer">
+        <label htmlFor={id} className="font-mono text-xs text-[var(--color-bone)] cursor-pointer">
           {label}
         </label>
         <span className="text-xs text-[var(--color-ash)] font-serif">{description}</span>
@@ -83,7 +83,7 @@ export default function SiteTab() {
   })
 
   if (isLoading) {
-    return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Reading settings…</p>
+    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading settings…</p>
   }
 
   const s = settings ?? {}
@@ -92,7 +92,7 @@ export default function SiteTab() {
   return (
     <div className="flex flex-col gap-8">
       <section>
-        <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] mb-1">Access</h3>
+        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-1">Access</h3>
         <Toggle
           id="setting-registration"
           label="Registration open"
@@ -110,7 +110,7 @@ export default function SiteTab() {
         />
         {s.maintenance_mode && (
           <div className="flex flex-col gap-2 pt-3">
-            <label htmlFor="maintenance-message" className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)]">
+            <label htmlFor="maintenance-message" className="font-mono text-xs text-[var(--color-ash)]">
               Maintenance message
             </label>
             <textarea
@@ -134,7 +134,7 @@ export default function SiteTab() {
       </section>
 
       <section>
-        <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] mb-1">Announcement banner</h3>
+        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-1">Announcement banner</h3>
         <Toggle
           id="setting-announcement"
           label="Show announcement"
@@ -143,7 +143,7 @@ export default function SiteTab() {
           onChange={(v) => save({ announcement_active: v })}
         />
         <div className="flex flex-col gap-2 pt-3">
-          <label htmlFor="announcement-text" className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)]">
+          <label htmlFor="announcement-text" className="font-mono text-xs text-[var(--color-ash)]">
             Banner text
           </label>
           <textarea
@@ -159,7 +159,7 @@ export default function SiteTab() {
               aria-label="Announcement severity"
               value={s.announcement_severity ?? 'info'}
               onChange={(e) => save({ announcement_severity: e.target.value })}
-              className="card-surface px-3 py-2 text-xs font-mono uppercase border border-[var(--color-line-hi)] cursor-pointer"
+              className="card-surface px-3 py-2 text-xs font-mono border border-[var(--color-line-hi)] cursor-pointer"
             >
               {SEVERITIES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
             </select>
@@ -179,12 +179,12 @@ export default function SiteTab() {
           )}
           {announcement.trim() && (
             <div className="mt-2">
-              <span className="block font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)] mb-1">
+              <span className="block font-mono text-xs text-[var(--color-ash)] mb-1">
                 Live banner preview
               </span>
               <div
                 data-testid="announcement-live-preview"
-                className={`border bg-[var(--color-surface)] px-6 py-2 text-center font-mono text-xs tracking-wider ${PREVIEW_SEVERITY_CLASS[s.announcement_severity] || PREVIEW_SEVERITY_CLASS.info}`}
+                className={`border bg-[var(--color-surface)] px-6 py-2 text-center font-mono text-xs ${PREVIEW_SEVERITY_CLASS[s.announcement_severity] || PREVIEW_SEVERITY_CLASS.info}`}
               >
                 {announcement}
               </div>

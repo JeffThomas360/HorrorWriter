@@ -27,7 +27,7 @@ export default class IslandErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="card-raised p-6 border border-[var(--color-blood)] my-4 flex flex-col items-center text-center gap-3">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-blood)]">
+          <span className="font-mono text-xs font-bold px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-blood)]">
             ⚠️ SIGNAL LOST
           </span>
           <h4 className="font-['Fraunces'] font-bold text-sm text-[var(--color-bone)]">

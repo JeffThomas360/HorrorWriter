@@ -43,7 +43,7 @@ const shareLinks = (p) => shareTargets({
 >
   <StructuredData data={breadcrumbSchema} />
   <div class="mt-8 max-w-3xl mx-auto">
-    <span class="inline-block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-text-secondary)] mb-4">▸ The Midnight Ritual</span>
+    <span class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4">The Midnight Ritual</span>
     <h1 class="title text-4xl font-serif font-black mb-6">Horror Writing <em class="italic text-[var(--color-accent-crimson)] font-serif">Prompts</em></h1>
     <div class="prose mb-10 font-serif text-[var(--color-text-secondary)] leading-relaxed">
       <p>A new prompt unlocks every Friday at 3 a.m. Eastern. Write to it in flash fiction, publish it to the Critique Room, and read what everyone else did with the same seed. The newest {OPEN_PROMPTS} prompts take entries; older ones stay here to read.</p>
@@ -62,12 +62,12 @@ const shareLinks = (p) => shareTargets({
         {archive.map((p) => (
           <li class="border-t border-[var(--color-line)] pt-6">
             <article>
-              <div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)] mb-3">
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--color-text-secondary)] mb-3">
                 <time datetime={p.goesLiveAt}>{fmt(p.goesLiveAt)}</time>
                 {p.open && <span class="text-[var(--color-upside)]">· Open for entries</span>}
               </div>
               <h2 class="font-serif text-lg leading-relaxed text-[var(--color-text-primary)] mb-3">{p.body}</h2>
-              <div class="font-mono text-xs uppercase tracking-wider">
+              <div class="font-mono text-xs">
                 {p.threadId && p.entries > 0
                   ? <a href={threadPath(p.threadId)} class="text-[var(--color-ember)] hover:underline">Read {entryLabel(p.entries)} →</a>
                   : <span class="text-[var(--color-text-secondary)]">No entries yet{p.open ? ' — be the first' : ''}</span>}

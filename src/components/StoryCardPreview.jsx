@@ -35,8 +35,8 @@ export default function StoryCardPreview({
   return (
     <div className="flex flex-col gap-5 p-5 bg-[var(--color-surface)] border border-[var(--color-line)]">
       <div className="border-b border-[var(--color-line)] pb-3">
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-upside)]">Live preview</span>
-        <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mt-1">
+        <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-[var(--color-upside)]">Live preview</span>
+        <p className="font-serif italic text-[12px] text-[var(--color-text-secondary)] mt-1">
           Your story&rsquo;s card, as it will sit on the Library shelf.
         </p>
       </div>
@@ -56,7 +56,7 @@ export default function StoryCardPreview({
               type="button"
               aria-pressed={cover === c.id}
               onClick={() => onCoverChange?.(c.id)}
-              className={`px-2.5 py-1 font-mono text-xs uppercase border transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 font-mono text-[12px] uppercase border transition-colors cursor-pointer ${
                 cover === c.id
                   ? 'bg-[var(--color-blood)] text-white border-[var(--color-blood)]'
                   : 'bg-[var(--color-void)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'

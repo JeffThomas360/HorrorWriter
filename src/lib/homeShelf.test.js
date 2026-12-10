@@ -10,7 +10,7 @@ describe('storyTiles', () => {
       { id: 'abc', title: 'Little Bird', lede: ' A nest in the wall. ', content: words(2300), profiles: { handle: 'wren' } },
     ])
     expect(tile).toEqual({
-      tag: '▸ STORY · 10 MIN READ',
+      tag: 'Story · 10 min read',
       title: 'Little Bird',
       body: 'A nest in the wall.',
       meta: 'By @wren · read it →',
@@ -27,7 +27,7 @@ describe('storyTiles', () => {
 
   it('copes with a story that has no summary, no text and no writer', () => {
     expect(storyTiles([{ id: 'x', title: 'Untitled', lede: null, content: '', profiles: null }])).toEqual([
-      { tag: '▸ STORY', title: 'Untitled', body: '', meta: 'Read it →', href: '/library/read/x/' },
+      { tag: 'Story', title: 'Untitled', body: '', meta: 'Read it →', href: '/library/read/x/' },
     ])
   })
 

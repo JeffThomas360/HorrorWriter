@@ -43,7 +43,7 @@ function SeriesHub({ seriesId }) {
 
   if (loading) {
     return (
-      <div className="py-12 font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">
+      <div className="py-12 font-mono text-xs text-[var(--color-ash)] animate-pulse">
         Loading series...
       </div>
     )
@@ -67,7 +67,7 @@ function SeriesHub({ seriesId }) {
       <section className="mb-10 pb-8 border-b border-[var(--color-line)]">
         <a
           href="/library/"
-          className="inline-block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ash)] hover:text-[var(--color-ember)] mb-4 transition-colors"
+          className="inline-block font-mono text-xs text-[var(--color-ash)] hover:text-[var(--color-ember)] mb-4 transition-colors"
         >
           ← Back to the Library
         </a>
@@ -87,7 +87,7 @@ function SeriesHub({ seriesId }) {
             {series.description}
           </p>
         )}
-        <p className="font-mono text-xs uppercase tracking-wider text-[var(--color-upside)]">
+        <p className="font-mono text-xs text-[var(--color-upside)]">
           {books.length} {books.length === 1 ? 'Story' : 'Stories'}
         </p>
       </section>
@@ -106,7 +106,7 @@ function SeriesHub({ seriesId }) {
                 <div className="font-mono text-2xl font-bold text-[var(--color-blood)]">
                   ▶ {idx + 1}
                 </div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-upside)] border border-[var(--color-upside)]/40 px-2 py-0.5">
+                <span className="font-mono text-xs text-[var(--color-upside)] border border-[var(--color-upside)]/40 px-2 py-0.5">
                   Vol {idx + 1} of {books.length}
                 </span>
               </div>
@@ -144,7 +144,7 @@ function SeriesHub({ seriesId }) {
               <div className="pt-2">
                 <a
                   href={`/library/read/${book.id}/`}
-                  className="inline-block font-mono text-xs uppercase tracking-wider px-4 py-2 border border-[var(--color-blood)] text-[var(--color-blood)] hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] transition-colors"
+                  className="inline-block font-mono text-xs px-4 py-2 border border-[var(--color-blood)] text-[var(--color-blood)] hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] transition-colors"
                 >
                   START READING →
                 </a>

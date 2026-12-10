@@ -7,7 +7,7 @@ import {
   fetchOpenRevision, fetchFeedback,
 } from '../lib/ritualRevision'
 
-const LINK = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
+const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
 
 /** Moderator: put a live entry under revision, with a first note to its author. */
 export function StartRevision({ entry }) {
@@ -37,7 +37,7 @@ export function StartRevision({ entry }) {
   }
   return (
     <form onSubmit={submit} className="flex flex-col gap-2 border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
-      <label htmlFor={`rev-note-${entry.id}`} className="font-mono text-xs uppercase tracking-wide text-[var(--color-upside)] font-bold">
+      <label htmlFor={`rev-note-${entry.id}`} className="font-mono text-xs text-[var(--color-upside)] font-bold">
         Your note to the author (private)
       </label>
       <p className="font-serif text-xs text-[var(--color-text-secondary)]">
@@ -108,7 +108,7 @@ export default function RitualRevisionPanel({ entry }) {
 
   return (
     <section aria-label="Under revision with a mentor" className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-      <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--color-upside)] font-bold">
+      <h3 className="font-mono text-xs text-[var(--color-upside)] font-bold">
         Under revision with a mentor
       </h3>
       <p className="font-serif text-xs text-[var(--color-text-secondary)]">
@@ -117,7 +117,7 @@ export default function RitualRevisionPanel({ entry }) {
       <ul className="flex flex-col gap-2">
         {messages.map((m) => (
           <li key={m.id} className="border border-[var(--color-line)] bg-[var(--color-void)] px-3 py-2">
-            <div className="font-mono text-[11px] text-[var(--color-text-secondary)]">
+            <div className="font-mono text-xs text-[var(--color-text-secondary)]">
               {m.sender_id === userId ? 'You' : `@${m.profiles?.handle || 'mentor'}`} · {new Date(m.created_at).toLocaleString()}
             </div>
             <p className="font-serif text-sm whitespace-pre-wrap text-[var(--color-text-primary)]">{m.body}</p>
@@ -131,7 +131,7 @@ export default function RitualRevisionPanel({ entry }) {
         }}
         className="flex flex-col gap-2"
       >
-        <label htmlFor={`rev-reply-${entry.id}`} className="font-mono text-xs uppercase tracking-wide text-[var(--color-text-secondary)]">
+        <label htmlFor={`rev-reply-${entry.id}`} className="font-mono text-xs text-[var(--color-text-secondary)]">
           Reply
         </label>
         <textarea
@@ -167,7 +167,7 @@ export default function RitualRevisionPanel({ entry }) {
           )}
         </div>
         {isMod && revision.ready_at && (
-          <p className="font-mono text-[11px] text-[var(--color-upside)]">The author has marked this ready for review.</p>
+          <p className="font-mono text-xs text-[var(--color-upside)]">The author has marked this ready for review.</p>
         )}
       </form>
     </section>

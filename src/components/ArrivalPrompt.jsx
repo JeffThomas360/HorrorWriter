@@ -25,7 +25,7 @@ import { passkeyPromptFor } from '../lib/passkeyPrompt'
 const DAY = 24 * 60 * 60 * 1000
 
 const BUTTON =
-  'inline-flex items-center font-mono text-xs uppercase tracking-widest px-4 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
+  'inline-flex items-center font-mono text-xs px-4 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
 
 function ArrivalPrompt() {
   const { user, profile, isLoading } = useAuth()

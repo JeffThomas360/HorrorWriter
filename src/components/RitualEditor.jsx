@@ -160,7 +160,7 @@ export default function RitualEditor({ id, value, onChange, placeholder, disable
           <Tool label="Smaller text" disabled={disabled || sizeIndex === 0} onClick={() => chooseSize(sizeIndex - 1)}>
             A&minus;
           </Tool>
-          <span className="px-1 font-mono text-[10px] uppercase tracking-wide text-[var(--color-text-secondary)]" aria-live="polite">
+          <span className="px-1 font-mono text-xs text-[var(--color-text-secondary)]" aria-live="polite">
             {size.label}
           </span>
           <Tool label="Larger text" disabled={disabled || sizeIndex === SIZES.length - 1} onClick={() => chooseSize(sizeIndex + 1)}>

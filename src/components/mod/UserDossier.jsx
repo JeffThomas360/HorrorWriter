@@ -33,7 +33,7 @@ export default function UserDossier({ userId, handle }) {
 
   if (error) return <div className="card-error p-4 text-sm">Could not load the dossier: {error}</div>
   if (dossier === undefined) {
-    return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Compiling the dossier…</p>
+    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Compiling the dossier…</p>
   }
   if (dossier === null) {
     return <p className="text-sm text-[var(--color-ash)] italic font-serif">No such member.</p>
@@ -48,7 +48,7 @@ export default function UserDossier({ userId, handle }) {
       <dl className="flex flex-col gap-3">
         {lines.map((l) => (
           <div key={l.label} className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-[7rem_1fr]">
-            <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-ash)] sm:pt-0.5">{l.label}</dt>
+            <dt className="font-mono text-xs text-[var(--color-ash)] sm:pt-0.5">{l.label}</dt>
             <dd className="min-w-0">
               <span className="block break-words text-sm text-[var(--color-bone)]">{l.text}</span>
               {l.sub && <span className="block break-words text-xs text-[var(--color-ash)]">{l.sub}</span>}

@@ -315,7 +315,7 @@ function PublishStory({ bookId }) {
 
   if (authLoading || !session || fetchingBook) return (
     <div className="flex flex-col items-center justify-center min-h-[40vh]">
-      <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">
+      <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">
         {fetchingBook ? 'Loading story details…' : 'Verifying soul…'}
       </p>
     </div>
@@ -327,7 +327,7 @@ function PublishStory({ bookId }) {
       {pendingDraft && (
         <div className="card-raised p-4 mb-6 border border-[var(--color-ember)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <span className="font-mono text-xs font-bold uppercase text-[var(--color-ember)]">⚠️ Unsaved Draft Found</span>
+            <span className="font-mono text-xs font-bold text-[var(--color-ember)]">⚠️ Unsaved Draft Found</span>
             <p className="font-mono text-xs text-[var(--color-ash)] mt-0.5">
               Saved locally on {new Date(pendingDraft.savedAt).toLocaleTimeString()}
             </p>
@@ -343,7 +343,7 @@ function PublishStory({ bookId }) {
             <button
               type="button"
               onClick={handleDismissDraft}
-              className="px-3 py-1 font-mono text-xs uppercase border border-[var(--color-line)] text-[var(--color-ash)] hover:border-white cursor-pointer"
+              className="px-3 py-1 font-mono text-xs border border-[var(--color-line)] text-[var(--color-ash)] hover:border-white cursor-pointer"
             >
               Discard
             </button>
@@ -353,7 +353,7 @@ function PublishStory({ bookId }) {
 
       <div className="border-b border-[var(--color-line)] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ash)] mb-2">The Library</span>
+          <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">The Library</span>
           <h2 className="title text-3xl font-serif font-black">
             {bookId ? 'Revise ' : 'Publish '}
             <em className="italic text-[var(--color-blood)] font-serif">
@@ -362,7 +362,7 @@ function PublishStory({ bookId }) {
             {bookId && <span className="text-xs font-mono font-normal ml-3 text-[var(--color-ash)]">(v{currentVersion})</span>}
           </h2>
         </div>
-        <div className="font-mono text-xs text-[var(--color-text-secondary)] uppercase">
+        <div className="font-mono text-xs text-[var(--color-text-secondary)]">
           Tactile Studio • Sensory Enabled
         </div>
       </div>
@@ -372,7 +372,7 @@ function PublishStory({ bookId }) {
         <div className="lg:col-span-7 flex flex-col gap-6">
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-[var(--color-ash)] uppercase">Story Title</label>
+              <label className="text-xs font-mono text-[var(--color-ash)]">Story Title</label>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -383,7 +383,7 @@ function PublishStory({ bookId }) {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-[var(--color-ash)] uppercase">Lede / Back-Cover Hook</label>
+              <label className="text-xs font-mono text-[var(--color-ash)]">Lede / Back-Cover Hook</label>
               <input
                 value={lede}
                 onChange={(e) => setLede(e.target.value)}
@@ -395,7 +395,7 @@ function PublishStory({ bookId }) {
 
             {/* Critique Feedback Wanted */}
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-[var(--color-ash)] uppercase">
+              <label className="text-xs font-mono text-[var(--color-ash)]">
                 What feedback do you want from other writers?
               </label>
               <div className="flex flex-wrap gap-2">
@@ -417,7 +417,7 @@ function PublishStory({ bookId }) {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label htmlFor="story-series" className="text-xs font-mono text-[var(--color-ash)] uppercase">Part of a series?</label>
+              <label htmlFor="story-series" className="text-xs font-mono text-[var(--color-ash)]">Part of a series?</label>
               <select
                 id="story-series"
                 value={seriesId}
@@ -434,9 +434,9 @@ function PublishStory({ bookId }) {
             {/* Content Section with Sensory MarkdownEditor */}
             <div className="flex flex-col gap-2">
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-mono text-[var(--color-ash)] uppercase">Story Manuscript</label>
+                <label className="text-xs font-mono text-[var(--color-ash)]">Story Manuscript</label>
                 {wc > 0 && (
-                  <span className={`font-mono text-xs tracking-wider ${wc < 50 || wc > 10000 ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}>
+                  <span className={`font-mono text-xs ${wc < 50 || wc > 10000 ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}>
                     {wc.toLocaleString()} words{readMins ? ` · ~${readMins} min read` : ''}
                   </span>
                 )}
@@ -476,7 +476,7 @@ function PublishStory({ bookId }) {
                 href="/rules/#house-rules"
                 target="_blank"
                 rel="noopener"
-                className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] underline underline-offset-2 hover:text-[var(--color-ember)]"
+                className="font-mono text-xs text-[var(--color-ash)] underline underline-offset-2 hover:text-[var(--color-ember)]"
               >
                 House Rule 4
               </a>
@@ -492,7 +492,7 @@ function PublishStory({ bookId }) {
               </button>
               <button 
                 type="button" 
-                className="border border-[var(--color-line)] hover:border-white text-[var(--color-bone)] font-mono text-xs uppercase px-4 py-3 transition-colors cursor-pointer"
+                className="border border-[var(--color-line)] hover:border-white text-[var(--color-bone)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
                 onClick={() => {
                   if (bookId) clearDraft(draftKey)
                   window.location.replace(bookId ? `/library/read/${bookId}/` : '/library/')

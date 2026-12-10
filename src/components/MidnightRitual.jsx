@@ -279,14 +279,14 @@ function MidnightRitual() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-4 mb-5">
         <div className="flex items-center gap-3">
           <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-ember)]" />
-          <span className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-upside)] font-bold">
+          <span className="font-mono text-xs text-[var(--color-upside)] font-bold">
             The Midnight Ritual · weekly writing prompt
           </span>
         </div>
 
         {/* Multi-Channel Frequencies Tuner */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="font-mono text-[10px] uppercase text-[var(--color-text-secondary)] mr-1">
+          <span className="font-mono text-xs text-[var(--color-text-secondary)] mr-1">
             Prompts:
           </span>
           {channels.map((ch, idx) => {
@@ -296,7 +296,7 @@ function MidnightRitual() {
               key={ch.freq}
               type="button"
               onClick={() => handleTune(idx)}
-              aria-label={count ? `${ch.freq}, ${count} ${count === 1 ? 'entry' : 'entries'}` : ch.freq}
+              aria-label={count ? `${ch.name}, ${count} ${count === 1 ? 'entry' : 'entries'}` : ch.name}
               title={idx === 0 ? ch.category : `Prompt from ${idx} ${idx === 1 ? 'week' : 'weeks'} ago, still open`}
               className={`font-mono text-xs px-3 py-2 min-h-[36px] border transition-all cursor-pointer ${
                 activeChannelIndex === idx
@@ -304,7 +304,7 @@ function MidnightRitual() {
                   : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'
               }`}
             >
-              {ch.freq}
+              {ch.name}
               {count > 0 && (
                 <>
                   {' '}
@@ -323,18 +323,16 @@ function MidnightRitual() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
         <div className="md:col-span-8">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--color-ember)] bg-[var(--color-ember)]/10 px-2 py-0.5 border border-[var(--color-ember)]/30">
+            <span className="font-mono text-xs text-[var(--color-ember)] bg-[var(--color-ember)]/10 px-2 py-0.5 border border-[var(--color-ember)]/30">
               {activeChannel.category}
             </span>
-            <span className="font-mono text-[11px] text-[var(--color-text-secondary)] uppercase">
+            <span className="font-mono text-xs text-[var(--color-text-secondary)]">
               {activeChannel.showLiveSince
                 ? `Live since ${formatSlot(activeChannel.goes_live_at)} · ${MIN_WORDS} to ${WORD_LIMIT} words to publish`
-                : activeChannel.isDbPrompt
-                  ? `${MIN_WORDS} to ${WORD_LIMIT} words to publish`
-                  : `${activeChannel.freq} · ${MIN_WORDS} to ${WORD_LIMIT} words to publish`}
+                : `${MIN_WORDS} to ${WORD_LIMIT} words to publish`}
             </span>
             {activeChannelIndex === 0 && nextUnlock && (
-              <span className="font-mono text-[10px] text-[var(--color-text-secondary)]">
+              <span className="font-mono text-xs text-[var(--color-text-secondary)]">
                 (Next: {formatSlot(nextUnlock)})
               </span>
             )}
@@ -354,7 +352,7 @@ function MidnightRitual() {
           <button
             type="button"
             onClick={() => setIsWriting(!isWriting)}
-            className="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-5 py-3 tracking-wider hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-all cursor-pointer text-center font-bold"
+            className="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs px-5 py-3 hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-all cursor-pointer text-center font-bold"
           >
             {isWriting ? 'Close the editor' : 'Write your response'}
           </button>
@@ -364,7 +362,7 @@ function MidnightRitual() {
       {isWriting && (
         <form onSubmit={handleSave} className="mt-6 border-t border-[var(--color-line)] pt-6 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <label htmlFor="ritual-text" className="font-mono text-xs uppercase text-[var(--color-text-secondary)]">
+            <label htmlFor="ritual-text" className="font-mono text-xs text-[var(--color-text-secondary)]">
               Your response to prompt {activeChannelIndex + 1}
             </label>
             <span className={`font-mono text-xs font-bold ${overLimit ? 'text-[var(--color-ember)]' : 'text-[var(--color-upside)]'}`}>
@@ -390,10 +388,10 @@ function MidnightRitual() {
           {isPublishing ? (
             <div className="p-4 bg-[var(--color-surface)] border border-[var(--color-upside)] mt-2">
               <div className="flex items-center justify-between mb-2">
-                <label htmlFor="ritual-title" className="font-mono text-xs uppercase tracking-wider text-[var(--color-upside)] font-bold">
+                <label htmlFor="ritual-title" className="font-mono text-xs text-[var(--color-upside)] font-bold">
                   Title your story:
                 </label>
-                <span className="font-mono text-[10px] text-[var(--color-text-secondary)]">Required (max 200 chars)</span>
+                <span className="font-mono text-xs text-[var(--color-text-secondary)]">Required (max 200 chars)</span>
               </div>
               <input
                 id="ritual-title"
@@ -412,7 +410,7 @@ function MidnightRitual() {
                   type="button"
                   onClick={() => setIsPublishing(false)}
                   disabled={status.kind === 'saving'}
-                  className="font-mono text-xs uppercase px-4 py-2 border border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-white cursor-pointer"
+                  className="font-mono text-xs px-4 py-2 border border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-white cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -428,7 +426,7 @@ function MidnightRitual() {
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
-              <p role="status" className="font-mono text-[11px] text-[var(--color-text-secondary)]">
+              <p role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">
                 {status.kind === 'idle' && (user ? 'Kept on this device until you save.' : 'Kept on this device. Sign in to save it to your account.')}
                 {status.kind === 'idle' && wordCount > 0 && tooShort && ` ${MIN_WORDS - wordCount} more ${MIN_WORDS - wordCount === 1 ? 'word' : 'words'} to publish.`}
                 {status.kind === 'saving' && (status.message || 'Saving…')}

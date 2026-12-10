@@ -3,7 +3,7 @@ import { useAuth } from './AuthContext'
 import { downloadMyWriting } from '../lib/writingExport'
 import { reportClientError } from '../lib/errorReporter'
 
-const SMALL_BTN = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
+const SMALL_BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
 
 const FAILED = "The download didn't finish, so nothing was saved. Please try again."
 

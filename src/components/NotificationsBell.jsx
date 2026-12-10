@@ -66,7 +66,7 @@ function NotificationsBell() {
       {open && (
         <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-[var(--color-bg-surface)] border border-[var(--color-line)] shadow-lg z-50">
           <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--color-line)]">
-            <span className="text-xs font-mono uppercase tracking-wider text-text-secondary">Notifications</span>
+            <span className="text-xs font-mono text-text-secondary">Notifications</span>
             {unreadCount > 0 && (
               <button
                 className="text-xs font-mono text-text-secondary hover:text-[var(--color-accent-crimson)] cursor-pointer"
@@ -114,7 +114,7 @@ function NotificationsBell() {
                         <a
                           href={safeHref}
                           onClick={() => !n.read_at && markRead.mutate(n.id)}
-                          className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-upside)] hover:text-[var(--color-ember)]"
+                          className="text-xs font-mono text-[var(--color-upside)] hover:text-[var(--color-ember)]"
                         >
                           Open →
                         </a>

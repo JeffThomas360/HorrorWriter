@@ -108,18 +108,18 @@ function CreateThread() {
 
   if (authLoading || !session) return (
     <div className="flex flex-col items-center justify-center min-h-[40vh]">
-      <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-text-secondary)] animate-pulse">Verifying soul…</p>
+      <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Checking your sign-in…</p>
     </div>
   )
 
   return (
     <div className="mt-8 max-w-2xl mx-auto">
-      <span className="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-text-secondary)] mb-2">The Crypt</span>
-      <h2 className="text-3xl font-serif font-black mb-8">Summon <em className="italic text-[var(--color-accent-crimson)] font-serif">a thread</em></h2>
+      <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Crypt</span>
+      <h2 className="text-3xl font-serif font-black mb-8">Start <em className="italic text-[var(--color-accent-crimson)] font-serif">a thread</em></h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <label htmlFor="thread-category" className="text-xs font-mono text-[var(--color-text-secondary)] uppercase">Category</label>
+          <label htmlFor="thread-category" className="text-xs font-mono text-[var(--color-text-secondary)]">Category</label>
           <select
             id="thread-category"
             value={categoryId}
@@ -134,8 +134,8 @@ function CreateThread() {
             <div className="mt-1 p-3 border border-[var(--color-line)] bg-[var(--color-surface)] text-xs font-serif text-[var(--color-text-secondary)] leading-relaxed" data-testid="create-thread-category-guide">
               <p className="text-[var(--color-text-primary)]">{selectedCategoryMeta.mission}</p>
               {selectedCategoryMeta.starterPrompt && (
-                <p className="font-mono text-[11px] text-[var(--color-text-secondary)] mt-1.5">
-                  ▸ {selectedCategoryMeta.starterPrompt}
+                <p className="font-mono text-xs text-[var(--color-text-secondary)] mt-1.5">
+                  {selectedCategoryMeta.starterPrompt}
                 </p>
               )}
             </div>
@@ -143,7 +143,7 @@ function CreateThread() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-mono text-[var(--color-text-secondary)] uppercase">Title</label>
+          <label className="text-xs font-mono text-[var(--color-text-secondary)]">Title</label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -154,7 +154,7 @@ function CreateThread() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-mono text-[var(--color-text-secondary)] uppercase">Initial Post</label>
+          <label className="text-xs font-mono text-[var(--color-text-secondary)]">Initial Post</label>
           <CommunityGuidelines />
           <MarkdownEditor
             value={content}
@@ -173,14 +173,14 @@ function CreateThread() {
         <div className="flex items-center gap-4 mt-4 border-t border-[var(--color-line)] pt-6">
           <button 
             type="submit" 
-            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs uppercase px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
+            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
             disabled={isSubmitting}
           >
-            {isSubmitting ? 'Summoning…' : 'Post Thread'}
+            {isSubmitting ? 'Posting…' : 'Post Thread'}
           </button>
           <button 
             type="button" 
-            className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs uppercase px-4 py-3 transition-colors cursor-pointer"
+            className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
             onClick={() => window.location.replace('/forum/')} 
             disabled={isSubmitting}
           >
