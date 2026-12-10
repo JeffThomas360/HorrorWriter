@@ -56,9 +56,10 @@ exception when others then
   return sqlstate = p_code;
 end $f$;
 
+-- n different words, so the text is long enough and not filler.
 create function pg_temp.words(n integer)
 returns text language sql immutable as $f$
-  select btrim(repeat('word ', n));
+  select string_agg('word' || g, ' ') from generate_series(1, n) as g;
 $f$;
 
 grant execute on function pg_temp.must(boolean, text)     to authenticated, anon;
@@ -98,6 +99,10 @@ select pg_temp.must(
   pg_temp.fails_with($q$insert into public.book_comments (book_id, author_id, content)
                         values ('00000000-0000-4000-8000-0000000fcb01', pg_temp.u('writer'), pg_temp.words(10))$q$, 'HW041'),
   '2: a 10-word critique is refused with HW041');
+select pg_temp.must(
+  pg_temp.fails_with($q$insert into public.book_comments (book_id, author_id, content)
+                        values ('00000000-0000-4000-8000-0000000fcb01', pg_temp.u('writer'), btrim(repeat('good ', 40)))$q$, 'HW042'),
+  '2: forty repeats of one word are refused with HW042');
 select pg_temp.must(public.may_post_work() = false, '2: a refused critique unlocks nothing');
 insert into public.book_comments (book_id, author_id, content)
   values ('00000000-0000-4000-8000-0000000fcb01', pg_temp.u('writer'), pg_temp.words(25));
@@ -107,6 +112,14 @@ insert into public.books (id, title, lede, content, author_id) values
 insert into public.books (title, lede, content, author_id) values
   ('hwtest Third story', 'L', 'Body', pg_temp.u('writer'));
 select pg_temp.must(true, '2: after one critique, posting is unlimited');
+-- The critique cannot be trimmed afterwards.
+select pg_temp.must(
+  pg_temp.fails_with($q$update public.book_comments set content = 'Nice.'
+                         where book_id = '00000000-0000-4000-8000-0000000fcb01' and author_id = pg_temp.u('writer')$q$, 'HW041'),
+  '2: editing the only full critique down to one word is refused');
+update public.book_comments set content = pg_temp.words(30)
+ where book_id = '00000000-0000-4000-8000-0000000fcb01' and author_id = pg_temp.u('writer');
+select pg_temp.must(true, '2: editing it and keeping it full is fine');
 
 -- ── 3. Short follow-ups and author replies are fine ────
 insert into public.book_comments (book_id, author_id, content)
@@ -168,15 +181,38 @@ insert into public.book_comments (book_id, author_id, content)
   values ('00000000-0000-4000-8000-0000000fcb01', pg_temp.u('mod'), 'Noted.');
 select pg_temp.must(public.may_post_work() = true, '5: a moderator is not gated');
 
--- ── 6. Restores keep their original date and pass ──────
+-- ── 6. Restores are recognised by a server record, not by a date ──
 select pg_temp.be(pg_temp.u('returner'));
 insert into public.books (title, lede, content, author_id) values ('hwtest Returner one', 'L', 'Body', pg_temp.u('returner'));
+select pg_temp.must(
+  pg_temp.fails_with($q$insert into public.books (title, lede, content, author_id, created_at)
+                        values ('hwtest Backdated', 'L', 'Body', pg_temp.u('returner'), now() - interval '40 days')$q$, 'HW040'),
+  '6: an old date alone does not get past the rule');
+
+-- An unseal grant (written by the sealed-writing function) lets old-dated stories back in.
+select pg_temp.be(null);
+insert into public.unseal_grants (user_id) values (pg_temp.u('returner'));
+select pg_temp.be(pg_temp.u('returner'));
 insert into public.books (title, lede, content, author_id, created_at)
-  values ('hwtest Returner restored', 'L', 'Body', pg_temp.u('returner'), now() - interval '40 days');
+  values ('hwtest Unsealed', 'L', 'Body', pg_temp.u('returner'), now() - interval '40 days');
 select pg_temp.must(
   pg_temp.fails_with($q$insert into public.books (title, lede, content, author_id)
                         values ('hwtest Returner new', 'L', 'Body', pg_temp.u('returner'))$q$, 'HW040'),
-  '6: a restore passes, a new story is still refused');
+  '6: with a grant, an unsealed story passes and a new one is still refused');
+select pg_temp.must(
+  pg_temp.fails_with($q$insert into public.unseal_grants (user_id) values (pg_temp.u('writer'))$q$, '42501'),
+  '6: a member cannot write themselves a grant');
+
+-- A story coming back from the vault passes: the vault holds its id for this member.
+select pg_temp.be(null);
+delete from public.unseal_grants where user_id = pg_temp.u('returner');
+insert into public.story_vault (owner_id, book_id, nonce, key_version, bundle)
+  select pg_temp.u('returner'), '00000000-0000-4000-8000-0000000fcb09', gen_random_uuid(),
+         (select max(version) from public.ritual_vault_keys), decode(repeat('00', 64), 'hex');
+select pg_temp.be(pg_temp.u('returner'));
+insert into public.books (id, title, lede, content, author_id)
+  values ('00000000-0000-4000-8000-0000000fcb09', 'hwtest Back from the vault', 'L', 'Body', pg_temp.u('returner'));
+select pg_temp.must(true, '6: a vault restore passes');
 
 -- ── 7. Only the caller's own state is exposed ──────────
 select pg_temp.must(

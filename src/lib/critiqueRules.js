@@ -12,9 +12,13 @@ export const CRITIQUE_FIRST_TEXT =
 export const CRITIQUE_TOO_SHORT_TEXT =
   `A critique needs at least ${CRITIQUE_MIN_WORDS} words. Say a little more about what worked and what didn’t.`
 
+export const CRITIQUE_FILLER_TEXT =
+  'That reads like filler. Tell the writer, in your own words, what worked and what didn’t.'
+
 /** The plain-words message for a first-critique refusal, or null for any other error. */
 export function firstCritiqueErrorText(error) {
   if (error?.code === 'HW040') return CRITIQUE_FIRST_TEXT
   if (error?.code === 'HW041') return CRITIQUE_TOO_SHORT_TEXT
+  if (error?.code === 'HW042') return CRITIQUE_FILLER_TEXT
   return null
 }

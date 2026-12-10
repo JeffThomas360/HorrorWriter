@@ -9,7 +9,7 @@ const {
   critiqueInviteDue, markCritiqueInvited, noteNothingWaiting, critiqueInviteIdle,
   isBusyPath, pickWaiting,
 } = await import('./firstCritique')
-const { CRITIQUE_MIN_WORDS, CRITIQUE_FIRST_TEXT, CRITIQUE_TOO_SHORT_TEXT, firstCritiqueErrorText } = await import('./critiqueRules')
+const { CRITIQUE_MIN_WORDS, CRITIQUE_FIRST_TEXT, CRITIQUE_TOO_SHORT_TEXT, CRITIQUE_FILLER_TEXT, firstCritiqueErrorText } = await import('./critiqueRules')
 
 const words = (n) => Array.from({ length: n }, () => 'word').join(' ')
 
@@ -30,9 +30,10 @@ describe('the rules, as words', () => {
     expect(critiqueWordsToGo(words(60))).toBe(0)
   })
 
-  it('turns the two database refusals into plain sentences, and nothing else', () => {
+  it('turns the three database refusals into plain sentences, and nothing else', () => {
     expect(firstCritiqueErrorText({ code: 'HW040' })).toBe(CRITIQUE_FIRST_TEXT)
     expect(firstCritiqueErrorText({ code: 'HW041' })).toBe(CRITIQUE_TOO_SHORT_TEXT)
+    expect(firstCritiqueErrorText({ code: 'HW042' })).toBe(CRITIQUE_FILLER_TEXT)
     expect(firstCritiqueErrorText({ code: '23505' })).toBe(null)
     expect(firstCritiqueErrorText(null)).toBe(null)
   })
