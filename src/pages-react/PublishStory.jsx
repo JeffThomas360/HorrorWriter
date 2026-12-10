@@ -16,6 +16,8 @@ import { saveDraft, getDraft, clearDraft } from '../lib/draftAutosave'
 import TranscribeButton from '../components/TranscribeButton'
 import { withProviders } from '../components/Providers'
 import RequireAuth from '../components/RequireAuth'
+import { fetchMayPost } from '../lib/firstCritique'
+import { CRITIQUE_FIRST_TEXT, firstCritiqueErrorText } from '../lib/critiqueRules'
 
 export const CRITIQUE_TAGS = [
   { id: 'hook', label: 'First 250 Words / Hook' },
@@ -71,6 +73,18 @@ function PublishStory({ bookId }) {
   // the session object: AuthContext replaces session on every token refresh,
   // and reloading here would overwrite the author's unsaved edits.
   const userId = session?.user?.id
+
+  // A new story, not an edit: ask whether this member may publish yet. The
+  // form stays usable either way (a draft is never refused); the database has
+  // the final say when they press Publish.
+  const [mayPost, setMayPost] = useState(null)
+  useEffect(() => {
+    if (bookId || !userId) return
+    let stale = false
+    fetchMayPost().then((answer) => { if (!stale) setMayPost(answer) })
+    return () => { stale = true }
+  }, [bookId, userId])
+
   useEffect(() => {
     if (!bookId || !userId) return
     let isMounted = true
@@ -272,7 +286,7 @@ function PublishStory({ bookId }) {
       }
     },
     onError: (err) => {
-      setError(err.message || 'Failed to save story.')
+      setError(firstCritiqueErrorText(err) || err.message || 'Failed to save story.')
     },
   })
 
@@ -316,13 +330,23 @@ function PublishStory({ bookId }) {
   if (authLoading || !session || fetchingBook) return (
     <div className="flex flex-col items-center justify-center min-h-[40vh]">
       <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">
-        {fetchingBook ? 'Loading story details…' : 'Verifying soul…'}
+        {fetchingBook ? 'Loading story details…' : 'Checking your sign-in…'}
       </p>
     </div>
   )
 
   return (
     <div className="mt-8 max-w-6xl mx-auto">
+      {/* One free post, then a critique. Shown before they write, not after. */}
+      {!bookId && mayPost === false && (
+        <div role="status" className="card-raised p-4 mb-6 border border-[var(--color-ember)]">
+          <p className="font-serif text-base text-[var(--color-bone)]">One thing first.</p>
+          <p className="font-serif text-sm text-[var(--color-ash)] mt-1">
+            {CRITIQUE_FIRST_TEXT} You can still write here and your draft is kept on this device.
+          </p>
+          <a href="/first-reader/" className="btn-vhs mt-3">See who is waiting for a reader</a>
+        </div>
+      )}
       {/* Draft Backup Restore Banner */}
       {pendingDraft && (
         <div className="card-raised p-4 mb-6 border border-[var(--color-ember)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">

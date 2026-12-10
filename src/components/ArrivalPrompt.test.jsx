@@ -5,6 +5,7 @@ const h = vi.hoisted(() => ({
   auth: { user: null, profile: null, isLoading: false },
   stored: null,
   passkeyOwner: null,
+  inviteIdle: true,
   recordArrival: vi.fn(),
   fetchArrivalPromptDue: vi.fn(),
   recordFoundVia: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('../lib/arrival', () => ({
   settleArrival: (...a) => h.settleArrival(...a),
 }))
 vi.mock('../lib/passkeyPrompt', () => ({ passkeyPromptFor: () => h.passkeyOwner }))
+vi.mock('../lib/firstCritique', () => ({ critiqueInviteIdle: () => h.inviteIdle }))
 
 const ArrivalPrompt = (await import('./ArrivalPrompt')).default
 
@@ -39,6 +41,7 @@ beforeEach(() => {
   h.auth = { user: null, profile: null, isLoading: false }
   h.stored = null
   h.passkeyOwner = null
+  h.inviteIdle = true
   h.recordArrival.mockReset().mockResolvedValue(true)
   h.fetchArrivalPromptDue.mockReset().mockResolvedValue(false)
   h.recordFoundVia.mockReset().mockResolvedValue(undefined)
@@ -223,4 +226,14 @@ test('a failed save keeps the card and says so; Skip then closes it', async () =
 test('the answer box takes at most 200 characters', async () => {
   const input = await showCard()
   expect(input).toHaveAttribute('maxlength', '200')
+})
+
+test('waits while the critique invitation is about to appear, so two cards never stack', async () => {
+  h.auth = signedIn(HOUR)
+  h.inviteIdle = false
+  h.fetchArrivalPromptDue.mockResolvedValue(true)
+  render(<ArrivalPrompt />)
+  await settle()
+  expect(card()).toBeNull()
+  expect(h.fetchArrivalPromptDue).not.toHaveBeenCalled()
 })

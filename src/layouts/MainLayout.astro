@@ -8,6 +8,7 @@ import SiteBanner from '../components/SiteBanner.jsx';
 import TicketReplyBanner from '../components/TicketReplyBanner.jsx';
 import PasskeyPrompt from '../components/PasskeyPrompt.jsx';
 import HandlePrompt from '../components/HandlePrompt.jsx';
+import CritiqueInvite from '../components/CritiqueInvite.jsx';
 import ArrivalPrompt from '../components/ArrivalPrompt.jsx';
 import NotificationsBell from '../components/NotificationsBell.jsx';
 import Footer from '../components/Footer.astro';
@@ -69,6 +70,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
       <TicketReplyBanner client:load />
       <PasskeyPrompt client:load />
       <ArrivalPrompt client:load />
+      <CritiqueInvite client:load />
 
       <header class="vhs-header sticky top-0 backdrop-blur-md z-50">
         <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">

@@ -41,6 +41,12 @@ serve(async (req) => {
         console.error('[sealed-writing] stored bundle could not be parsed as bytea hex')
         return json({ error: 'Could not read your sealed writing.' }, 500)
       }
+      // Their sealed stories carry their original dates. For the next day the database
+      // accepts those as a restore, not as new posts (migration 20261211000000). Best
+      // effort: without the grant the bundle still opens, and only the one-post rule applies.
+      const { error: grantError } = await admin.from('unseal_grants')
+        .upsert({ user_id: user.id, granted_at: new Date().toISOString() })
+      if (grantError) console.error('[sealed-writing] could not write the unseal grant')
       return json({ waiting: true, bundle: bytesToBase64(bytes), sealed_at: data.sealed_at })
     }
 
@@ -52,6 +58,8 @@ serve(async (req) => {
     if (!sealedAt) return json({ error: 'Missing sealed_at.' }, 400)
     const { error } = await admin.from('sealed_bundles').delete().eq('email_key', key).eq('sealed_at', sealedAt)
     if (error) return json({ error: 'Could not remove the seal.' }, 500)
+    // The restore is over: the grant has done its job.
+    await admin.from('unseal_grants').delete().eq('user_id', user.id)
     // Idempotent: no matching row (already removed, or sealed_at no longer matches) still
     // reports success, as long as the query itself didn't error.
     return json({ removed: true })
