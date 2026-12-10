@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useId, cloneElement } from 'react'
 import { useAuth } from '../components/AuthContext'
 import { updateProfile, uploadAvatar } from '../lib/profile'
+import { HANDLE_RE } from '../lib/handleChoice'
 import { registerPasskey, deletePasskey } from '../lib/passkey'
 import { supabase } from '../supabaseClient'
 import ProfileHead from '../components/ProfileHead'
@@ -14,7 +15,6 @@ import { toast } from '../lib/notify'
 import { withProviders } from '../components/Providers'
 import RequireAuth from '../components/RequireAuth'
 
-const HANDLE_RE = /^[a-z0-9._-]{3,30}$/
 
 const PASSKEY_KIND = {
   'cross-platform': { icon: '🔐', label: 'Synced passkey' },

@@ -7,6 +7,7 @@ import NavModLinks from '../components/NavModLinks.jsx';
 import SiteBanner from '../components/SiteBanner.jsx';
 import TicketReplyBanner from '../components/TicketReplyBanner.jsx';
 import PasskeyPrompt from '../components/PasskeyPrompt.jsx';
+import HandlePrompt from '../components/HandlePrompt.jsx';
 import ArrivalPrompt from '../components/ArrivalPrompt.jsx';
 import NotificationsBell from '../components/NotificationsBell.jsx';
 import Footer from '../components/Footer.astro';
@@ -63,6 +64,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
   </head>
   <body class="bg-primary text-text-primary selection:bg-accent-crimson selection:text-white">
     <AuthProvider client:load>
+      <HandlePrompt client:load />
       <SiteBanner client:load />
       <TicketReplyBanner client:load />
       <PasskeyPrompt client:load />

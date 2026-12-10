@@ -33,7 +33,10 @@ where email like '%@horrorwriter.local';
 
 -- handle_new_user() has created the profiles; give them stable handles.
 -- auth.uid() is null here, so the self-escalation guard allows the role change.
-update public.profiles p set handle = v.handle, display_name = v.display_name, mod_role = v.mod_role
+-- reader@ is left with handle_chosen = false, so signing in as them shows the
+-- "Choose your handle" screen (with its Keep option).
+update public.profiles p set handle = v.handle, display_name = v.display_name, mod_role = v.mod_role,
+       handle_chosen = (v.handle <> 'reader')
 from (values
   ('11111111-1111-1111-1111-111111111111'::uuid, 'keeper', 'Local Keeper', 'keeper'),
   ('22222222-2222-2222-2222-222222222222'::uuid, 'writer', 'Local Writer', null),
