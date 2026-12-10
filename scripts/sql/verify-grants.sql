@@ -100,6 +100,8 @@ with allow(name, role, why) as (values
   ('record_arrival',           'authenticated', 'own row, once, account under 24 h, values cleaned'),
   ('record_found_via',         'authenticated', 'own row, once, account under 7 days'),
   ('arrival_prompt_due',       'authenticated', 'own state only, boolean'),
+  -- Choose a handle (20261210000000). Reads the caller's own flag, nothing else.
+  ('handle_needs_choosing',    'authenticated', 'own state only, boolean'),
   ('log_member_step',          'authenticated', 'own row, fixed step list, one per day'),
   ('tally_step',               'anon',          'join steps only, count without identity, daily cap'),
   ('tally_step',               'authenticated', 'join steps only, count without identity, daily cap'),
