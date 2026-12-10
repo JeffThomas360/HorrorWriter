@@ -41,17 +41,20 @@ export function settleHandle(userId) {
 }
 
 /**
- * Whether this member still has to choose. False on any doubt: a failed check
- * must never lock a member out of the site. Not asked in Playwright test mode
- * (E2E mocks its requests and must not gain unmocked ones).
+ * Whether this member still has to choose: true, false, or null when the server
+ * could not say (offline, an error, the function not deployed yet). Null must
+ * neither stop the member nor be remembered as "chosen": the next page asks
+ * again. Not asked in Playwright test mode (E2E mocks its requests and must not
+ * gain unmocked ones).
  */
 export async function fetchHandleNeeded() {
   try {
-    if (!supabase || isPlaywrightTest()) return false
+    if (!supabase || isPlaywrightTest()) return null
     const { data, error } = await supabase.rpc('handle_needs_choosing')
-    return !error && data === true
+    if (error || typeof data !== 'boolean') return null
+    return data
   } catch {
-    return false
+    return null
   }
 }
 

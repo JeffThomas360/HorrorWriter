@@ -18,8 +18,8 @@ import {
  *
  * It renders nothing on the server and on its first client render, and asks the
  * server only after mount, so hydration always matches. Hooks all run before the
- * early return. If the check fails, nothing is shown: a failed check never locks
- * a member out.
+ * early return. If the check fails, nothing is shown and nothing is remembered:
+ * a failed check never locks a member out, and never excuses them either.
  */
 
 const OPEN_PATHS = ['/auth/', '/help/', '/rules/']
@@ -47,10 +47,11 @@ function HandlePrompt() {
     if (OPEN_PATHS.some((p) => window.location.pathname.startsWith(p))) return
     if (handleSettledFor(userId)) return
     let stale = false
-    fetchHandleNeeded().then((yes) => {
+    fetchHandleNeeded().then((answer) => {
       if (stale) return
-      if (yes) setNeeded(true)
-      else settleHandle(userId)
+      if (answer === true) setNeeded(true)
+      // Only a clear "no" is remembered. An unanswered check is asked again on the next page.
+      else if (answer === false) settleHandle(userId)
     })
     return () => { stale = true }
   }, [isLoading, userId])

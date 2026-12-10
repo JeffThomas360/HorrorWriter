@@ -60,16 +60,18 @@ describe('fetchHandleNeeded', () => {
     expect(await fetchHandleNeeded()).toBe(false)
   })
 
-  it('is false on any doubt, so a failed check never locks a member out', async () => {
-    h.rpc.mockResolvedValue({ data: null, error: { message: 'boom' } })
-    expect(await fetchHandleNeeded()).toBe(false)
+  it('is null when the server could not say, which is neither yes nor no', async () => {
+    h.rpc.mockResolvedValue({ data: null, error: { message: 'function not found' } })
+    expect(await fetchHandleNeeded()).toBe(null)
+    h.rpc.mockResolvedValue({ data: null, error: null })
+    expect(await fetchHandleNeeded()).toBe(null)
     h.rpc.mockRejectedValue(new Error('offline'))
-    expect(await fetchHandleNeeded()).toBe(false)
+    expect(await fetchHandleNeeded()).toBe(null)
   })
 
   it('asks nothing in Playwright test mode', async () => {
     h.playwright = true
-    expect(await fetchHandleNeeded()).toBe(false)
+    expect(await fetchHandleNeeded()).toBe(null)
     expect(h.rpc).not.toHaveBeenCalled()
   })
 })

@@ -78,6 +78,15 @@ test('when the server says no, nothing is shown and this browser remembers', asy
   expect(dialog()).toBeNull()
 })
 
+test('when the check fails, nothing is shown and nothing is remembered, so the next page asks again', async () => {
+  h.auth = member(OLD)
+  h.fetchHandleNeeded.mockResolvedValue(null)
+  render(<HandlePrompt />)
+  await settle()
+  expect(dialog()).toBeNull()
+  expect(h.settleHandle).not.toHaveBeenCalled()
+})
+
 test('a new member is stopped: the question covers the page and the rest is inert', async () => {
   h.auth = member(NEW)
   render(<HandlePrompt />)
