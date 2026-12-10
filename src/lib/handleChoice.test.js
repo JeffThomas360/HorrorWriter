@@ -12,7 +12,7 @@ vi.mock('./profile', () => ({ updateProfile: (...a) => h.updateProfile(...a) }))
 
 const {
   HANDLE_RE, isPlaceholderHandle, tidyHandle,
-  handleSettledFor, settleHandle, fetchHandleNeeded, chooseHandle, keepHandle,
+  handleSettledFor, settleHandle, fetchHandleNeeded, chooseHandle,
 } = await import('./handleChoice')
 
 beforeEach(() => {
@@ -85,10 +85,5 @@ describe('saving the choice', () => {
   it('chooseHandle sets the display name only when given one', async () => {
     await chooseHandle({ userId: 'u1', handle: 'nightowl', displayName: 'nightowl' })
     expect(h.updateProfile).toHaveBeenCalledWith('u1', { handle: 'nightowl', handle_chosen: true, display_name: 'nightowl' })
-  })
-
-  it('keepHandle changes nothing but the flag', async () => {
-    await keepHandle('u1')
-    expect(h.updateProfile).toHaveBeenCalledWith('u1', { handle_chosen: true })
   })
 })

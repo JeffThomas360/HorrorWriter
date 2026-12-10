@@ -4,7 +4,7 @@ import { useAuth } from './AuthContext'
 import { withProviders } from './Providers'
 import {
   HANDLE_RE, tidyHandle, isPlaceholderHandle,
-  handleSettledFor, settleHandle, fetchHandleNeeded, chooseHandle, keepHandle,
+  handleSettledFor, settleHandle, fetchHandleNeeded, chooseHandle,
 } from '../lib/handleChoice'
 
 /**
@@ -103,7 +103,7 @@ function HandlePrompt() {
   if (!showing) return null
 
   const current = profile.handle
-  const canKeep = Boolean(current) && !isPlaceholderHandle(current)
+  const fromEmail = Boolean(current) && !isPlaceholderHandle(current)
 
   return (
     <div
@@ -120,10 +120,10 @@ function HandlePrompt() {
           This is the name other writers see beside your stories and critiques, like a pen name.
           You can change it later in your profile.
         </p>
-        {canKeep && (
+        {fromEmail && (
           <p className="mt-3 font-serif text-base leading-relaxed text-[var(--color-ash)]">
             Your handle is @{current} at the moment. It was made from your email address,
-            so you may want a different one.
+            so please choose one of your own.
           </p>
         )}
 
@@ -164,16 +164,6 @@ function HandlePrompt() {
             >
               {busy ? 'Saving…' : 'Continue'}
             </button>
-            {canKeep && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => finish(() => keepHandle(userId))}
-                className={`${BUTTON} border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)]`}
-              >
-                Keep @{current}
-              </button>
-            )}
           </div>
         </form>
 
