@@ -1,3 +1,4 @@
+import { firstCritiqueErrorText } from './critiqueRules'
 import { supabase } from '../supabaseClient'
 
 /**
@@ -133,6 +134,7 @@ export async function saveRitualDraft({ promptId, userId, content }) {
 }
 
 export function ritualPublishErrorMessage(error) {
+  if (firstCritiqueErrorText(error)) return firstCritiqueErrorText(error)
   if (error?.code === 'HW013') return 'A story title must be between 1 and 200 characters.'
   if (error?.code === 'HW014') return 'Your story needs some words before it can be published.'
   if (error?.code === 'HW023') return `A ritual response needs at least ${MIN_WORDS} words to be published.`

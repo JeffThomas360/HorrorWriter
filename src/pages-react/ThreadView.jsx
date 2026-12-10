@@ -22,6 +22,8 @@ import { categorySidebarLabel } from '../lib/forumCategories'
 import ShareBar from '../components/ShareBar'
 import { promptShareTitle } from '../lib/share'
 import { threadPath } from '../lib/urls'
+import CritiqueGuide from '../components/CritiqueGuide'
+import { firstCritiqueErrorText } from '../lib/critiqueRules'
 
 const PAGE_SIZE = 15
 
@@ -200,7 +202,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
       }
     },
     onError: (err, vars) => {
-      const msg = err.message || 'Failed to post reply.'
+      const msg = firstCritiqueErrorText(err) || err.message || 'Failed to post reply.'
       if (vars?.parentId) setCommentError(msg); else setReplyError(msg)
     }
   })
@@ -425,8 +427,9 @@ function ThreadView({ id, initialThread, initialPosts }) {
     )
   }
 
-  const replyForm = (parentId, submit, placeholder) => (
+  const replyForm = (parentId, submit, placeholder, { guide = false } = {}) => (
     <form onSubmit={(e) => handleComment(e, parentId)} className="flex flex-col gap-3">
+      {guide && <CritiqueGuide text={commentContent} />}
       <MarkdownEditor
         value={commentContent}
         onChange={(e) => setCommentContent(e.target.value)}
@@ -446,10 +449,10 @@ function ThreadView({ id, initialThread, initialPosts }) {
     </form>
   )
 
-  const replyBox = (parentId, { open, signedOut, submit, placeholder }) =>
+  const replyBox = (parentId, { open, signedOut, submit, placeholder, guide = false }) =>
     session ? (
       commentFor === parentId ? (
-        replyForm(parentId, submit, placeholder)
+        replyForm(parentId, submit, placeholder, { guide })
       ) : (
         <button type="button" onClick={() => { setCommentFor(parentId); setCommentContent(''); setCommentError(null) }} className="self-start font-mono text-xs border border-[var(--color-line)] hover:border-white px-3 py-1.5 transition-colors cursor-pointer">
           {open}
@@ -713,7 +716,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
                       }))}
                     </div>
                   )}
-                  {replyBox(entry.id, { open: 'Critique this entry', signedOut: 'Sign in to critique', submit: 'Post critique', placeholder: "What works, what doesn't, and why…" })}
+                  {replyBox(entry.id, { open: 'Critique this entry', signedOut: 'Sign in to critique', submit: 'Post critique', placeholder: "What works, what doesn't, and why…", guide: entry.author_id !== userId })}
                 </section>
               </article>
             )
