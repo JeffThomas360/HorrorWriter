@@ -223,21 +223,21 @@ test.describe('Authentication Flows', () => {
     const modal = page.locator('.modal-content');
     await modal.getByRole('button', { name: 'New here? Create an account' }).click();
 
-    await expect(modal.getByRole('heading', { name: /Before You/ })).toBeVisible();
+    await expect(modal.getByRole('heading', { name: /Before you/ })).toBeVisible();
     await expect(modal.getByText('When were you born?')).toBeVisible();
   });
 
-  test('"Join free" opens the Join path: birth-date check, then Join the Circle', async ({ page }) => {
+  test('"Join free" opens the Join path: birth-date check, then Join Horror Writer', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Join free and start writing' }).first().click();
 
     const modal = page.locator('.modal-content');
-    await expect(modal.getByRole('heading', { name: /Before You/ })).toBeVisible();
+    await expect(modal.getByRole('heading', { name: /Before you/ })).toBeVisible();
     await modal.getByLabel('Month').selectOption('1');
     await modal.getByLabel('Year').selectOption('1980');
     await modal.getByRole('button', { name: 'Continue' }).click();
 
-    await expect(modal.getByRole('heading', { name: /Join the/ })).toBeVisible();
+    await expect(modal.getByRole('heading', { name: /Join Horror Writer/ })).toBeVisible();
     await expect(modal.getByRole('button', { name: 'Continue with email' })).toBeVisible();
     // A newcomer has no passkey yet.
     await expect(modal.getByRole('button', { name: 'Sign in with passkey' })).toHaveCount(0);

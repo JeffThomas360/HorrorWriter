@@ -24,8 +24,8 @@ function memberFromUrl() {
   }
 }
 
-const SELECT = 'card-surface min-h-[44px] px-3 py-2 text-xs font-mono uppercase border border-[var(--color-line-hi)] cursor-pointer'
-const LABEL = 'block font-mono text-[10px] uppercase tracking-wider text-[var(--color-ash)]'
+const SELECT = 'card-surface min-h-[44px] px-3 py-2 text-xs font-mono border border-[var(--color-line-hi)] cursor-pointer'
+const LABEL = 'block font-mono text-xs text-[var(--color-ash)]'
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const shortDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -61,8 +61,8 @@ function Occurrence({ row, nameOf, onOpenMember }) {
       </div>
       {row.stack && (
         <details>
-          <summary className="min-h-[44px] flex items-center cursor-pointer font-mono uppercase tracking-wider text-[var(--color-ash)] hover:text-[var(--color-bone)]">Stack trace</summary>
-          <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[11px] text-[var(--color-ash)]">{row.stack}</pre>
+          <summary className="min-h-[44px] flex items-center cursor-pointer font-mono text-[var(--color-ash)] hover:text-[var(--color-bone)]">Stack trace</summary>
+          <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-[var(--color-ash)]">{row.stack}</pre>
         </details>
       )}
     </li>
@@ -175,7 +175,7 @@ export default function SiteErrorsTab() {
         <button
           type="button"
           onClick={back}
-          className="self-start min-h-[44px] font-mono text-xs uppercase text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
+          className="self-start min-h-[44px] font-mono text-xs text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
         >
           ← Back to Site Errors
         </button>
@@ -201,7 +201,7 @@ export default function SiteErrorsTab() {
       </div>
 
       {isLoading ? (
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Reading the error log…</p>
+        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the error log…</p>
       ) : error ? (
         <div className="card-error p-4 text-sm">Could not load the error log: {error.message}</div>
       ) : rows.length === 0 ? (

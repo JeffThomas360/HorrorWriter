@@ -72,7 +72,7 @@ export default function AuditTab() {
   }, [entries, actionFilter, query])
 
   if (isLoading) {
-    return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Reading the log…</p>
+    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the log…</p>
   }
 
   if (error) {
@@ -94,7 +94,7 @@ export default function AuditTab() {
           aria-label="Filter by action type"
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="card-surface px-3 py-2 text-xs font-mono uppercase border border-[var(--color-line-hi)] cursor-pointer"
+          className="card-surface px-3 py-2 text-xs font-mono border border-[var(--color-line-hi)] cursor-pointer"
         >
           <option value="all">All actions</option>
           {actionTypes.map((a) => <option key={a} value={a}>{a.replace(/_/g, ' ')}</option>)}

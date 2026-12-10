@@ -25,12 +25,12 @@ import {
  * Message text is member and Keeper text: it is only ever rendered as text.
  */
 
-const LABEL = 'font-mono text-xs uppercase tracking-widest text-[var(--color-ash)]'
+const LABEL = 'font-mono text-xs text-[var(--color-ash)]'
 const FIELD =
   'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-base text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none w-full'
 const BUTTON =
-  'inline-flex items-center self-start font-mono text-xs uppercase tracking-widest px-4 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
-const PILL = 'font-mono text-xs uppercase tracking-widest border px-2 py-0.5'
+  'inline-flex items-center self-start font-mono text-xs px-4 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
+const PILL = 'font-mono text-xs border px-2 py-0.5'
 // Same live count as the Help page's ticket form (OpenTicket).
 const COUNT = 'self-end font-mono text-xs text-[var(--color-ash)]'
 const REPLY_MAX = 2000
@@ -50,7 +50,7 @@ function Message({ message }) {
     <div
       className={`flex flex-col gap-1 border-l pl-3 ${message.from_keeper ? 'border-[var(--color-ember)]' : 'border-[var(--color-line-hi)]'}`}
     >
-      <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-[var(--color-ash)]">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--color-ash)]">
         <span>{message.from_keeper ? 'The Keeper' : 'You'}</span>
         <span>{new Date(message.created_at).toLocaleString()}</span>
       </div>
@@ -126,7 +126,7 @@ function TicketItem({ ticket, open, onToggle }) {
       >
         <span className="flex flex-col gap-1">
           <span className="font-serif font-bold text-lg text-[var(--color-bone)] break-words">{ticket.subject}</span>
-          <span className="flex flex-wrap items-center gap-x-3 font-mono text-xs uppercase tracking-widest text-[var(--color-ash)]">
+          <span className="flex flex-wrap items-center gap-x-3 font-mono text-xs text-[var(--color-ash)]">
             <span>{topicLabel(ticket.topic)}</span>
             <span>{new Date(ticket.updated_at).toLocaleDateString()}</span>
           </span>
@@ -139,7 +139,7 @@ function TicketItem({ ticket, open, onToggle }) {
             <Message key={m.id} message={m} />
           ))}
           {closed ? (
-            <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)]">{closedLabel(ticket)}</p>
+            <p className="font-mono text-xs text-[var(--color-ash)]">{closedLabel(ticket)}</p>
           ) : (
             <ReplyBox ticketId={ticket.id} />
           )}
@@ -250,7 +250,7 @@ function MyTickets() {
     )
   } else if (isLoading) {
     content = (
-      <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading…</p>
+      <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
     )
   } else if (!tickets?.length) {
     content = (
@@ -258,7 +258,7 @@ function MyTickets() {
         <p className="font-serif italic text-[var(--color-ash)]">No tickets yet.</p>
         <a
           href="/help/"
-          className="inline-flex items-center min-h-[44px] font-mono text-xs uppercase tracking-widest text-[var(--color-ember)] underline underline-offset-4"
+          className="inline-flex items-center min-h-[44px] font-mono text-xs text-[var(--color-ember)] underline underline-offset-4"
         >
           Help
         </a>

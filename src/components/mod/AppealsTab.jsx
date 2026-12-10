@@ -41,7 +41,7 @@ export default function AppealsTab() {
     }
   }
 
-  if (isLoading) return <p className="font-mono text-xs uppercase text-[var(--color-ash)]">Loading…</p>
+  if (isLoading) return <p className="font-mono text-xs text-[var(--color-ash)]">Loading…</p>
   if (appeals.length === 0) return <p className="font-serif italic text-sm text-[var(--color-ash)]">No open appeals.</p>
 
   return (
@@ -52,7 +52,7 @@ export default function AppealsTab() {
           return (
             <div key={a.id} className="card-raised p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <p className="font-mono text-xs uppercase text-[var(--color-ash)]">
+                <p className="font-mono text-xs text-[var(--color-ash)]">
                   Filed by @{a.profiles?.handle || 'unknown'} · {new Date(a.created_at).toLocaleString()}
                 </p>
                 <div className="flex items-center gap-2 font-mono text-xs">
@@ -73,7 +73,7 @@ export default function AppealsTab() {
                 </div>
               </div>
               {a.target_id && (
-                <p className="font-mono text-[11px] text-[var(--color-ash)] mb-2">
+                <p className="font-mono text-xs text-[var(--color-ash)] mb-2">
                   Target ID: {a.target_id}
                 </p>
               )}

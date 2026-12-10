@@ -23,7 +23,7 @@ interface Props {
 
 const {
   title = "Horror Writer — Horror Fiction Community, Critique & Prompts",
-  description = "A community for serious horror writers: publish stories in The Library, get real critique in The Crypt, and write to dark-fiction prompts.",
+  description = "A community for serious horror writers: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.",
   ogImage,
   noindex = false
 } = Astro.props;
@@ -75,16 +75,15 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
               <span class="font-['Fraunces'] font-black text-[var(--color-blood)] group-hover:text-[var(--color-ember)] text-sm">H</span>
             </div>
             <div>
-              <div class="font-['Fraunces'] font-bold tracking-wider text-base text-[var(--color-bone)] group-hover:text-[var(--color-blood)] transition-colors leading-none">
+              <div class="font-['Fraunces'] font-bold text-base text-[var(--color-bone)] group-hover:text-[var(--color-blood)] transition-colors leading-none">
                 HORROR WRITER
               </div>
-              <span class="hidden sm:block text-[10px] tracking-[0.25em] text-[var(--color-ash)] font-['IBM_Plex_Mono'] mt-1">EST. THE WITCHING HOUR</span>
             </div>
           </a>
 
-          <nav class="hidden md:flex items-center gap-8 font-['IBM_Plex_Mono'] text-xs uppercase tracking-wider" aria-label="Main navigation">
+          <nav class="hidden md:flex items-center gap-8 font-['IBM_Plex_Mono'] text-xs" aria-label="Main navigation">
             <a href="/" class="text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors">Home</a>
-            <a href="/forum/" class="text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors">The Crypt</a>
+            <a href="/forum/" class="text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors">Forum</a>
             <a href="/library/" class="text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors">Library</a>
             <NavModLinks client:load variant="desktop" />
           </nav>
@@ -114,9 +113,9 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
         role="navigation"
         aria-label="Mobile navigation"
       >
-        <nav class="max-w-5xl mx-auto px-6 py-4 flex flex-col gap-1 font-mono text-xs uppercase tracking-wider text-text-primary">
+        <nav class="max-w-5xl mx-auto px-6 py-4 flex flex-col gap-1 font-mono text-xs text-text-primary">
           <a href="/" class="py-3 border-b border-[var(--color-line)] hover:text-accent-crimson transition-colors">Home</a>
-          <a href="/forum/" class="py-3 border-b border-[var(--color-line)] hover:text-accent-crimson transition-colors">The Crypt</a>
+          <a href="/forum/" class="py-3 border-b border-[var(--color-line)] hover:text-accent-crimson transition-colors">Forum</a>
           <a href="/library/" class="py-3 border-b border-[var(--color-line)] hover:text-accent-crimson transition-colors">Library</a>
           <NavModLinks client:load variant="mobile" />
         </nav>

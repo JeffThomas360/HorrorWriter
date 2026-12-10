@@ -7,7 +7,7 @@ import { FEED_PATH } from '../lib/feed'
 // step. Whether assistants read it is unproven; it costs one small static file.
 const PAGES = [
   ['The Library', '/library/'],
-  ['The Crypt', '/forum/'],
+  ['Forum', '/forum/'],
   ['Writing Prompts', '/prompts/'],
   ['Needs a First Reader', '/first-reader/'],
   ['About', '/about/'],

@@ -4,7 +4,7 @@ const STYLES = {
   // Administrative / Submissions.
   main: {
     row: 'flex gap-5 border-b border-[var(--color-line)]',
-    tab: 'min-h-[44px] -mb-px border-b-2 font-mono text-xs uppercase tracking-wider cursor-pointer transition-colors',
+    tab: 'min-h-[44px] -mb-px border-b-2 font-mono text-xs cursor-pointer transition-colors',
     on: 'border-[var(--color-ember)] text-[var(--color-bone)]',
     off: 'border-transparent text-[var(--color-ash)] hover:text-[var(--color-bone)]',
     muted: 'border-transparent text-[var(--color-ash)] hover:text-[var(--color-bone)]',
@@ -12,7 +12,7 @@ const STYLES = {
   // Stories, Rituals and so on: the same look as the sanction buttons on the first tab.
   sub: {
     row: 'flex flex-wrap gap-2',
-    tab: 'min-h-[44px] px-3 border font-mono text-xs uppercase tracking-wider cursor-pointer transition-colors',
+    tab: 'min-h-[44px] px-3 border font-mono text-xs cursor-pointer transition-colors',
     on: 'bg-[var(--color-blood)] border-[var(--color-blood)] text-[var(--color-bone)]',
     off: 'border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-bone)]',
     muted: 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:border-[var(--color-bone)]',

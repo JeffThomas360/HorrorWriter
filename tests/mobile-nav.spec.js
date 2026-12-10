@@ -34,13 +34,13 @@ test.describe('Mobile navigation', () => {
     await page.getByRole('button', { name: /open navigation menu/i }).click();
     const menu = page.locator('#mobile-menu');
     await expect(menu.getByRole('link', { name: 'Home' })).toBeVisible();
-    await expect(menu.getByRole('link', { name: 'The Crypt' })).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Forum' })).toBeVisible();
     await expect(menu.getByRole('link', { name: 'Library' })).toBeVisible();
   });
 
   test('clicking a nav link closes the menu', async ({ page }) => {
     await page.getByRole('button', { name: /open navigation menu/i }).click();
-    await page.locator('#mobile-menu').getByRole('link', { name: 'The Crypt' }).click();
+    await page.locator('#mobile-menu').getByRole('link', { name: 'Forum' }).click();
     await page.waitForURL('**/forum**');
     await expect(page.locator('#mobile-menu')).toBeHidden();
   });

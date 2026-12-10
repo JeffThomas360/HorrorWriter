@@ -26,7 +26,7 @@ function Trend({ now, before }) {
 function Section({ title, hint, children }) {
   return (
     <div className="card-surface border border-[var(--color-line-hi)] p-4 flex flex-col gap-2">
-      <span className="font-mono text-xs uppercase tracking-widest text-[var(--color-bone)]">{title}</span>
+      <span className="font-mono text-xs text-[var(--color-bone)]">{title}</span>
       {hint && <p className="text-xs text-[var(--color-ash)] font-serif">{hint}</p>}
       {children}
     </div>
@@ -47,22 +47,22 @@ export default function PulsePanel() {
 
   return (
     <div>
-      <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] mb-3">Pulse · last 7 days</h3>
+      <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Pulse · last 7 days</h3>
       {isLoading ? (
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Taking the pulse…</p>
+        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Taking the pulse…</p>
       ) : error ? (
         <div role="alert" className="flex flex-col items-start gap-2">
-          <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ember)]">Couldn't read the pulse: {error.message}</p>
-          <button type="button" onClick={() => refetch()} className="font-mono text-xs uppercase underline text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer">Try again</button>
+          <p className="font-mono text-xs text-[var(--color-ember)]">Couldn't read the pulse: {error.message}</p>
+          <button type="button" onClick={() => refetch()} className="font-mono text-xs underline text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer">Try again</button>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {TILES.map((t) => (
               <div key={t.key} data-testid={`pulse-${t.key}`} className="card-surface flex flex-col items-start gap-1 p-4 border border-[var(--color-line-hi)]">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)]">{t.label}</span>
+                <span className="font-mono text-xs text-[var(--color-ash)]">{t.label}</span>
                 <span className="font-['Fraunces'] font-black text-3xl leading-none text-[var(--color-bone)]">{pulse[t.key].this}</span>
-                <span className="font-mono text-[10px]"><Trend now={pulse[t.key].this} before={pulse[t.key].last} /></span>
+                <span className="font-mono text-xs"><Trend now={pulse[t.key].this} before={pulse[t.key].last} /></span>
               </div>
             ))}
           </div>
@@ -80,7 +80,7 @@ export default function PulsePanel() {
             </Section>
 
             <Section title={`Site errors (${pulse.siteErrors.this})`} hint="Errors members' browsers reported this week. A fix ships; the count should fall.">
-              <span className="font-mono text-[10px]"><Trend now={pulse.siteErrors.this} before={pulse.siteErrors.last} /></span>
+              <span className="font-mono text-xs"><Trend now={pulse.siteErrors.this} before={pulse.siteErrors.last} /></span>
               {pulse.topErrors.length === 0 ? (
                 <p className="text-sm font-serif text-[var(--color-ash)]">Nothing reported this week.</p>
               ) : (

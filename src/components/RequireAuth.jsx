@@ -20,7 +20,7 @@ export default function RequireAuth({ children }) {
     return (
       <section className="surface active">
         <div className="status-panel">
-          <p className="eyebrow">▸ Loading…</p>
+          <p className="eyebrow">Loading…</p>
         </div>
       </section>
     )
@@ -30,7 +30,7 @@ export default function RequireAuth({ children }) {
     return (
       <section className="surface active">
         <div className="status-panel">
-          <p className="eyebrow">▸ Sign in required</p>
+          <p className="eyebrow">Sign in required</p>
           <p className="status-panel-body">
             You need to be signed in to view this page.
           </p>

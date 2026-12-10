@@ -59,10 +59,10 @@ const ritualTitleCut = isRitual
 const title = isTombstone
   ? 'Removed by its author | Horror Writer'
   : isRitual ? `Horror Writing Prompt: ${ritualTitleCut} | Horror Writer`
-  : thread ? `${thread.title} — The Crypt | Horror Writer` : 'Thread — The Crypt | Horror Writer';
+  : thread ? `${thread.title} — Forum | Horror Writer` : 'Thread — Forum | Horror Writer';
 const description = isRitual
   ? `Horror flash fiction written to the Midnight Ritual prompt "${promptSnippet}", with critique, on Horror Writer.`
-  : thread ? `A discussion started by ${authorHandle} in The Crypt, the horror writing forum on Horror Writer.` : 'Horror writing discussion in The Crypt on Horror Writer.';
+  : thread ? `A discussion started by ${authorHandle} in the horror writing forum on Horror Writer.` : 'Horror writing discussion on Horror Writer.';
 // A prompt thread is shared as a card showing the prompt itself.
 const ogImage = isRitual && !isTombstone ? promptCardPath(thread.ritual_prompts.id) : undefined;
 const siteUrl = Astro.site ? new URL(Astro.site).origin : 'https://horrorwriter.org';
@@ -79,7 +79,7 @@ const breadcrumbSchema = thread && !isTombstone ? buildBreadcrumbSchema([
   { name: 'Home', url: `${siteUrl}/` },
   isRitual
     ? { name: 'Horror Writing Prompts', url: `${siteUrl}/prompts/` }
-    : { name: 'The Crypt Forum', url: `${siteUrl}/forum/` },
+    : { name: 'Forum', url: `${siteUrl}/forum/` },
   { name: thread.title, url: pageUrl }
 ]) : null;
 ---

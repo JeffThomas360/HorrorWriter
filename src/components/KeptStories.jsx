@@ -9,8 +9,8 @@ import { listKeptStories, restoreKeptStory, openKeptStory, keptStoryFile, delete
 
 const WRONG_CODE_ERROR = "That code doesn't open this story."
 const CORRUPT_ERROR = "This kept story looks damaged. Please contact the keeper — don't delete it."
-const SMALL_BTN = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
-const LINK = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
+const SMALL_BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
+const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
 
 function KeptStoryRow({ item, onGone }) {
   const [mode, setMode] = useState('idle') // idle | restore | download | delete
@@ -103,7 +103,7 @@ function KeptStoryRow({ item, onGone }) {
         <p className="font-serif text-sm text-[var(--color-text-primary)]">
           &ldquo;{restored.title || 'Your story'}&rdquo; is brought back from the dead. {notes.join(' ')}
         </p>
-        <a href={`/library/read/${r.book_id}/`} className="self-start underline font-mono text-xs uppercase">Read it</a>
+        <a href={`/library/read/${r.book_id}/`} className="self-start underline font-mono text-xs">Read it</a>
       </li>
     )
   }
@@ -126,7 +126,7 @@ function KeptStoryRow({ item, onGone }) {
 
       {(mode === 'restore' || mode === 'download') && (
         <form onSubmit={mode === 'download' ? download : restore} className="flex flex-col gap-2">
-          <label htmlFor={codeId} className="font-mono text-xs uppercase">Recovery code</label>
+          <label htmlFor={codeId} className="font-mono text-xs">Recovery code</label>
           <input
             id={codeId}
             value={code}

@@ -67,7 +67,7 @@ export default function FollowButton({ targetProfileId }) {
       type="button"
       onClick={toggleFollow}
       disabled={loading}
-      className={`font-mono text-xs uppercase px-3 py-1 border transition-colors cursor-pointer disabled:opacity-50 ${
+      className={`font-mono text-xs px-3 py-1 border transition-colors cursor-pointer disabled:opacity-50 ${
         isFollowing
           ? 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:border-[var(--color-bone)] hover:text-[var(--color-bone)]'
           : 'border-[var(--color-blood)] bg-[var(--color-blood)] text-[var(--color-bone)] hover:bg-[var(--color-ember)] hover:border-[var(--color-ember)]'

@@ -17,7 +17,7 @@ import TicketCard from './TicketCard'
 export const TASKS_KEY = ['admin', 'keeper-tasks']
 
 export const FIELD = 'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none'
-export const btn = 'font-mono text-xs uppercase px-3 py-1 border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
+export const btn = 'font-mono text-xs px-3 py-1 border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
 
 function TaskCard({ task, busy, onAction, onSnooze }) {
   const info = typeInfo(task.type)
@@ -27,10 +27,10 @@ function TaskCard({ task, busy, onAction, onSnooze }) {
   return (
     <li className={`card-surface border p-4 flex flex-col gap-2 ${task.priority === 1 ? 'border-[var(--color-blood)]' : 'border-[var(--color-line-hi)]'}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)]">{info.label}</span>
-        {task.priority === 1 && <span className="font-mono text-[10px] uppercase text-[var(--color-ember)]">High priority</span>}
-        {snoozed && <span className="font-mono text-[10px] uppercase text-[var(--color-ash)]">Snoozed until {new Date(task.snoozed_until).toLocaleDateString()}</span>}
-        <span className="ml-auto font-mono text-[10px] text-[var(--color-ash)]">{new Date(task.created_at).toLocaleDateString()}</span>
+        <span className="font-mono text-xs text-[var(--color-ash)]">{info.label}</span>
+        {task.priority === 1 && <span className="font-mono text-xs text-[var(--color-ember)]">High priority</span>}
+        {snoozed && <span className="font-mono text-xs text-[var(--color-ash)]">Snoozed until {new Date(task.snoozed_until).toLocaleDateString()}</span>}
+        <span className="ml-auto font-mono text-xs text-[var(--color-ash)]">{new Date(task.created_at).toLocaleDateString()}</span>
       </div>
       <p className="font-serif text-sm text-[var(--color-bone)]">{describeTask(task)}</p>
       {detail && <p className="text-xs text-[var(--color-ash)] font-serif whitespace-pre-wrap">{detail}</p>}
@@ -80,14 +80,14 @@ export default function WorkQueueTab() {
   const types = [...new Set([...Object.keys(TASK_TYPES), ...tasks.map((t) => t.type)])]
   const shown = sortTasks(visibleTasks(tasks, { type, topic, showSnoozed }))
 
-  if (isLoading) return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Reading the queue…</p>
+  if (isLoading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the queue…</p>
   if (error && !tasks.length) return <p className="text-sm text-[var(--color-ember)]">{error.message}</p>
 
   return (
     <div className="flex flex-col gap-6">
       {error && <p role="alert" className="text-sm text-[var(--color-ember)]">{error.message}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <label className="font-mono text-xs uppercase text-[var(--color-ash)]">
+        <label className="font-mono text-xs text-[var(--color-ash)]">
           <span className="sr-only">Filter by type</span>
           <select aria-label="Filter by type" value={type} onChange={(e) => setType(e.target.value)} className={FIELD}>
             <option value="all">All types</option>
@@ -97,7 +97,7 @@ export default function WorkQueueTab() {
           </select>
         </label>
         {(type === 'all' || type === 'ticket') && (
-          <label className="font-mono text-xs uppercase text-[var(--color-ash)]">
+          <label className="font-mono text-xs text-[var(--color-ash)]">
             <span className="sr-only">Filter by topic</span>
             <select aria-label="Filter by topic" value={topic} onChange={(e) => setTopic(e.target.value)} className={FIELD}>
               <option value="all">All topics</option>
@@ -107,7 +107,7 @@ export default function WorkQueueTab() {
             </select>
           </label>
         )}
-        <label className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--color-ash)] cursor-pointer">
+        <label className="flex items-center gap-1.5 font-mono text-xs text-[var(--color-ash)] cursor-pointer">
           <input type="checkbox" checked={showSnoozed} onChange={(e) => setShowSnoozed(e.target.checked)} />
           Show snoozed
         </label>
@@ -135,7 +135,7 @@ export default function WorkQueueTab() {
         className="card-surface border border-[var(--color-line-hi)] p-4 flex flex-col gap-2"
         onSubmit={(e) => { e.preventDefault(); if (title.trim()) add.mutate() }}
       >
-        <span className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)]">Add a to-do</span>
+        <span className="font-mono text-xs text-[var(--color-ash)]">Add a to-do</span>
         <input aria-label="To-do title" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className={FIELD} />
         <textarea aria-label="To-do details" rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Details (optional)" className={FIELD} />
         <button type="submit" className={`${btn} self-start`} disabled={!title.trim() || add.isPending}>Add to-do</button>

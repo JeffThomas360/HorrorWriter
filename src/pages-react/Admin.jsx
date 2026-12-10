@@ -75,7 +75,7 @@ function Admin() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[40vh] mt-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Loading…</p>
+        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
       </div>
     )
   }
@@ -84,7 +84,7 @@ function Admin() {
   if (!isKeeper && !canReadAudit) {
     return (
       <div className="vintage-card text-center py-16 border-red-950 mt-8 max-w-2xl mx-auto">
-        <span className="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ash)] mb-2">▸ 404 — page not found</span>
+        <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">▸ 404 — page not found</span>
         <h2 className="text-xl font-serif mb-2">The page you're looking for doesn't exist.</h2>
         <p className="text-xs text-[var(--color-ash)] font-serif">Ensure you are logged in to the correct credentials.</p>
       </div>
@@ -110,7 +110,7 @@ function Admin() {
   return (
     <div className="mt-8 max-w-5xl mx-auto">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ash)] mb-2">Keeper Only</span>
+        <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">Keeper Only</span>
         <h2 className="text-3xl font-serif font-black">Site <em className="italic text-[var(--color-blood)] font-serif">Admin</em></h2>
         <p className="text-xs text-[var(--color-ash)] font-serif mt-1 font-mono">
           ▸ Configuration and oversight. Day-to-day moderation lives at{' '}
@@ -129,7 +129,7 @@ function Admin() {
             aria-controls={`admin-panel-${t.id}`}
             tabIndex={activeId === t.id ? 0 : -1}
             onKeyDown={(e) => onTabKeyDown(e, i)}
-            className={`font-mono text-xs uppercase px-4 py-2 border cursor-pointer transition-all ${activeId === t.id ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]' : 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:text-[var(--color-bone)] hover:border-[var(--color-bone)]'}`}
+            className={`font-mono text-xs px-4 py-2 border cursor-pointer transition-all ${activeId === t.id ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]' : 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:text-[var(--color-bone)] hover:border-[var(--color-bone)]'}`}
             onClick={() => setTab(t.id)}
           >
             {t.label}

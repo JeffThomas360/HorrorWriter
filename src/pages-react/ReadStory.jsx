@@ -209,14 +209,14 @@ function ReadStory({ id, initialBook }) {
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center min-h-[40vh]">
-      <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-text-secondary)] animate-pulse">Opening dusty pages…</p>
+      <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Opening the story…</p>
     </div>
   )
   if (notFound) return (
     <div className="vintage-card text-center py-12 border-red-950">
-      <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-accent-crimson)] mb-4">Not found</p>
+      <p className="font-mono text-xs text-[var(--color-accent-crimson)] mb-4">Not found</p>
       <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">Story not found in the archives.</p>
-      <a href="/library/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs uppercase px-4 py-2 transition-colors">Back to Library</a>
+      <a href="/library/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">Back to Library</a>
     </div>
   )
   if (!book) return (
@@ -284,15 +284,14 @@ function ReadStory({ id, initialBook }) {
           {isArchive(book) && (
             <div className="mb-8 p-4 border border-[var(--color-upside)]/50 bg-[var(--color-upside)]/10 font-mono text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
               <div className="flex items-center gap-2.5 text-[var(--color-upside)]">
-                <span className="text-xl">📼</span>
                 <div>
-                  <strong className="tracking-wider uppercase">Public Domain Classic</strong>
-                  <p className="text-[11px] text-[var(--color-text-secondary)] font-serif italic mt-0.5">
+                  <strong>Public Domain Classic</strong>
+                  <p className="text-xs text-[var(--color-text-secondary)] font-serif italic mt-0.5">
                     A public-domain horror masterwork, not a member submission. Critique it like any other story.
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 px-2 py-0.5 border border-[var(--color-upside)] text-[10px] uppercase font-bold text-[var(--color-upside)]">
+              <span className="shrink-0 px-2 py-0.5 border border-[var(--color-upside)] text-xs font-bold text-[var(--color-upside)]">
                 Archive Tape
               </span>
             </div>
@@ -316,14 +315,14 @@ function ReadStory({ id, initialBook }) {
           </span>
           <button 
             onClick={() => setReportTarget({ type: 'story', id: book.id })} 
-            className="text-xs uppercase border border-[var(--color-line)] hover:border-[var(--color-blood)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-blood)] cursor-pointer"
+            className="text-xs border border-[var(--color-line)] hover:border-[var(--color-blood)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-blood)] cursor-pointer"
           >
             Report
           </button>
           {isOwner && (
             <a 
               href={`/library/edit/${book.id}/`}
-              className="text-xs uppercase border border-[var(--color-line)] hover:border-[var(--color-bone)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-bone)] transition-colors"
+              className="text-xs border border-[var(--color-line)] hover:border-[var(--color-bone)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-bone)] transition-colors"
             >
               Edit Story
             </a>
@@ -339,7 +338,7 @@ function ReadStory({ id, initialBook }) {
           )}
           {book && <InlineModControls targetType="story" targetId={book.id} currentStatus={book.mod_status} authorId={book.author_id} />}
         </div>
-        <h1 className="title text-3xl md:text-5xl font-serif font-black uppercase tracking-tight text-[var(--color-text-primary)] mb-6 max-w-3xl mx-auto leading-tight">
+        <h1 className="title text-3xl md:text-5xl font-serif font-black tracking-tight text-[var(--color-text-primary)] mb-6 max-w-3xl mx-auto leading-tight">
           {isTombstone(book) ? TOMBSTONE_TEXT : book?.title}
         </h1>
         {!isTombstone(book) && book?.lede && (
@@ -349,12 +348,12 @@ function ReadStory({ id, initialBook }) {
         )}
         <div className="flex gap-2 justify-center items-center flex-wrap mt-4">
           {(book?.badge || book?.is_example) && (
-            <span className="font-mono text-xs uppercase font-bold bg-[var(--color-ember)] text-white px-2.5 py-1 shadow-sm">
-              {book.badge || 'EXAMPLE STORY'}
+            <span className="font-mono text-xs font-bold bg-[var(--color-ember)] text-white px-2.5 py-1 shadow-sm">
+              {book.badge || 'Example story'}
             </span>
           )}
           {rtLabel && (
-            <span className="font-mono text-xs uppercase border border-[var(--color-line)] text-[var(--color-text-secondary)] px-2.5 py-1">
+            <span className="font-mono text-xs border border-[var(--color-line)] text-[var(--color-text-secondary)] px-2.5 py-1">
               {rtLabel}
             </span>
           )}
@@ -369,7 +368,7 @@ function ReadStory({ id, initialBook }) {
             onClick={() => {
               setIsKindleMode(true)
             }}
-            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--color-blood)] hover:bg-[var(--color-blood)]/80 text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--color-blood)] hover:bg-[var(--color-blood)]/80 text-white font-bold text-xs transition-colors cursor-pointer shadow-sm"
             title="Open full distraction-free Focus mode"
           >
             <span className="text-sm">⛶</span>
@@ -378,7 +377,7 @@ function ReadStory({ id, initialBook }) {
 
           <span className="text-[var(--color-line)] hidden sm:inline">|</span>
 
-          <span className="text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)]">Format:</span>
+          <span className="text-xs text-[var(--color-text-secondary)]">Format:</span>
           <button
             type="button"
             onClick={() => kindle.setFormat('modern')}
@@ -405,7 +404,7 @@ function ReadStory({ id, initialBook }) {
 
         {/* Size Quick Toggle */}
         <div className="flex items-center gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)] mr-0.5">Size:</span>
+          <span className="text-xs text-[var(--color-text-secondary)] mr-0.5">Size:</span>
           {[16, 18, 20, 22].map((sz, idx) => {
             const labels = ['A-', 'A', 'A+', 'A++']
             return (
@@ -456,7 +455,7 @@ function ReadStory({ id, initialBook }) {
               {nextSeriesPart && (
                 <a
                   href={`/library/read/${nextSeriesPart.id}/`}
-                  className="border border-[var(--color-upside)] text-[var(--color-upside)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] px-4 py-2 font-bold uppercase tracking-wider transition-colors text-right truncate"
+                  className="border border-[var(--color-upside)] text-[var(--color-upside)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] px-4 py-2 font-bold transition-colors text-right truncate"
                 >
                   Next in Series · Part {seriesContext.currentIndex + 2}: {nextSeriesPart.title} →
                 </a>
@@ -481,7 +480,7 @@ function ReadStory({ id, initialBook }) {
 
       {/* Critiques Section */}
       <div className="max-w-2xl mx-auto border-t border-[var(--color-line)] pt-12 mt-16">
-        <h3 className="font-serif font-black text-xl text-[var(--color-text-primary)] mb-8 uppercase tracking-wide">
+        <h3 className="font-serif font-black text-xl text-[var(--color-text-primary)] mb-8">
           Critiques &amp; Responses <span className="font-mono text-sm text-[var(--color-text-secondary)] font-normal ml-1">({comments.length})</span>
         </h3>
 
@@ -490,7 +489,7 @@ function ReadStory({ id, initialBook }) {
             data-testid="author-critique-focus"
             className="mb-6 p-3.5 border border-[var(--color-upside)]/40 bg-[var(--color-upside)]/5 font-mono text-xs flex flex-wrap items-center justify-between gap-2"
           >
-            <span className="uppercase tracking-wider text-[var(--color-upside)]">
+            <span className="text-[var(--color-upside)]">
               ✦ Author’s Critique Focus:
             </span>
             <span className="text-[var(--color-bone)] font-bold">
@@ -500,7 +499,7 @@ function ReadStory({ id, initialBook }) {
         )}
 
         {commentsLoading ? (
-          <p className="font-mono text-xs uppercase text-[var(--color-text-secondary)] animate-pulse">Summoning critiques…</p>
+          <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading critiques…</p>
         ) : comments.length === 0 ? (
           <p className="font-serif italic text-xs text-[var(--color-text-secondary)] py-8 border border-dashed border-[var(--color-line)] text-center">
             The void is quiet. Leave the first critique below.
@@ -579,14 +578,14 @@ function ReadStory({ id, initialBook }) {
                           type="button"
                           disabled={!editingCommentText.trim() || updateCommentMutation.isPending}
                           onClick={() => updateCommentMutation.mutate({ commentId: c.id, content: editingCommentText })}
-                          className="bg-[var(--color-blood)] text-white uppercase px-3 py-1.5 hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                          className="bg-[var(--color-blood)] text-white px-3 py-1.5 hover:bg-red-700 cursor-pointer disabled:opacity-50"
                         >
                           {updateCommentMutation.isPending ? 'Saving…' : 'Save Critique'}
                         </button>
                         <button
                           type="button"
                           onClick={() => { setEditingCommentId(null); setEditingCommentText('') }}
-                          className="border border-[var(--color-line)] hover:border-white uppercase px-3 py-1.5 text-[var(--color-ash)] cursor-pointer"
+                          className="border border-[var(--color-line)] hover:border-white px-3 py-1.5 text-[var(--color-ash)] cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -606,7 +605,7 @@ function ReadStory({ id, initialBook }) {
         {/* Comment Form */}
         {session ? (
           <form onSubmit={handleCommentSubmit} className="mt-8 border-t border-[var(--color-line)] pt-8">
-            <h4 className="font-serif font-bold text-sm text-[var(--color-text-primary)] mb-4 uppercase tracking-wide">
+            <h4 className="font-serif font-bold text-sm text-[var(--color-text-primary)] mb-4">
               Leave a critique
             </h4>
             <CommunityGuidelines />
@@ -614,7 +613,7 @@ function ReadStory({ id, initialBook }) {
               <MarkdownEditor
                 value={commentContent}
                 onChange={(e) => setCommentContent(e.target.value)}
-                placeholder="Offer constructive dark wisdom…"
+                placeholder="What worked, what didn’t, and one thing to try…"
                 rows={5}
                 disabled={isSubmitting}
               />
@@ -622,19 +621,19 @@ function ReadStory({ id, initialBook }) {
             <div className="flex items-center gap-4">
               <button 
                 type="submit" 
-                className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs uppercase px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
+                className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Summoning…' : 'Post Critique'}
+                {isSubmitting ? 'Posting…' : 'Post Critique'}
               </button>
               {commentError && <span className="form-err font-mono text-xs text-[var(--color-ember)]">{commentError}</span>}
             </div>
           </form>
         ) : (
           <div className="vintage-card text-center py-8">
-            <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-4">You must enter the void to critique.</p>
+            <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-4">Sign in to critique.</p>
             <button 
-              className="font-mono text-xs uppercase border border-[var(--color-line)] hover:border-white px-4 py-2 transition-colors cursor-pointer"
+              className="font-mono text-xs border border-[var(--color-line)] hover:border-white px-4 py-2 transition-colors cursor-pointer"
               onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
             >
               Sign In to Critique

@@ -25,14 +25,14 @@ function MyReports() {
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center min-h-[40vh] mt-8">
-      <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-text-secondary)] animate-pulse">Loading reports...</p>
+      <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading reports...</p>
     </div>
   )
 
   return (
     <div className="mt-8 max-w-2xl mx-auto">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-text-secondary)] mb-2">Transparency</span>
+        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Transparency</span>
         <h2 className="text-3xl font-serif font-black">My <em className="italic text-[var(--color-accent-crimson)] font-serif">reports</em></h2>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Track the status of content you have flagged for review.</p>
       </div>
@@ -55,7 +55,7 @@ function MyReports() {
               </p>
               {r.status !== 'open' && r.resolution && (
                 <div className="text-[var(--color-text-secondary)] italic border-l border-[var(--color-line)] pl-3 py-1 mt-2">
-                  <span className="block font-bold text-xs uppercase text-[var(--color-text-primary)] mb-1 not-italic">Moderator Note</span>
+                  <span className="block font-bold text-xs text-[var(--color-text-primary)] mb-1 not-italic">Moderator Note</span>
                   {r.resolution}
                 </div>
               )}

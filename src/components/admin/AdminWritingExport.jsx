@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { downloadAllWriting } from '../../lib/adminWritingExport'
 import { reportClientError } from '../../lib/errorReporter'
 
-const BTN = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
+const BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
 
 const FAILED = "The download didn't finish, so nothing was saved. Please try again."
 
@@ -31,7 +31,7 @@ export default function AdminWritingExport() {
 
   return (
     <section aria-labelledby="admin-backups-heading">
-      <h3 id="admin-backups-heading" className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] mb-3">Backups</h3>
+      <h3 id="admin-backups-heading" className="font-mono text-xs text-[var(--color-ash)] mb-3">Backups</h3>
       <p className="text-sm text-[var(--color-bone)] font-serif mb-3">
         Every member&apos;s published writing in one .zip of plain text files, readable anywhere, with the raw data beside it.
         Removed and under-review work is included and marked. Keep a copy somewhere safe now and then.

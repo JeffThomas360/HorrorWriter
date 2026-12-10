@@ -7,7 +7,7 @@ const ROLES = ['sentinel', 'moderator', 'warden']
 const SCOPES = ['all', 'forum', 'library']
 
 const FIELD = 'bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-ember)] outline-none'
-const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs uppercase tracking-wider text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
+const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
 
 export default function RegistryTab({ profile }) {
   const [q, setQ] = useState('')
@@ -78,7 +78,7 @@ function RegistryRow({ user, self, badges, onApply, busy }) {
         @{user.handle} {badge && <span title={badge.label}>{badge.emoji}</span>}
       </span>
       {self ? (
-        <span className="font-mono text-xs uppercase tracking-wider text-[var(--color-ash)]">you (Keeper)</span>
+        <span className="font-mono text-xs text-[var(--color-ash)]">you (Keeper)</span>
       ) : (
         <span className="flex items-center gap-2">
           <select value={role} onChange={(e) => setRole(e.target.value)} aria-label={`Role for ${user.handle}`} className={FIELD}>

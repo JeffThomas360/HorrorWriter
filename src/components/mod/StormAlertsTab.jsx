@@ -66,7 +66,7 @@ export default function StormAlertsTab() {
         <div key={alert.id} className="card-raised p-4 flex flex-col gap-3">
           <div className="flex justify-between items-start">
             <div>
-              <span className="font-mono text-xs uppercase px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-blood)]">
+              <span className="font-mono text-xs px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-blood)]">
                 ⚠️ Storm Candidate
               </span>
               <h4 className="font-['Fraunces'] font-bold text-sm text-[var(--color-bone)] mt-2 flex flex-wrap items-center gap-2">

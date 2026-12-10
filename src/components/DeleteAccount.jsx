@@ -321,7 +321,7 @@ export default function DeleteAccount() {
 
       {step === 'closed' && (
         <button type="button" onClick={openChoose}
-          className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs uppercase px-4 py-2 cursor-pointer">
+          className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 cursor-pointer">
           Delete my account
         </button>
       )}
@@ -337,7 +337,7 @@ export default function DeleteAccount() {
         <div>
           <table className="w-full text-xs font-serif mb-6 border-collapse">
             <thead>
-              <tr className="text-left font-mono uppercase">
+              <tr className="text-left font-mono">
                 <th className="py-2 pr-3"></th><th className="py-2 pr-3">Erase everything</th><th className="py-2">Seal my writing</th>
               </tr>
             </thead>
@@ -352,14 +352,14 @@ export default function DeleteAccount() {
           </table>
           <div className="flex gap-3">
             <button type="button" onClick={goErase}
-              className="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-4 py-2 cursor-pointer">
+              className="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs px-4 py-2 cursor-pointer">
               Erase everything
             </button>
             <button type="button" onClick={beginSeal} disabled={!emailConfirmed}
-              className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs uppercase px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
               Seal my writing
             </button>
-            <button type="button" onClick={() => setStep('closed')} className="font-mono text-xs uppercase px-4 py-2 cursor-pointer">
+            <button type="button" onClick={() => setStep('closed')} className="font-mono text-xs px-4 py-2 cursor-pointer">
               Cancel
             </button>
           </div>
@@ -384,29 +384,29 @@ export default function DeleteAccount() {
           <code className="block bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm break-all">{code}</code>
           <div className="flex gap-3 items-center">
             <button type="button" disabled={busy} onClick={copyCode}
-              className="border border-[var(--color-line)] font-mono text-xs uppercase px-4 py-2 disabled:opacity-40 cursor-pointer">Copy</button>
+              className="border border-[var(--color-line)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Copy</button>
             <button type="button" disabled={busy} onClick={downloadCode}
-              className="border border-[var(--color-line)] font-mono text-xs uppercase px-4 py-2 disabled:opacity-40 cursor-pointer">Download</button>
+              className="border border-[var(--color-line)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Download</button>
             <button type="button" disabled={busy} onClick={printCode}
-              className="border border-[var(--color-line)] font-mono text-xs uppercase px-4 py-2 disabled:opacity-40 cursor-pointer">Print</button>
+              className="border border-[var(--color-line)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Print</button>
             {copyStatus && <span role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">{copyStatus}</span>}
           </div>
-          <label htmlFor="seal-last-part" className="font-mono text-xs uppercase">Type the last 4 characters of your code (after the final dash)</label>
+          <label htmlFor="seal-last-part" className="font-mono text-xs">Type the last 4 characters of your code (after the final dash)</label>
           <input id="seal-last-part" maxLength={4} value={lastPart} onChange={(e) => setLastPart(e.target.value)} autoComplete="off"
             spellCheck={false} autoCapitalize="characters"
             className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm max-w-xs" />
-          <label htmlFor="confirm-delete-seal" className="font-mono text-xs uppercase">Type DELETE to confirm</label>
+          <label htmlFor="confirm-delete-seal" className="font-mono text-xs">Type DELETE to confirm</label>
           <input id="confirm-delete-seal" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off"
             className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm max-w-xs" />
           {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
           <div className="flex gap-3">
             <button type="button" disabled={!sealReady || busy} onClick={seal}
-              className="bg-[var(--color-ember)] text-white font-mono text-xs uppercase px-4 py-2 disabled:opacity-40 cursor-pointer">
+              className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
               {busy ? 'Sealing…' : 'Seal and delete'}
             </button>
             {!lockedMode && (
               <button type="button" disabled={busy} onClick={openChoose}
-                className="font-mono text-xs uppercase px-4 py-2 disabled:opacity-40 cursor-pointer">Back</button>
+                className="font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Back</button>
             )}
           </div>
         </div>
@@ -416,7 +416,7 @@ export default function DeleteAccount() {
         <div className="flex flex-col gap-3">
           <p role="alert" className="text-[var(--color-ember)] text-sm font-serif">{SEAL_EXISTS_MESSAGE}</p>
           <div className="flex gap-3">
-            <button type="button" onClick={openChoose} className="font-mono text-xs uppercase px-4 py-2 cursor-pointer">Back</button>
+            <button type="button" onClick={openChoose} className="font-mono text-xs px-4 py-2 cursor-pointer">Back</button>
           </div>
         </div>
       )}
@@ -429,7 +429,7 @@ export default function DeleteAccount() {
           </p>
           <div className="flex gap-3">
             <button type="button" onClick={continueAfterAlreadySealed}
-              className="bg-[var(--color-ember)] text-white font-mono text-xs uppercase px-4 py-2 cursor-pointer">
+              className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 cursor-pointer">
               Continue
             </button>
           </div>
@@ -439,17 +439,17 @@ export default function DeleteAccount() {
       {step === 'erase' && fresh && (
         <div className="flex flex-col gap-3">
           <p className="font-serif text-sm">This cannot be undone. Your stories, series, critiques, posts and profile will be gone for good.</p>
-          <label htmlFor="confirm-delete" className="font-mono text-xs uppercase">Type DELETE to confirm</label>
+          <label htmlFor="confirm-delete" className="font-mono text-xs">Type DELETE to confirm</label>
           <input id="confirm-delete" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off"
             className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm max-w-xs" />
           {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
           <div className="flex gap-3">
             <button type="button" disabled={typed !== 'DELETE' || busy} onClick={erase}
-              className="bg-[var(--color-ember)] text-white font-mono text-xs uppercase px-4 py-2 disabled:opacity-40 cursor-pointer">
+              className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
               {busy ? 'Erasing…' : 'Erase my account'}
             </button>
             {!lockedMode && (
-              <button type="button" onClick={openChoose} className="font-mono text-xs uppercase px-4 py-2 cursor-pointer">Back</button>
+              <button type="button" onClick={openChoose} className="font-mono text-xs px-4 py-2 cursor-pointer">Back</button>
             )}
           </div>
         </div>

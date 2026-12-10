@@ -25,20 +25,20 @@ const lenOk = (s) => { const n = s.trim().length; return n >= MIN && n <= MAX }
 function Counter({ value }) {
   const n = value.trim().length
   const bad = n > MAX
-  return <span className={`font-mono text-[10px] ${bad ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}>{n} / {MAX}</span>
+  return <span className={`font-mono text-xs ${bad ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}>{n} / {MAX}</span>
 }
 
 function Section({ title, children }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)]">{title}</h3>
+      <h3 className="font-mono text-xs text-[var(--color-ash)]">{title}</h3>
       {children}
     </section>
   )
 }
 
 const empty = (text) => <p className="text-sm text-[var(--color-ash)] font-serif italic">{text}</p>
-const btn = 'font-mono text-xs uppercase px-3 py-1 border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
+const btn = 'font-mono text-xs px-3 py-1 border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
 
 function PendingRow({ row, busy, onEdit, onApprove, onReject }) {
   const [editing, setEditing] = useState(false)
@@ -100,7 +100,7 @@ export default function RitualsTab() {
     mutation.mutate({ run, success })
   }
 
-  if (isLoading) return <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Reading the queue…</p>
+  if (isLoading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the queue…</p>
   if (error) return <p role="alert" className="text-sm text-[var(--color-ember)]">{error.message}</p>
 
   const { live, upcoming, pending } = splitQueue(rows, new Date())
@@ -111,7 +111,7 @@ export default function RitualsTab() {
         {live ? (
           <div className="card-surface border border-[var(--color-line)] p-3 flex flex-col gap-1">
             <p className="font-serif text-sm text-[var(--color-bone)]">&ldquo;{live.body}&rdquo;</p>
-            <span className="font-mono text-[10px] uppercase text-[var(--color-ash)]">Live — locked · since {formatSlot(live.goes_live_at)}</span>
+            <span className="font-mono text-xs text-[var(--color-ash)]">Live — locked · since {formatSlot(live.goes_live_at)}</span>
           </div>
         ) : empty('Nothing has gone live yet.')}
       </Section>
@@ -162,7 +162,7 @@ export default function RitualsTab() {
               <li key={r.id} className="card-surface border border-[var(--color-line-hi)] p-3 flex flex-col gap-2">
                 <p className="font-serif text-sm text-[var(--color-bone)]">&ldquo;{r.body}&rdquo;</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[10px] uppercase text-[var(--color-ash)]">Goes live {formatSlot(r.goes_live_at)}</span>
+                  <span className="font-mono text-xs text-[var(--color-ash)]">Goes live {formatSlot(r.goes_live_at)}</span>
                   <button type="button" className={btn} disabled={busy} onClick={() => act(() => unschedulePrompt(r.id), () => toast.success('Back to pending. Later prompts moved up.'))}>Un-schedule</button>
                 </div>
               </li>

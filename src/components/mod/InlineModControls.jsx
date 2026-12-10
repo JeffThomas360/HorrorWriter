@@ -42,7 +42,7 @@ export default function InlineModControls({ targetType, targetId, currentStatus,
   const linkBtn = 'bg-transparent border-0 cursor-pointer p-0 disabled:opacity-50'
 
   return (
-    <div className="inline-flex items-center gap-2 border border-[var(--color-blood)] px-2 py-0.5 rounded ml-2 font-mono text-[11px]">
+    <div className="inline-flex items-center gap-2 border border-[var(--color-blood)] px-2 py-0.5 rounded ml-2 font-mono text-xs">
       {dialogCopy && (
         <ConfirmDialog
           open={!!pendingStatus}

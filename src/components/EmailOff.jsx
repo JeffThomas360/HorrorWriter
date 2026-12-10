@@ -60,7 +60,7 @@ export default function EmailOff() {
             type="button"
             onClick={turnOff}
             disabled={!token || state === 'working'}
-            className="border border-[var(--color-upside)] text-[var(--color-upside)] font-mono text-xs uppercase px-6 py-3.5 tracking-wider hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] transition-colors cursor-pointer disabled:opacity-60"
+            className="border border-[var(--color-upside)] text-[var(--color-upside)] font-mono text-xs px-6 py-3.5 hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] transition-colors cursor-pointer disabled:opacity-60"
           >
             {state === 'working' ? 'Turning off…' : 'Turn these emails off'}
           </button>

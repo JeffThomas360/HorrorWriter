@@ -35,7 +35,7 @@ export default function BlockButton({ targetUserId, targetHandle }) {
     <button
       onClick={handleClick}
       disabled={busy}
-      className="text-xs uppercase border border-[var(--color-line)] hover:border-[var(--color-blood)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-blood)] cursor-pointer disabled:opacity-50 transition-colors"
+      className="text-xs border border-[var(--color-line)] hover:border-[var(--color-blood)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-blood)] cursor-pointer disabled:opacity-50 transition-colors"
     >
       {blocked ? 'Unblock' : 'Block'}
     </button>

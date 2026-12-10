@@ -59,7 +59,7 @@ export default function ConfirmDialog({
 
   const confirmBtn = danger
     ? 'btn-vhs disabled:opacity-40 disabled:cursor-not-allowed'
-    : 'border border-[var(--color-upside)] text-[var(--color-upside)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] font-mono text-xs uppercase tracking-wider px-4 py-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--color-upside)]'
+    : 'border border-[var(--color-upside)] text-[var(--color-upside)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] font-mono text-xs px-4 py-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--color-upside)]'
 
   return (
     <div
@@ -83,7 +83,7 @@ export default function ConfirmDialog({
         )}
         {showReasonField && (
           <div className="mb-4">
-            <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--color-ash)] mb-1">
+            <label className="block font-mono text-xs text-[var(--color-ash)] mb-1">
               {reasonLabel}
             </label>
             <textarea
@@ -101,7 +101,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="border border-[var(--color-line-hi)] px-4 py-2 font-mono text-xs uppercase tracking-wider text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50"
+            className="border border-[var(--color-line-hi)] px-4 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
           </button>

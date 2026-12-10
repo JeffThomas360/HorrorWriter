@@ -113,7 +113,7 @@ describe('SignInModal age gate', () => {
   test('a browser that failed the gate stays shut, sign-in included', async () => {
     localStorage.setItem(GATE_KEY, BLOCKED)
     open()
-    expect(await screen.findByText(/door stays/i)).toBeInTheDocument()
+    expect(await screen.findByText(/can.t join/i)).toBeInTheDocument()
     expect(screen.queryByLabelText(/email address/i)).toBeNull()
   })
 
@@ -189,8 +189,8 @@ describe('SignInModal Join and Sign in screens', () => {
     open({ initialMode: 'signup' })
     await screen.findByLabelText('Month')
     passGate()
-    expect(await screen.findByRole('heading', { name: /join the circle/i })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: /summon/i })).toBeNull()
+    expect(await screen.findByRole('heading', { name: /join horror writer/i })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /^sign in$/i })).toBeNull()
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue with email' })).toBeInTheDocument()
     // A newcomer has no passkey yet.
@@ -212,10 +212,10 @@ describe('SignInModal Join and Sign in screens', () => {
     localStorage.setItem(GATE_KEY, PASSED)
     open({ initialMode: 'signup' })
     fireEvent.click(await screen.findByRole('button', { name: 'Already a member? Sign in' }))
-    expect(await screen.findByRole('heading', { name: /summon/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^sign in$/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /sign in with passkey/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'New here? Create an account' }))
-    expect(await screen.findByRole('heading', { name: /join the circle/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /join horror writer/i })).toBeInTheDocument()
   })
 
   test('the switch buttons are full-size tap targets, not small links', async () => {
@@ -228,10 +228,10 @@ describe('SignInModal Join and Sign in screens', () => {
     localStorage.setItem(GATE_KEY, PASSED)
     const { rerender } = open({ initialMode: 'signup' })
     fireEvent.click(await screen.findByRole('button', { name: 'Already a member? Sign in' }))
-    await screen.findByRole('heading', { name: /summon/i })
+    await screen.findByRole('heading', { name: /^sign in$/i })
     rerender(<SignInModal isOpen={false} onClose={() => {}} initialMode="signup" />)
     rerender(<SignInModal isOpen onClose={() => {}} initialMode="signup" />)
-    expect(await screen.findByRole('heading', { name: /join the circle/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /join horror writer/i })).toBeInTheDocument()
   })
 })
 

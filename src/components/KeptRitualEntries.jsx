@@ -7,8 +7,8 @@ import { listKeptEntries, restoreKeptEntry, openKeptEntry, keptEntryFile, delete
 
 const WRONG_CODE_ERROR = "That code doesn't open this entry."
 const CORRUPT_ERROR = "This kept entry looks damaged. Please contact the keeper — don't delete it."
-const SMALL_BTN = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
-const LINK = 'font-mono text-xs uppercase tracking-wide text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
+const SMALL_BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
+const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
 
 function excerpt(text, max = 140) {
   if (!text) return 'A Midnight Ritual prompt'
@@ -101,7 +101,7 @@ function KeptRow({ item, onGone }) {
         <p className="font-serif text-sm text-[var(--color-text-primary)]">
           Brought back from the dead.{restored.mod_status === 'hidden' ? ' It is back under revision with your mentor.' : ''}{skipped}
         </p>
-        <a href={`/forum/thread/${restored.thread_id}/#post-${restored.entry_id}`} className="self-start underline font-mono text-xs uppercase">
+        <a href={`/forum/thread/${restored.thread_id}/#post-${restored.entry_id}`} className="self-start underline font-mono text-xs">
           Go to your entry
         </a>
       </li>
@@ -129,7 +129,7 @@ function KeptRow({ item, onGone }) {
 
       {(mode === 'restore' || mode === 'download') && (
         <form onSubmit={mode === 'download' ? download : restore} className="flex flex-col gap-2">
-          <label htmlFor={codeId} className="font-mono text-xs uppercase">Recovery code</label>
+          <label htmlFor={codeId} className="font-mono text-xs">Recovery code</label>
           <input
             id={codeId}
             value={code}

@@ -38,11 +38,11 @@ export default function ShareBar({ path, title = 'Horror Writer' }) {
   }
 
   const btnClass =
-    'inline-flex items-center gap-1.5 border border-[var(--color-line)] px-3 py-2 text-[13px] text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-accent-crimson)] cursor-pointer'
+    'inline-flex items-center gap-1.5 border border-[var(--color-line)] px-3 py-2 text-xs text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-accent-crimson)] cursor-pointer'
 
   return (
     <div className="mt-8 flex flex-wrap items-center gap-3 border border-[var(--color-line)] bg-[#ffffff]/[0.03] p-4">
-      <span className="text-[13px] uppercase tracking-wide text-[var(--color-text-secondary)]">
+      <span className="text-xs text-[var(--color-text-secondary)]">
         Spread the fear
       </span>
 

@@ -53,7 +53,7 @@ test.describe('Help page', () => {
 
     const modal = page.locator('.modal-content');
     await expect(modal).toBeVisible();
-    await expect(modal.getByRole('heading', { name: /Summon/ })).toBeVisible();
+    await expect(modal.getByRole('heading', { name: /Sign in/ })).toBeVisible();
     // Signing in is the whole next step: nothing of the ticket form is on screen yet.
     await expect(page.getByLabel('Subject', { exact: true })).toHaveCount(0);
   });

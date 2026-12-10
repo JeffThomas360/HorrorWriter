@@ -26,7 +26,7 @@ const DONE = {
 function Message({ message }) {
   return (
     <div className={`flex flex-col gap-1 border-l pl-3 ${message.from_keeper ? 'border-[var(--color-ash)]' : 'border-[var(--color-line-hi)]'}`}>
-      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)]">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--color-ash)]">
         <span>{message.from_keeper ? 'You' : 'Member'}</span>
         <span>{new Date(message.created_at).toLocaleString()}</span>
       </div>
@@ -85,9 +85,9 @@ export default function TicketCard({ task, onChanged }) {
   return (
     <li className={`card-surface border p-4 flex flex-col gap-2 ${task.priority === 1 ? 'border-[var(--color-blood)]' : 'border-[var(--color-line-hi)]'}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-ash)]">{info.label}</span>
-        {task.priority === 1 && <span className="font-mono text-[10px] uppercase text-[var(--color-ember)]">High priority</span>}
-        <span className="ml-auto font-mono text-[10px] text-[var(--color-ash)]">{new Date(task.created_at).toLocaleDateString()}</span>
+        <span className="font-mono text-xs text-[var(--color-ash)]">{info.label}</span>
+        {task.priority === 1 && <span className="font-mono text-xs text-[var(--color-ember)]">High priority</span>}
+        <span className="ml-auto font-mono text-xs text-[var(--color-ash)]">{new Date(task.created_at).toLocaleDateString()}</span>
       </div>
       <p className="font-serif text-sm text-[var(--color-bone)]">{describeTask(task)}</p>
       {detail && <p className="text-xs text-[var(--color-ash)] font-serif">{detail}</p>}
@@ -102,7 +102,7 @@ export default function TicketCard({ task, onChanged }) {
       )}
 
       {!gone && isLoading && (
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--color-ash)] animate-pulse">Reading the conversation…</p>
+        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the conversation…</p>
       )}
 
       {!gone && error && (

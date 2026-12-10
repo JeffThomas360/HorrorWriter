@@ -23,14 +23,14 @@ const BODY = { min: 25, max: 2000 }
 
 const FIELD =
   'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-base text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none w-full'
-const LABEL = 'font-mono text-xs uppercase tracking-widest text-[var(--color-ash)]'
+const LABEL = 'font-mono text-xs text-[var(--color-ash)]'
 const COUNT = 'self-end font-mono text-xs text-[var(--color-ash)]'
 const HINT = 'font-serif text-sm text-[var(--color-ash)]'
 const PRIMARY = 'btn-vhs items-center min-h-[44px] disabled:opacity-40 disabled:cursor-not-allowed'
 const SECONDARY =
-  'inline-flex items-center font-mono text-xs uppercase tracking-widest px-4 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer'
+  'inline-flex items-center font-mono text-xs px-4 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer'
 const TOPIC_BUTTON =
-  'font-mono text-sm uppercase tracking-wide px-4 py-3 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer'
+  'font-mono text-sm px-4 py-3 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer'
 const HEADING = 'font-serif font-bold text-xl text-[var(--color-bone)] outline-none'
 
 function OpenTicket({ faq = [] }) {

@@ -96,8 +96,8 @@ export default function VoidWhispers() {
     <section id="void-whispers" className="vintage-card p-6 sm:p-10 mb-20 relative overflow-hidden border-[var(--color-line)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--color-line)] pb-4 mb-8">
         <div>
-          <span className="block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-upside)] mb-1">
-            ▸ Story seeds · short ideas to start from
+          <span className="block font-mono text-xs text-[var(--color-upside)] mb-1">
+            Story seeds · short ideas to start from
           </span>
           <h2 className="text-2xl sm:text-3xl font-serif font-black">
             Whispers in <em className="italic text-[var(--color-ember)] font-serif">the Void</em>
@@ -111,7 +111,7 @@ export default function VoidWhispers() {
           onClick={() => {
             setIsWhispering(!isWhispering)
           }}
-          className="font-mono text-xs uppercase px-4 py-2.5 border border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-white transition-colors cursor-pointer self-start sm:self-auto"
+          className="font-mono text-xs px-4 py-2.5 border border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-white transition-colors cursor-pointer self-start sm:self-auto"
         >
           {isWhispering ? 'Close' : '+ Add your own seed'}
         </button>
@@ -120,7 +120,7 @@ export default function VoidWhispers() {
       {/* Whisper Input Drawer */}
       {isWhispering && (
         <form onSubmit={handleRelease} className="mb-8 p-6 bg-[#0e060c] border border-[var(--color-line)] relative">
-          <label className="block font-mono text-xs uppercase tracking-widest text-[var(--color-text-primary)] mb-2">
+          <label className="block font-mono text-xs text-[var(--color-text-primary)] mb-2">
             Write a seed (kept on this device only):
           </label>
           <textarea
@@ -140,7 +140,7 @@ export default function VoidWhispers() {
             <button
               type="submit"
               disabled={dissolving || !inputVal.trim()}
-              className="font-mono text-xs uppercase px-5 py-2.5 bg-[var(--color-accent-crimson)] text-white hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
+              className="font-mono text-xs px-5 py-2.5 bg-[var(--color-accent-crimson)] text-white hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {dissolving ? 'Saving…' : 'Save seed'}
             </button>
@@ -157,10 +157,10 @@ export default function VoidWhispers() {
           >
             <div>
               <div className="flex justify-between items-center mb-3">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-upside)]">
+                <span className="font-mono text-xs text-[var(--color-upside)]">
                   {item.category}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-secondary)]">
+                <span className="font-mono text-xs text-[var(--color-text-secondary)]">
                   {item.seed ? 'Seed' : 'Yours · this device'}
                 </span>
               </div>
@@ -172,13 +172,13 @@ export default function VoidWhispers() {
             <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--color-line)]/50">
               <a
                 href={`/library/publish/?seed=${encodeURIComponent(item.text)}`}
-                className="font-mono text-xs uppercase text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] transition-colors py-2 px-1 min-h-[44px] inline-flex items-center"
+                className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] transition-colors py-2 px-1 min-h-[44px] inline-flex items-center"
               >
                 Write story from seed →
               </a>
               <button
                 onClick={() => handleClaimSeed(item)}
-                className="font-mono text-xs uppercase text-[var(--color-upside)] hover:text-white transition-colors cursor-pointer py-2 px-1 min-h-[44px]"
+                className="font-mono text-xs text-[var(--color-upside)] hover:text-white transition-colors cursor-pointer py-2 px-1 min-h-[44px]"
               >
                 {claimedId === item.id ? '✓ Copied. Paste it into your story' : 'Copy seed'}
               </button>

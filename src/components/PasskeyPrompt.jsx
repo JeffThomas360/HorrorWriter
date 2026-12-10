@@ -21,7 +21,7 @@ import { passkeyPromptFor, clearPasskeyPrompt } from '../lib/passkeyPrompt'
  */
 
 const BUTTON =
-  'inline-flex items-center font-mono text-xs uppercase tracking-widest px-4 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
+  'inline-flex items-center font-mono text-xs px-4 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
 
 // WebAuthn's InvalidStateError: this authenticator already holds a credential for the
 // account (excludeCredentials). registerPasskey() turns it into its own sentence.

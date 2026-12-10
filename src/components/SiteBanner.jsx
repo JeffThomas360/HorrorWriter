@@ -34,15 +34,15 @@ function SiteBanner() {
       {showMaintenance && (
         <div
           role="status"
-          className="border-b bg-[var(--color-surface)] border-[var(--color-blood)] text-[var(--color-blood)] px-6 py-2 text-center font-mono text-xs uppercase tracking-wider"
+          className="border-b bg-[var(--color-surface)] border-[var(--color-blood)] text-[var(--color-blood)] px-6 py-2 text-center font-mono text-xs"
         >
-          ▸ {settings.maintenance_message || 'The site is undergoing maintenance.'}
+          {settings.maintenance_message || 'The site is undergoing maintenance.'}
         </div>
       )}
       {showAnnouncement && (
         <div
           role="status"
-          className={`border-b bg-[var(--color-surface)] px-6 py-2 text-center font-mono text-xs tracking-wider ${SEVERITY_CLASS[settings.announcement_severity] || SEVERITY_CLASS.info}`}
+          className={`border-b bg-[var(--color-surface)] px-6 py-2 text-center font-mono text-xs ${SEVERITY_CLASS[settings.announcement_severity] || SEVERITY_CLASS.info}`}
         >
           {settings.announcement_text}
         </div>
