@@ -34,7 +34,7 @@ export default defineConfig({
     }),
   ],
   adapter: cloudflare(),
-  // The nav calls the forum "The Crypt", so people type /crypt; it used to 404.
+  // The forum used to be called "The Crypt", so /crypt still has to land there.
   redirects: {
     '/crypt': '/forum/',
   },

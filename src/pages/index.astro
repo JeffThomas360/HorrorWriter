@@ -14,7 +14,7 @@ import { storyTiles } from '../lib/homeShelf';
 const websiteSchema = buildWebSiteSchema({
   url: 'https://horrorwriter.org',
   name: 'Horror Writer — Horror Fiction Community, Critique & Prompts',
-  description: 'A community for serious or just aspiring horror writers alike: publish stories in The Library, get real critique in The Crypt, and write to dark-fiction prompts.'
+  description: 'A community for serious or just aspiring horror writers alike: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.'
 });
 
 const FALLBACK_TILES = [
@@ -22,7 +22,7 @@ const FALLBACK_TILES = [
     tag: 'Critique',
     title: 'How do you write quiet horror?',
     body: 'A discussion on dread without a body count — the slow architecture of unease.',
-    meta: 'Open the Crypt →',
+    meta: 'Open the Forum →',
   },
   {
     tag: 'Workshop',
@@ -100,7 +100,7 @@ const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.VITE_
 const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0] + '-auth-token' : null;
 ---
 
-<MainLayout title="Horror Writer — Horror Fiction Community, Critique & Prompts" description="A community for serious horror writers: publish stories in The Library, get real critique in The Crypt, and write to dark-fiction prompts.">
+<MainLayout title="Horror Writer — Horror Fiction Community, Critique & Prompts" description="A community for serious horror writers: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.">
   <StructuredData data={websiteSchema} />
 
   <!--
@@ -141,7 +141,7 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
       <div>
         {isFallback ? (
           <>
-            <span class="block font-mono text-xs text-[var(--color-upside)] mb-2">The Crypt · the forum</span>
+            <span class="block font-mono text-xs text-[var(--color-upside)] mb-2">The Forum</span>
             <h2 class="text-2xl md:text-3xl font-serif font-black">Nothing here yet. <em class="italic text-[var(--color-ember)] font-serif">That's the point.</em></h2>
             <p class="font-serif text-sm text-[var(--color-text-secondary)] max-w-lg mt-3 leading-relaxed">
               Every long-running forum you love was empty once. The threads you start tonight are the ones new members find in a year — with your name on them.
@@ -154,8 +154,8 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
           </>
         ) : (
           <>
-            <span class="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Crypt · latest threads</span>
-            <h2 class="text-2xl md:text-3xl font-serif font-black">Open in the Crypt tonight</h2>
+            <span class="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forum · latest threads</span>
+            <h2 class="text-2xl md:text-3xl font-serif font-black">Open in the Forum tonight</h2>
           </>
         )}
       </div>

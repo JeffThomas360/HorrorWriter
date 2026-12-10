@@ -40,7 +40,7 @@ const ROTATING_FALLBACK_PROMPTS = [
  * The Midnight Ritual home box: 5 weekly rotating prompt frequencies (CH 13.0–13.4).
  * Each prompt stays active for 5 weeks as new ones unlock weekly.
  * Writers can tune frequencies, autosave drafts locally per channel, save to account,
- * and publish directly to The Crypt for community feedback and critique.
+ * and publish directly to the Forum for community feedback and critique.
  */
 function MidnightRitual() {
   const { user, isLoading: authLoading } = useAuth()
@@ -164,7 +164,7 @@ function MidnightRitual() {
         return savedId
       } else {
         writeLocalDraft(activeChannel.id, content)
-        setStatus({ kind: 'saved', message: 'Saved on this device. Ready to publish to The Crypt!' })
+        setStatus({ kind: 'saved', message: 'Saved on this device. Ready to publish to the Forum!' })
         return null
       }
     } catch (err) {
@@ -241,7 +241,7 @@ function MidnightRitual() {
     if (!trimmedTitle || trimmedTitle.length > 200 || !user || !activeChannel) return
     if (savingRef.current) return
     savingRef.current = true
-    setStatus({ kind: 'saving', message: 'Posting to The Crypt…' })
+    setStatus({ kind: 'saving', message: 'Posting to the Forum…' })
 
     try {
       let threadId
@@ -344,7 +344,7 @@ function MidnightRitual() {
             &ldquo;{activeChannel.prompt}&rdquo;
           </blockquote>
           <p className="font-mono text-xs text-[var(--color-text-secondary)] mt-3">
-            Written by a human. Save private drafts to your account or publish for critique in The Crypt.
+            Written by a human. Save private drafts to your account or publish for critique in the Forum.
           </p>
         </div>
 
@@ -403,7 +403,7 @@ function MidnightRitual() {
                 className="w-full bg-[var(--color-void)] text-[var(--color-text-primary)] border border-[var(--color-line)] p-3 font-serif text-sm focus:border-[var(--color-upside)] outline-none mb-3"
               />
               <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-4">
-                Your piece will be published as an open critique thread under Midnight Rituals in The Crypt. Community writers can read and comment on your submission.
+                Your piece will be published as an open critique thread under Midnight Rituals in the Forum. Community writers can read and comment on your submission.
               </p>
               <div className="flex items-center justify-end gap-2">
                 <button
@@ -420,7 +420,7 @@ function MidnightRitual() {
                   disabled={!storyTitle.trim() || status.kind === 'saving'}
                   className="btn-vhs bg-[var(--color-accent-crimson)] text-white hover:bg-red-700 border-red-800 disabled:opacity-40 cursor-pointer"
                 >
-                  {status.kind === 'saving' ? 'Publishing…' : 'Post to The Crypt →'}
+                  {status.kind === 'saving' ? 'Publishing…' : 'Post to the Forum →'}
                 </button>
               </div>
             </div>
@@ -431,7 +431,7 @@ function MidnightRitual() {
                 {status.kind === 'idle' && wordCount > 0 && tooShort && ` ${MIN_WORDS - wordCount} more ${MIN_WORDS - wordCount === 1 ? 'word' : 'words'} to publish.`}
                 {status.kind === 'saving' && (status.message || 'Saving…')}
                 {status.kind === 'saved' && (status.message || 'Saved to your account. Only you can see it.')}
-                {status.kind === 'published' && 'Published! Taking you to The Crypt…'}
+                {status.kind === 'published' && 'Published! Taking you to the Forum…'}
                 {status.kind === 'needs-signin' && (status.message || 'Sign in to save. Your draft is kept on this device and saves as soon as you’re in.')}
                 {status.kind === 'error' && <span className="text-[var(--color-ember)]">{status.message}</span>}
               </p>

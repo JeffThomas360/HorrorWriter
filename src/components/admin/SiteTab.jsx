@@ -118,7 +118,7 @@ export default function SiteTab() {
               rows={2}
               value={maintenanceMsg}
               onChange={(e) => setMaintenanceMsg(e.target.value)}
-              placeholder="Back shortly — doing some work on the crypt."
+              placeholder="Back shortly — doing some work on the site."
               className="card-surface p-3 text-sm border border-[var(--color-line-hi)] focus:border-[var(--color-bone)] outline-none"
             />
             <button

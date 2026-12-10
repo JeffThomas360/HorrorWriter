@@ -496,7 +496,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
     <div className="vintage-card text-center py-12 border-red-950 mt-8 max-w-2xl mx-auto">
       <p className="font-mono text-xs text-[var(--color-ember)] mb-4">Not found</p>
       <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">Thread lost to the void. It may have been deleted.</p>
-      <a href="/forum/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">Back to the Crypt</a>
+      <a href="/forum/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">Back to the Forum</a>
     </div>
   )
   if (loadFailure || !thread) return (
@@ -545,7 +545,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
         href={thread?.category_id === 'rituals' ? '/forum/?cat=rituals' : '/forum/'}
         className="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4 hover:text-[var(--color-accent-crimson)] hover:underline transition-colors"
       >
-        ← Back to {categorySidebarLabel({ id: thread?.category_id, name: thread?.categories?.name }) || 'The Crypt'}
+        ← Back to {categorySidebarLabel({ id: thread?.category_id, name: thread?.categories?.name }) || 'the Forum'}
       </a>
 
       <div className="border-b border-[var(--color-line)] pb-6 mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">

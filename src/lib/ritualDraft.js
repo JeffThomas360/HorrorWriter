@@ -192,7 +192,7 @@ export async function shareRitualDraft({ draftId, title }) {
 }
 
 export async function publishRitualToForum({ title, content, promptId }) {
-  if (!supabase) throw new Error('Could not publish to The Crypt.')
+  if (!supabase) throw new Error('Could not publish to the Forum.')
   const trimmedTitle = (title || '').trim()
   if (!trimmedTitle || trimmedTitle.length > 200) {
     throw new Error('A thread title must be between 1 and 200 characters.')

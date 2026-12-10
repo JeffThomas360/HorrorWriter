@@ -50,7 +50,7 @@ function FirstReader({ initialItems = null }) {
       <div className="vintage-card text-center py-12">
         <p className="font-serif text-lg text-[var(--color-text-primary)] mb-2">Everyone has a reader tonight.</p>
         <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">Nothing posted in the last 30 days is waiting for a reply.</p>
-        <a href="/forum/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">Browse the Crypt</a>
+        <a href="/forum/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">Browse the Forum</a>
       </div>
     )
   }

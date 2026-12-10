@@ -4,7 +4,7 @@
  * and high-ranking search appearance.
  */
 
-export const SITE_DESCRIPTION = 'A community for serious horror writers: publish stories in The Library, get real critique in The Crypt, and write to dark-fiction prompts.';
+export const SITE_DESCRIPTION = 'A community for serious horror writers: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.';
 
 // The site's own Bluesky profile (the domain is the handle, proved by the _atproto TXT
 // record). Linked in the footer and listed as the Organization's `sameAs`.

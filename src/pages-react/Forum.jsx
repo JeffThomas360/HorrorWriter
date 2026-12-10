@@ -251,17 +251,16 @@ function Forum() {
   if (loading) return (
     <div className="mt-8">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forums</span>
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Crypt</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror Writing Workshop & Critique Forum</span></h1>
+        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
       </div>
       <div className="flex flex-col items-center justify-center min-h-[30vh]">
-        <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading the Crypt…</p>
+        <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading the Forum…</p>
       </div>
     </div>
   )
   if (error) return (
     <LoadError
-      title="The Crypt didn't open"
+      title="The Forum didn't load"
       message="We couldn't load the threads just now. Check your connection, then try again."
       error={error}
       onRetry={() => { refetchCategories(); refetchThreads() }}
@@ -271,8 +270,7 @@ function Forum() {
   return (
     <div className="mt-8">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forums</span>
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Crypt</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror Writing Workshop & Critique Forum</span></h1>
+        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Where the conversations live. Pick a category, or search the dark.</p>
       </div>
 

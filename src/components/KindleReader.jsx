@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 
 /**
  * Focus mode: the full-screen, distraction-free reader shared by
- * Library stories (ReadStory) and Ritual entries in The Crypt (ThreadView).
+ * Library stories (ReadStory) and Ritual entries in the Forum (ThreadView).
  * Readers never see the word "Kindle" (Amazon's trademark); it survives only
  * in internal names (KindleReader, useKindlePrefs, .kindle-* classes, hw_kindle_* keys).
  *

@@ -156,7 +156,7 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
         <p className="font-serif text-sm text-[var(--color-text-primary)]">
           <strong>Delete forever</strong> can&rsquo;t be undone.
           {critiqueCount > 0 && ` Its ${critiqueCount} ${critiqueCount === 1 ? 'critique goes' : 'critiques go'} with it.`}
-          {' '}If it&rsquo;s the last entry for this prompt, the thread leaves The Crypt too.
+          {' '}If it&rsquo;s the last entry for this prompt, the thread leaves the Forum too.
         </p>
         <p className="font-serif text-sm text-[var(--color-text-primary)]">
           <strong>Keep it</strong> takes it out of the thread too, but locks it away where only your recovery code opens it,

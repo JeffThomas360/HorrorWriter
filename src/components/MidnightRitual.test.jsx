@@ -191,7 +191,7 @@ test('signed in: clicking Publish for Critique prompts for title and publishes',
 
   expect(await screen.findByLabelText(/title your story/i)).toBeInTheDocument()
   fireEvent.change(screen.getByPlaceholderText(/enter a story title/i), { target: { value: 'Scratching Walls' } })
-  fireEvent.click(screen.getByRole('button', { name: /post to the crypt/i }))
+  fireEvent.click(screen.getByRole('button', { name: /post to the forum/i }))
 
   await waitFor(() => {
     expect(api.shareRitualDraft).toHaveBeenCalledWith({ draftId: 'draft-1', title: 'Scratching Walls' })
