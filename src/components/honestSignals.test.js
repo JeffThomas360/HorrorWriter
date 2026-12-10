@@ -9,21 +9,14 @@ const read = (f) => readFileSync(join(__dirname, f), 'utf8')
 /**
  * Guard against fabricated engagement metrics coming back.
  *
- * These three components each displayed a number that no data source backed:
+ * Three components each displayed a number that no data source backed (the
+ * first, the home page clock bar, has since been removed):
  * a randomly-walking "19 authors writing in the dark", a hardcoded "42 Candles
  * Lit", and five authored prompts presented as anonymous user confessions with
  * invented candle counts. The site's whole pitch is that it does not do this,
  * so it is worth a test rather than a memory.
  */
 describe('no fabricated engagement metrics', () => {
-  it('WitchingHourBar claims no live author count', () => {
-    const src = read('WitchingHourBar.jsx')
-    expect(src).not.toMatch(/authors writing/i)
-    expect(src).not.toMatch(/activeWriters/)
-    // The countdown and moon phase are computed from the real clock and date.
-    expect(src).toMatch(/getMoonPhase/)
-  })
-
   it('MidnightRitual claims no candle count', () => {
     const src = read('MidnightRitual.jsx')
     expect(src).not.toMatch(/candleCount/)
@@ -40,8 +33,8 @@ describe('no fabricated engagement metrics', () => {
     expect(src).toMatch(/'Seed'/)
   })
 
-  it('none of the three invent a number with Math.random', () => {
-    for (const f of ['WitchingHourBar.jsx', 'MidnightRitual.jsx', 'VoidWhispers.jsx']) {
+  it('neither invents a number with Math.random', () => {
+    for (const f of ['MidnightRitual.jsx', 'VoidWhispers.jsx']) {
       expect(read(f), `${f} should not synthesise metrics`).not.toMatch(/Math\.random/)
     }
   })

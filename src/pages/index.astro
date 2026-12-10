@@ -6,39 +6,16 @@ export const prerender = false;
 import MainLayout from '../layouts/MainLayout.astro';
 import StructuredData from '../components/StructuredData.astro';
 import MidnightRitual from '../components/MidnightRitual.jsx';
-import WitchingHourBar from '../components/WitchingHourBar.jsx';
-import VoidWhispers from '../components/VoidWhispers.jsx';
 import { supabase } from '../supabaseClient';
-import { buildWebSiteSchema, buildFAQSchema } from '../lib/seo';
+import { buildWebSiteSchema } from '../lib/seo';
 import { isPlaywrightTest } from '../lib/testMode';
 import { storyTiles } from '../lib/homeShelf';
-
-const faqs = [
-  {
-    question: "What is Horror Writer?",
-    answer: "Horror Writer (horrorwriter.org) is an independent circle and community for serious dark fiction authors. It offers constructive critique in The Crypt, retro VHS cassette publishing in The Library, and sensory flash fiction writing challenges."
-  },
-  {
-    question: "Who owns the copyright to stories published on Horror Writer?",
-    answer: "You retain 100% of your copyright. By publishing on Horror Writer, you only grant a non-exclusive display license to show your work to members. You can edit your stories at any time."
-  },
-  {
-    question: "How does critique work in The Crypt?",
-    answer: "Members critique under the core rule: 'Critique the art, respect the author.' Post a thread or enter a Midnight Ritual, and other writers reply with critique right in the thread."
-  },
-  {
-    question: "What is The Midnight Ritual writing challenge?",
-    answer: "The Midnight Ritual is a horror writing prompt released once a week. Write up to 2,000 words right on the home page. Sign in to save your draft to your account, where only you can see it."
-  }
-];
 
 const websiteSchema = buildWebSiteSchema({
   url: 'https://horrorwriter.org',
   name: 'Horror Writer — Horror Fiction Community, Critique & Prompts',
   description: 'A community for serious or just aspiring horror writers alike: publish stories in The Library, get real critique in The Crypt, and write to dark-fiction prompts.'
 });
-
-const faqSchema = buildFAQSchema(faqs);
 
 const FALLBACK_TILES = [
   {
@@ -58,24 +35,6 @@ const FALLBACK_TILES = [
     title: 'New shorts this week',
     body: 'Fresh pieces from fellow writers — left in the dark for others to find.',
     meta: 'Open the Library →',
-  },
-];
-
-const WHY = [
-  {
-    ic: 'I.',
-    label: 'No algorithm',
-    body: 'Chronological. Hand-curated. The best work rises because readers say so — not because a feed decided.',
-  },
-  {
-    ic: 'II.',
-    label: 'Real critique',
-    body: 'A Critique Code every member agrees to. Praise is cheap; we deal in useful. Cruelty is shown the door.',
-  },
-  {
-    ic: 'III.',
-    label: 'No ads. Ever.',
-    body: 'Run by hand, not by advertisers. Your attention is not for sale. Your work is not the product.',
   },
 ];
 
@@ -135,58 +94,49 @@ try {
 
 const [heroTile, ...restTiles] = tiles;
 const isFallback = tiles === FALLBACK_TILES;
+
+// Where supabase-js keeps the session; the hero reads it to step aside for members.
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL;
+const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0] + '-auth-token' : null;
 ---
 
 <MainLayout title="Horror Writer — Horror Fiction Community, Critique & Prompts" description="A community for serious horror writers: publish stories in The Library, get real critique in The Crypt, and write to dark-fiction prompts.">
   <StructuredData data={websiteSchema} />
-  <StructuredData data={faqSchema} />
 
-  <!-- The Witching Hour Status Bar -->
-  <WitchingHourBar client:load />
-
-  <!-- Hero Section -->
-  <section
-    class="relative border-b border-[var(--color-line)] pb-16 mb-16 pt-10 px-6 -mx-6 overflow-hidden"
-  >
-    <h1
-      class="text-4xl md:text-6xl font-serif font-black leading-none tracking-tight text-[var(--color-text-primary)] max-w-4xl mb-6"
-    >
-      Write the stories that <br />
-      <span class="italic">keep them up at night.</span>
+  <!--
+    Hero: for visitors who are not signed in. It is rendered visible from the
+    server and must work with no JavaScript at all; the inline script below only
+    hides it once a session is found. Never make the Join button depend on JS
+    running (the 2026-09-06 CSP outage left the landing page with no call to action).
+  -->
+  <section id="home-hero" class="border-b border-[var(--color-line)] pt-6 pb-10 mb-10">
+    <h1 class="text-3xl md:text-5xl font-serif font-black leading-tight tracking-tight text-[var(--color-text-primary)] max-w-3xl mb-4">
+      Write the stories that <span class="italic">keep them up at night.</span>
     </h1>
-    <p class="text-base md:text-lg font-serif italic text-[var(--color-text-secondary)] max-w-2xl mb-8 leading-relaxed">
+    <p class="text-base md:text-lg font-serif text-[var(--color-text-secondary)] max-w-2xl mb-6 leading-relaxed">
       A free circle for horror writers. Answer a weekly prompt, post your pages
       for honest critique, and read what other writers left in the dark.
     </p>
-
-    <div class="flex flex-wrap gap-6 items-center">
-      <!--
-        The signed-out CTA is the DEFAULT rendered state and must work with no
-        JavaScript at all. `cta-enter` is swapped in by the script below only
-        once a session is actually confirmed.
-
-        Do NOT mark both of these `hidden` by default. Any JS failure then
-        leaves the landing page with no primary call to action at all — which
-        is precisely what the 2026-09-06 CSP outage produced: every visitor got
-        a hero with only the outline "Read the Library" button.
-      -->
-      <button id="cta-join" class="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-6 py-3.5 tracking-wider hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-colors cursor-pointer">
-        Join free and start writing
-      </button>
-      <a id="cta-enter" href="/forum/" class="hidden border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-6 py-3.5 tracking-wider hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-colors">
-        Go to the Crypt forum
-      </a>
-      <a href="/library/" class="font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] transition-colors">
-        Read stories in the Library →
-      </a>
-    </div>
+    <button id="cta-join" class="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-6 py-3.5 tracking-wider hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-colors cursor-pointer">
+      Join free and start writing
+    </button>
   </section>
+  <!-- Members skip the pitch and land on the Ritual. Inline so it runs before first paint. -->
+  <script is:inline define:vars={{ sessionKey }}>
+    try {
+      if (sessionKey && localStorage.getItem(sessionKey)) {
+        document.getElementById('home-hero')?.classList.add('hidden');
+      }
+    } catch (e) {
+      // The hero simply stays.
+    }
+  </script>
 
-  <!-- The Midnight Ritual: Interactive Flash Prompt Terminal -->
+  <!-- The Midnight Ritual -->
   <MidnightRitual client:load />
 
   <!-- Content Grid Section -->
-  <section class="mb-20">
+  <section class="mb-8">
     <div class="flex justify-between items-end mb-8">
       <div>
         {isFallback ? (
@@ -250,88 +200,11 @@ const isFallback = tiles === FALLBACK_TILES;
     )}
   </section>
 
-  <!-- Whispers in the Void: Anonymous Dread Confessional & Story Seeds -->
-  <VoidWhispers client:load />
-
-  <!-- Why Section -->
-  <section class="max-w-4xl mx-auto mb-12">
-    <span class="block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-upside)] mb-2 text-center">Why we're different</span>
-    <h2 class="text-2xl md:text-3xl font-serif font-black text-center mb-12">For writers who <em class="italic text-[var(--color-ember)] font-serif">mean it.</em></h2>
-    
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      {WHY.map((w) => (
-        <div class="flex flex-col gap-3">
-          <div class="font-serif font-black text-2xl text-[var(--color-upside)] italic">{w.ic}</div>
-          <h3 class="text-base font-serif font-bold tracking-tight text-[var(--color-text-primary)]">{w.label}</h3>
-          <p class="text-base font-serif text-[var(--color-text-secondary)] leading-relaxed">{w.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- FAQ Section for Search Discoverability -->
-  <section class="max-w-4xl mx-auto mb-20 border-t border-[var(--color-line)] pt-16">
-    <span class="block font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-upside)] mb-2 text-center">Before you join</span>
-    <h2 class="text-2xl md:text-3xl font-serif font-black text-center mb-10">Questions, answered</h2>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      {faqs.map((faq) => (
-        <div class="vintage-card p-6 flex flex-col justify-between">
-          <h3 class="text-base font-serif font-bold text-[var(--color-text-primary)] mb-3 leading-snug">
-            {faq.question}
-          </h3>
-          <p class="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed">
-            {faq.answer}
-          </p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- Closing CTA — the page finally asks -->
-  <section
-    class="text-center py-20 px-6 -mx-6 mb-4"
-  >
-    <h2 class="text-2xl md:text-3xl font-serif font-black mb-4">Pull up a chair. Bring your pages.</h2>
-    <p class="font-serif italic text-[var(--color-text-secondary)] text-base mb-9">
-      No cost. No algorithm deciding who sees you. Just other writers and a blank page.
-    </p>
-    <button id="cta-join-closing" class="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs uppercase px-8 py-4 tracking-wider hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-colors cursor-pointer">
-      Join free and start writing
-    </button>
-  </section>
-
 </MainLayout>
 
 <script>
-  // Progressive enhancement only. The sign-up CTA (#cta-join) is rendered visible from the
-  // server and is the correct CTA for the signed-out majority of landings; this
-  // merely *upgrades* it to the members' link (#cta-enter) once a Supabase session is
-  // confirmed. Every failure path — missing env var, unavailable localStorage,
-  // a thrown error, or this script never executing at all — must leave the
-  // signed-out CTA standing. Never make the visible CTA depend on JS running.
-  const upgradeCtaForSession = () => {
-    try {
-      const url = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL;
-      if (!url) return;
-      const storageKey = 'sb-' + url.split('//')[1].split('.')[0] + '-auth-token';
-      if (!localStorage.getItem(storageKey)) return;
-
-      document.getElementById('cta-join')?.classList.add('hidden');
-      document.getElementById('cta-enter')?.classList.remove('hidden');
-    } catch (e) {
-      // Deliberately silent: the signed-out CTA is already visible.
-    }
-  };
-
-  upgradeCtaForSession();
-
-  // Listen to custom signin clicks
-  // Both "Join free" buttons open the Join screen, not sign-in.
+  // "Join free" opens the Join screen, not sign-in.
   document.getElementById('cta-join')?.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('open-signin', { detail: { mode: 'signup' } }));
-  });
-  document.getElementById('cta-join-closing')?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('open-signin', { detail: { mode: 'signup' } }));
   });
 </script>
