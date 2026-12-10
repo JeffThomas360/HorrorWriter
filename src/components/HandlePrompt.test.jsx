@@ -6,7 +6,6 @@ const h = vi.hoisted(() => ({
   settled: null,
   fetchHandleNeeded: vi.fn(),
   chooseHandle: vi.fn(),
-  keepHandle: vi.fn(),
   settleHandle: vi.fn(),
   signOut: vi.fn(),
   refreshProfile: vi.fn(),
@@ -21,7 +20,6 @@ vi.mock('../lib/handleChoice', async (orig) => ({
   settleHandle: (...a) => h.settleHandle(...a),
   fetchHandleNeeded: (...a) => h.fetchHandleNeeded(...a),
   chooseHandle: (...a) => h.chooseHandle(...a),
-  keepHandle: (...a) => h.keepHandle(...a),
 }))
 
 const HandlePrompt = (await import('./HandlePrompt')).default
@@ -44,7 +42,6 @@ beforeEach(() => {
   h.settled = null
   h.fetchHandleNeeded.mockReset().mockResolvedValue(true)
   h.chooseHandle.mockReset().mockResolvedValue({})
-  h.keepHandle.mockReset().mockResolvedValue({})
   h.settleHandle.mockReset()
   h.signOut.mockReset()
   h.refreshProfile.mockReset().mockResolvedValue(undefined)
@@ -140,15 +137,12 @@ test('a display name made from the email address follows the handle; one they se
   await waitFor(() => expect(h.chooseHandle).toHaveBeenCalledWith({ userId: 'u1', handle: 'nightowl', displayName: undefined }))
 })
 
-test('an existing member is told where their handle came from and may keep it', async () => {
+test('an existing member is told where their handle came from and cannot keep it', async () => {
   h.auth = member(OLD)
   render(<HandlePrompt />)
   await screen.findByRole('dialog')
   expect(screen.getByText(/made from your email address/)).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Keep @jane.doe-3fa1' }))
-  await waitFor(() => expect(dialog()).toBeNull())
-  expect(h.keepHandle).toHaveBeenCalledWith('u1')
-  expect(h.chooseHandle).not.toHaveBeenCalled()
+  expect(screen.queryByRole('button', { name: /^Keep @/ })).toBeNull()
 })
 
 test('a taken handle says so and keeps the member on the question', async () => {

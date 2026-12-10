@@ -8,7 +8,7 @@ import { updateProfile } from './profile'
  * A new profile starts with a neutral placeholder handle and handle_chosen =
  * false (migration 20261210000000). Members from before that migration whose
  * handle was generated from their email address are flagged the same way and
- * may keep it. The flag is not a readable column: handle_needs_choosing()
+ * must replace it (20261212000000 refuses "chosen" while it has that shape). The flag is not a readable column: handle_needs_choosing()
  * answers for the caller alone.
  */
 
@@ -65,9 +65,4 @@ export function chooseHandle({ userId, handle, displayName }) {
     handle_chosen: true,
     ...(displayName ? { display_name: displayName } : {}),
   })
-}
-
-/** Keep the handle they have. */
-export function keepHandle(userId) {
-  return updateProfile(userId, { handle_chosen: true })
 }
