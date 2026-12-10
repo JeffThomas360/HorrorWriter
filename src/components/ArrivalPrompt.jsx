@@ -4,6 +4,7 @@ import { withProviders } from './Providers'
 import { readArrival, settleArrival } from '../lib/arrival'
 import { recordArrival, fetchArrivalPromptDue, recordFoundVia } from '../lib/arrivalApi'
 import { passkeyPromptFor } from '../lib/passkeyPrompt'
+import { critiqueInviteIdle } from '../lib/firstCritique'
 
 /**
  * Two small jobs for a member who has just joined, on whatever page they land on.
@@ -19,7 +20,8 @@ import { passkeyPromptFor } from '../lib/passkeyPrompt'
  * It renders nothing on the server and on its first client render, and reads storage
  * only after mount, so hydration always matches. Hooks all run before the early
  * return. Like PasskeyPrompt it is a notice, not a gate, and it waits its turn: while
- * the passkey prompt is waiting for this member, the card stays away until a later page.
+ * the passkey prompt or the critique invitation is waiting for this member, the card
+ * stays away until a later page.
  */
 
 const DAY = 24 * 60 * 60 * 1000
@@ -59,8 +61,9 @@ function ArrivalPrompt() {
       }
     }
 
-    // 2. The question: first week only, and never on top of the passkey prompt.
-    if (age < 7 * DAY && passkeyPromptFor() !== userId) {
+    // 2. The question: first week only, and never on top of the passkey prompt or
+    //    the invitation to read someone who is waiting (CritiqueInvite goes first).
+    if (age < 7 * DAY && passkeyPromptFor() !== userId && critiqueInviteIdle(userId)) {
       fetchArrivalPromptDue().then((due) => { if (!stale) setAsking(due === true) })
     } else {
       setAsking(false)

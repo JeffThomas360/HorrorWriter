@@ -24,6 +24,8 @@ import SeriesSidebar from '../components/SeriesSidebar'
 import { readMinutes } from '../lib/tapeWear'
 import { isStoryOwner, copyrightNotice, authorLabel, isTombstone, TOMBSTONE_TEXT, isArchive, storyAuthorLabel, storyKeyColumn, storyUrlKey } from '../lib/storyHelpers'
 import { storyPath } from '../lib/urls'
+import CritiqueGuide from '../components/CritiqueGuide'
+import { firstCritiqueErrorText } from '../lib/critiqueRules'
 
 const AV_COLORS = ['', 'av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6']
 
@@ -156,7 +158,7 @@ function ReadStory({ id, initialBook }) {
       }
     },
     onError: (err) => {
-      setCommentError(err.message || 'Failed to post critique.')
+      setCommentError(firstCritiqueErrorText(err) || err.message || 'Failed to post critique.')
     }
   })
 
@@ -609,6 +611,8 @@ function ReadStory({ id, initialBook }) {
               Leave a critique
             </h4>
             <CommunityGuidelines />
+            {/* The author answering on their own story is not writing a critique. */}
+            {!isOwner && <CritiqueGuide text={commentContent} />}
             <div className="mb-4">
               <MarkdownEditor
                 value={commentContent}

@@ -102,6 +102,8 @@ with allow(name, role, why) as (values
   ('arrival_prompt_due',       'authenticated', 'own state only, boolean'),
   -- Choose a handle (20261210000000). Reads the caller's own flag, nothing else.
   ('handle_needs_choosing',    'authenticated', 'own state only, boolean'),
+  -- First critique (20261211000000). Whether the caller may publish another piece.
+  ('may_post_work',            'authenticated', 'own state only, boolean'),
   ('log_member_step',          'authenticated', 'own row, fixed step list, one per day'),
   ('tally_step',               'anon',          'join steps only, count without identity, daily cap'),
   ('tally_step',               'authenticated', 'join steps only, count without identity, daily cap'),
