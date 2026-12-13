@@ -16,13 +16,13 @@ const REPLIES = { key: 'replies', label: 'Replies', one: 'reply', many: 'replies
 const EDITS = { key: 'edits', label: 'Edits', one: 'edit', many: 'edits', format: formatEdits }
 const REPORTS = { key: 'reports', label: 'Reports', one: 'report', many: 'reports', hideAtZero: true }
 
-// Only stories and Ritual entries can be edited, so only they get an Edits column.
+// Members can edit every kind. A thread's edits are its renames plus edits to its opening post.
 const LAYOUT = {
   story: { first: 'Title', columns: [CRITIQUES, EDITS, REPORTS] },
   ritual: { first: 'Entry', columns: [CRITIQUES, EDITS, REPORTS] },
-  thread: { first: 'Title', columns: [REPLIES, REPORTS] },
-  reply: { first: 'Reply', columns: [REPORTS] },
-  critique: { first: 'Critique', columns: [REPORTS] },
+  thread: { first: 'Title', columns: [REPLIES, EDITS, REPORTS] },
+  reply: { first: 'Reply', columns: [EDITS, REPORTS] },
+  critique: { first: 'Critique', columns: [EDITS, REPORTS] },
 }
 
 const STATUS = { live: 'Live', screening: 'In screening', hidden: 'Hidden' }

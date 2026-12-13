@@ -1,7 +1,8 @@
--- Behaviour test for 20261109000000_member_submissions.sql. Rolls back; nothing is kept.
+-- Behaviour test for 20261109000000_member_submissions.sql and the edit counts added by
+-- 20261213000000_submission_edit_counts.sql. Rolls back; nothing is kept.
 -- Success = final row 'ALL PASS'. Any failure raises 'FAIL: ...'.
 --
---   & .\scripts\sql\rehearse.ps1 -Test scripts\sql\test-submissions.sql -Migration supabase\migrations\20261109000000_member_submissions.sql
+--   & .\scripts\sql\rehearse.ps1 -Test scripts\sql\test-submissions.sql -Migration supabase\migrations\20261213000000_submission_edit_counts.sql
 --
 -- Uses throwaway accounts (...c50xx) and content (...d50xx, ...f50xx, ...b50xx). Dates are
 -- written out because now() stands still inside a transaction, and the opening-post rule
@@ -11,6 +12,9 @@ begin;
 do $$ begin
   if to_regprocedure('public.mod_user_submissions(uuid)') is null then
     raise exception 'FAIL: the migration is not loaded';
+  end if;
+  if to_regprocedure('public.count_thread_edit()') is null then
+    raise exception 'FAIL: the edit-count migration is not loaded';
   end if;
 end $$;
 
@@ -137,6 +141,8 @@ begin
   perform pg_temp.must(not has_function_privilege('authenticated', 'public.member_submissions_index()', 'execute'), 'the index must be private');
   perform pg_temp.must(not has_function_privilege('authenticated', 'public.submission_excerpt(text)', 'execute'), 'the excerpt helper must be private');
   perform pg_temp.must(not has_function_privilege('authenticated', 'public.count_post_edit()', 'execute'), 'the trigger function must be private');
+  perform pg_temp.must(not has_function_privilege('authenticated', 'public.count_thread_edit()', 'execute'), 'the thread trigger function must be private');
+  perform pg_temp.must(not has_function_privilege('authenticated', 'public.count_critique_edit()', 'execute'), 'the critique trigger function must be private');
 
   -- ── 2. Sorting rows into kinds, read as a warden through the Users list ──────
   perform pg_temp.be(warden);
@@ -167,7 +173,7 @@ begin
 
   select * into r from public.mod_user_submissions(writer) s where s.id = own_thread;
   perform pg_temp.must(r.kind = 'thread' and r.thread_id = own_thread and r.replies = 1, format('thread row: want 1 reply, got %s', r.replies));
-  perform pg_temp.must(r.edits is null, 'threads have no edit count');
+  perform pg_temp.must(r.edits = 0 and not r.edits_is_minimum, format('an unedited thread reads 0, got %s', r.edits));
 
   select * into r from public.mod_user_submissions(writer) s where s.id = long_reply;
   perform pg_temp.must(r.kind = 'reply' and r.thread_id = others_thread and r.context_title = 'Others thread', 'reply row identity');
@@ -185,11 +191,11 @@ begin
 
   select * into r from public.mod_user_submissions(writer) s where s.id = ritual_critique;
   perform pg_temp.must(r.kind = 'critique' and r.context_kind = 'ritual' and r.context_title = 'Others entry', 'Ritual critique names the entry');
-  perform pg_temp.must(r.thread_id = prompt_thread and r.story_id is null and r.edits is null, 'Ritual critique links to the thread');
+  perform pg_temp.must(r.thread_id = prompt_thread and r.story_id is null and r.edits = 0, 'Ritual critique links to the thread');
 
   select * into r from public.mod_user_submissions(writer) s where s.id = story_critique;
   perform pg_temp.must(r.kind = 'critique' and r.context_kind = 'story' and r.context_title = 'Other story', 'story critique names the story');
-  perform pg_temp.must(r.story_id = other_story and r.thread_id is null and r.edits is null, 'story critique links to the story');
+  perform pg_temp.must(r.story_id = other_story and r.thread_id is null and r.edits = 0, 'story critique links to the story');
 
   -- ── 4. Nobody owns the classics or the prompts ─────────
   perform pg_temp.be(null);
@@ -229,6 +235,62 @@ begin
     ('00000000-0000-4000-8000-0000000b5020', others_thread, writer, 'Fresh reply.', '2026-10-06T15:00:00Z', 50);
   perform pg_temp.must((select edit_count from public.posts where id = '00000000-0000-4000-8000-0000000b5020') = 0, 'a new post starts at 0 whatever it asks for');
   delete from public.posts where id = '00000000-0000-4000-8000-0000000b5020';
+
+  -- ── 5b. Threads, replies and critiques, edited by their author as the site does it ───
+  perform pg_temp.be(writer);
+  update public.threads set title = 'Renamed thread', updated_at = now() where id = own_thread;
+  update public.posts set content = 'Own opening post, edited.', edited_at = now() where id = own_opening;
+  update public.posts set content = 'A shorter reply now.', edited_at = now() where id = long_reply;
+  update public.posts set content = 'The writer on the other entry, edited.', edited_at = now() where id = ritual_critique;
+  update public.book_comments set content = 'The writer on the other story, edited.', updated_at = now() where id = story_critique;
+  update public.book_comments set content = 'The writer on the other story, edited.' where id = story_critique;
+  update public.threads set title = 'Renamed thread' where id = own_thread;
+  -- Nor can they set the counts themselves.
+  update public.threads set edit_count = 99 where id = own_thread;
+  update public.book_comments set edit_count = 99 where id = story_critique;
+  perform pg_temp.be(null);
+  perform pg_temp.must((select edit_count from public.threads where id = own_thread) = 1, 'a rename counts once; the same title again and a forged count do not');
+  perform pg_temp.must((select edit_count from public.book_comments where id = story_critique) = 1, 'a critique edit counts once; the same text again and a forged count do not');
+
+  perform set_config('app.automated_mod_action', 'true', true);
+  update public.threads set mod_status = 'screening' where id = own_thread;
+  update public.book_comments set mod_status = 'screening' where id = story_critique;
+  update public.threads set mod_status = 'live' where id = own_thread;
+  update public.book_comments set mod_status = 'live' where id = story_critique;
+  perform set_config('app.automated_mod_action', '', true);
+  perform pg_temp.must((select edit_count from public.threads where id = own_thread) = 1, 'moderating a thread is not an edit');
+  perform pg_temp.must((select edit_count from public.book_comments where id = story_critique) = 1, 'moderating a critique is not an edit');
+
+  insert into public.threads (id, title, category_id, author_id, created_at, edit_count) values
+    ('00000000-0000-4000-8000-0000000f5020', 'Fresh thread', (select id from public.categories where id <> 'rituals' order by id limit 1), writer, '2026-10-06T15:00:00Z', 50);
+  insert into public.book_comments (id, book_id, author_id, content, created_at, edit_count) values
+    ('00000000-0000-4000-8000-0000000a5020', other_story, writer, 'Fresh critique.', '2026-10-11T15:00:00Z', 50);
+  perform pg_temp.must((select edit_count from public.threads where id = '00000000-0000-4000-8000-0000000f5020') = 0, 'a new thread starts at 0 whatever it asks for');
+  perform pg_temp.must((select edit_count from public.book_comments where id = '00000000-0000-4000-8000-0000000a5020') = 0, 'a new critique starts at 0 whatever it asks for');
+  delete from public.threads where id = '00000000-0000-4000-8000-0000000f5020';
+  delete from public.book_comments where id = '00000000-0000-4000-8000-0000000a5020';
+
+  perform pg_temp.be(warden);
+  select * into r from public.mod_user_submissions(writer) s where s.id = own_thread;
+  perform pg_temp.must(r.edits = 2 and not r.edits_is_minimum, format('a thread counts its rename and its opening post: want 2, got %s', r.edits));
+  select * into r from public.mod_user_submissions(writer) s where s.id = long_reply;
+  perform pg_temp.must(r.edits = 1, format('reply edits: want 1, got %s', r.edits));
+  select * into r from public.mod_user_submissions(writer) s where s.id = ritual_critique;
+  perform pg_temp.must(r.edits = 1, format('Ritual critique edits: want 1, got %s', r.edits));
+  select * into r from public.mod_user_submissions(writer) s where s.id = story_critique;
+  perform pg_temp.must(r.edits = 1, format('story critique edits: want 1, got %s', r.edits));
+
+  -- With the opening post gone, the thread's earliest post is someone else's reply, and their
+  -- edits are not the thread author's.
+  perform pg_temp.be(other);
+  update public.posts set content = 'A reply to the writer, edited.', edited_at = now()
+   where id = '00000000-0000-4000-8000-0000000b5002';
+  perform pg_temp.be(null);
+  delete from public.posts where id = own_opening;
+  perform pg_temp.be(warden);
+  select * into r from public.mod_user_submissions(writer) s where s.id = own_thread;
+  perform pg_temp.must(r.edits = 1, format('only the rename is the writer''s: want 1, got %s', r.edits));
+  perform pg_temp.be(null);
 
   -- ── 6. Who sees what ──────────────────────────────────
   perform pg_temp.be(plain);

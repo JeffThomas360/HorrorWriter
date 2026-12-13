@@ -107,15 +107,26 @@ test('stories and Ritual entries have an edits column', async () => {
   expect(headings()).toEqual(['Entry', 'Posted', 'Critiques', 'Edits', 'Reports', 'Status'])
 })
 
-test('threads count replies, and neither replies nor critiques have an edits column', async () => {
-  h.rows = [{ kind: 'thread', id: 't1', thread_id: 't1', title: 'Hi', created_at: STORY.created_at, mod_status: 'live', replies: 4, reports: 0 }, REPLY, CRITIQUE]
+test('threads count replies, and threads, replies and critiques have an edits column too', async () => {
+  h.rows = [{ kind: 'thread', id: 't1', thread_id: 't1', title: 'Hi', created_at: STORY.created_at, mod_status: 'live', replies: 4, edits: 0, reports: 0 }, REPLY, CRITIQUE]
   await open()
   pick('Threads 1')
-  expect(headings()).toEqual(['Title', 'Posted', 'Replies', 'Reports', 'Status'])
+  expect(headings()).toEqual(['Title', 'Posted', 'Replies', 'Edits', 'Reports', 'Status'])
   pick('Replies 1')
-  expect(headings()).toEqual(['Reply', 'Posted', 'Reports', 'Status'])
+  expect(headings()).toEqual(['Reply', 'Posted', 'Edits', 'Reports', 'Status'])
   pick('Critiques 1')
-  expect(headings()).toEqual(['Critique', 'Posted', 'Reports', 'Status'])
+  expect(headings()).toEqual(['Critique', 'Posted', 'Edits', 'Reports', 'Status'])
+})
+
+test('an edited reply and critique show their edit counts', async () => {
+  h.rows = [{ ...REPLY, edits: 2 }, { ...CRITIQUE, edits: 1 }]
+  await open()
+  const cell = (name) => within(within(screen.getByRole('table')).getByRole('link', { name }).closest('tr')).getAllByRole('cell')[2]
+  expect(cell(REPLY.excerpt)).toHaveTextContent('2')
+  pick('Critiques 1')
+  expect(cell(CRITIQUE.excerpt)).toHaveTextContent('1')
+  const row = within(screen.getByTestId('submissions-stacked')).getByRole('link', { name: CRITIQUE.excerpt }).closest('li')
+  expect(row).toHaveTextContent('1 edit ·')
 })
 
 test('a hidden story shows its status and its reports', async () => {
