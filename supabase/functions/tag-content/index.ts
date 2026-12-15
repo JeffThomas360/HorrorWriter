@@ -22,13 +22,18 @@ const corsHeaders = {
 }
 
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: corsHeaders })
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // One worker run stays inside the function's time limit and the TypeSafe bill.
 const MAX_STORIES_PER_RUN = 5
 const MAX_CHUNKS_PER_RUN = 12
+
+// The function cannot be type-checked locally, and the generic client type differs
+// between supabase-js builds, so the client is typed loosely.
+// deno-lint-ignore no-explicit-any
+type Db = any
 
 type Claimed = { book_id: string; content: string; queued_at: string }
 type Outcome = 'saved' | 'stale' | 'failed'
@@ -37,7 +42,7 @@ type Outcome = 'saved' | 'stale' | 'failed'
 // attempt, so the caller can move on. `budget.chunks` counts pieces sent to
 // TypeSafe, even when the story then fails.
 async function checkStory(
-  admin: ReturnType<typeof createClient>,
+  admin: Db,
   claimed: Claimed,
   live: boolean,
   budget: { chunks: number },
@@ -92,7 +97,7 @@ async function checkStory(
 
 // Claims at most one story. The claim counts an attempt, so only call this when
 // the story will be processed.
-async function claimOne(admin: ReturnType<typeof createClient>, bookId: string | null): Promise<Claimed | null> {
+async function claimOne(admin: Db, bookId: string | null): Promise<Claimed | null> {
   const { data, error } = await admin.rpc('claim_warning_checks', { p_limit: 1, p_book_id: bookId })
   if (error) throw error
   return (data as Claimed[] | null)?.[0] ?? null
