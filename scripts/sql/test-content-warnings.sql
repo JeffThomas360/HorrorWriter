@@ -51,7 +51,7 @@ returns uuid language sql immutable as $f$
   select ('00000000-0000-4000-8000-0000000dc0' || case p_name
             when 'story' then '01' when 'stale' then '02' when 'fails' then '03'
             when 'final' then '04' when 'hidden' then '05' when 'removed' then '06'
-            when 'others' then '07'
+            when 'others' then '07' when 'malformed' then '08' when 'stranded' then '09'
           end)::uuid;
 $f$;
 
@@ -85,6 +85,27 @@ create function pg_temp.tasks(p_book uuid, p_type text)
 returns bigint language sql as $f$
   select count(*) from public.keeper_tasks where target_id = p_book and type = p_type and status = 'open';
 $f$;
+
+-- A well-formed result: all five tags, score 0 and level 0 unless overridden,
+-- e.g. pg_temp.res('{"gore":[0.85,2]}').
+create function pg_temp.res(p jsonb default '{}')
+returns jsonb language sql immutable as $f$
+  select jsonb_agg(jsonb_build_object('tag', t,
+                                      'score', coalesce((p->t->>0)::numeric, 0),
+                                      'level', coalesce((p->t->>1)::int, 0)) order by o)
+  from unnest(array['gore','sexual_violence','self_harm','harm_to_children','animal_cruelty'])
+       with ordinality as u(t, o);
+$f$;
+
+-- Was this save refused as bad_results (22023)?
+create function pg_temp.bad(p_book uuid, p_results jsonb)
+returns boolean language plpgsql as $f$
+begin
+  perform public.save_content_warnings(p_book, pg_temp.q(p_book), p_results, true);
+  return false;
+exception when invalid_parameter_value then
+  return true;
+end $f$;
 
 grant execute on function pg_temp.must(boolean, text) to authenticated, anon;
 grant execute on function pg_temp.be(uuid)            to authenticated, anon;
@@ -134,10 +155,10 @@ create temp table t_before as select
   (select count(*) from public.keeper_tasks where target_id = pg_temp.c('story')) as tasks;
 
 select set_config('test.saved', public.save_content_warnings(pg_temp.c('story'), pg_temp.q(pg_temp.c('story')),
-    '[{"tag":"gore","score":0.95,"level":3}]'::jsonb, p_live => false)::text, true);
+    pg_temp.res('{"gore":[0.95,3]}'), p_live => false)::text, true);
 select pg_temp.must(
   current_setting('test.saved')::boolean
-  and (select scores = '[{"tag":"gore","score":0.95,"level":3}]'::jsonb and checked_at is not null
+  and (select scores = pg_temp.res('{"gore":[0.95,3]}') and checked_at is not null
        from public.book_warning_checks where book_id = pg_temp.c('story'))
   and (select count(*) from public.book_content_warnings where book_id = pg_temp.c('story')) = (select rows from t_before)
   and pg_temp.notes(pg_temp.u('writer')) = (select notes from t_before)
@@ -146,7 +167,7 @@ select pg_temp.must(
 
 -- ── 4. Live thresholds ─────────────────────────────────
 select set_config('test.saved', public.save_content_warnings(pg_temp.c('story'), pg_temp.q(pg_temp.c('story')),
-    '[{"tag":"gore","score":0.85,"level":2}]'::jsonb, p_live => true)::text, true);
+    pg_temp.res('{"gore":[0.85,2]}'), p_live => true)::text, true);
 select pg_temp.must(
   current_setting('test.saved')::boolean
   and (select count(*) = 1 and bool_and(status = 'applied')
@@ -161,7 +182,7 @@ select pg_temp.must(
   'live: 0.85 applies and tells the author');
 
 select set_config('test.saved', public.save_content_warnings(pg_temp.c('story'), pg_temp.q(pg_temp.c('story')),
-    '[{"tag":"self_harm","score":0.50,"level":1}]'::jsonb, p_live => true)::text, true);
+    pg_temp.res('{"self_harm":[0.50,1]}'), p_live => true)::text, true);
 select pg_temp.must(
   current_setting('test.saved')::boolean
   and (select count(*) = 1 and bool_and(status = 'possible')
@@ -175,7 +196,7 @@ select pg_temp.must(
   'live: 0.50 is possible and opens a review task');
 
 select set_config('test.saved', public.save_content_warnings(pg_temp.c('story'), pg_temp.q(pg_temp.c('story')),
-    '[{"tag":"harm_to_children","score":0.49,"level":1}]'::jsonb, p_live => true)::text, true);
+    pg_temp.res('{"harm_to_children":[0.49,1]}'), p_live => true)::text, true);
 select pg_temp.must(
   current_setting('test.saved')::boolean
   and not exists (select 1 from public.book_content_warnings
@@ -187,7 +208,7 @@ select pg_temp.must(
 -- ── 5. Re-checks only add ──────────────────────────────
 update public.books set content = 'Body, revised' where id = pg_temp.c('story');
 select set_config('test.saved', public.save_content_warnings(pg_temp.c('story'), pg_temp.q(pg_temp.c('story')),
-    '[{"tag":"gore","score":0.10,"level":0}]'::jsonb, p_live => true)::text, true);
+    pg_temp.res('{"gore":[0.10,0]}'), p_live => true)::text, true);
 select pg_temp.must(
   current_setting('test.saved')::boolean
   and (select status = 'applied' and score = 0.85 and level = 2
@@ -197,7 +218,7 @@ select pg_temp.must(
 
 update public.books set content = 'Body, revised again' where id = pg_temp.c('story');
 select set_config('test.saved', public.save_content_warnings(pg_temp.c('story'), pg_temp.q(pg_temp.c('story')),
-    '[{"tag":"self_harm","score":0.90,"level":3},{"tag":"animal_cruelty","score":0.60,"level":1}]'::jsonb,
+    pg_temp.res('{"self_harm":[0.90,3],"animal_cruelty":[0.60,1]}'),
     p_live => true)::text, true);
 select pg_temp.must(
   current_setting('test.saved')::boolean
@@ -222,7 +243,7 @@ select set_config('test.old_queued_at', pg_temp.q(pg_temp.c('stale'))::text, tru
 update public.books set content = 'Second draft' where id = pg_temp.c('stale');
 
 select set_config('test.saved', public.save_content_warnings(pg_temp.c('stale'), current_setting('test.old_queued_at')::timestamptz,
-    '[{"tag":"gore","score":0.99,"level":3}]'::jsonb, p_live => true)::text, true);
+    pg_temp.res('{"gore":[0.99,3]}'), p_live => true)::text, true);
 select pg_temp.must(
   not current_setting('test.saved')::boolean
   and (select checked_at is null and scores is null
@@ -234,6 +255,39 @@ select pg_temp.must(
   (select attempts = 0 and gave_up_at is null and last_attempt_at is null
    from public.book_warning_checks where book_id = pg_temp.c('stale')),
   'an edit resets attempts');
+
+-- ── 6b. Malformed results ──────────────────────────────
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('malformed'), 'hwtest Malformed', 'L', 'Body', pg_temp.u('writer'));
+select pg_temp.must(
+  pg_temp.bad(pg_temp.c('malformed'), null)
+  and pg_temp.bad(pg_temp.c('malformed'), '{"tag":"gore","score":0.9,"level":3}'::jsonb)
+  and pg_temp.bad(pg_temp.c('malformed'), pg_temp.res() - 4)                                   -- missing a tag
+  and pg_temp.bad(pg_temp.c('malformed'), (pg_temp.res() - 4) || (pg_temp.res('{"gore":[0.9,3]}') -> 0))  -- gore twice
+  and pg_temp.bad(pg_temp.c('malformed'),
+        jsonb_set(pg_temp.res(), '{0,tag}', '"spiders"'))                                       -- unknown tag
+  and pg_temp.bad(pg_temp.c('malformed'), jsonb_set(pg_temp.res(), '{0,score}', '1.5'))
+  and pg_temp.bad(pg_temp.c('malformed'), jsonb_set(pg_temp.res(), '{0,score}', '"0.5"'))      -- not a number
+  and pg_temp.bad(pg_temp.c('malformed'), jsonb_set(pg_temp.res(), '{0,level}', '4'))
+  and pg_temp.bad(pg_temp.c('malformed'), jsonb_set(pg_temp.res(), '{0,level}', '1.5'))
+  and pg_temp.bad(pg_temp.c('malformed'), pg_temp.res() #- '{0,level}')                        -- level missing
+  and (select checked_at is null and scores is null
+       from public.book_warning_checks where book_id = pg_temp.c('malformed'))
+  and not exists (select 1 from public.book_content_warnings where book_id = pg_temp.c('malformed')),
+  'a malformed result is refused and leaves the story pending');
+
+-- Extra fields are accepted but not kept; a level written as 2.0 is fine.
+select set_config('test.saved', public.save_content_warnings(pg_temp.c('malformed'), pg_temp.q(pg_temp.c('malformed')),
+    jsonb_set(jsonb_set(pg_temp.res('{"gore":[0.95,3]}'), '{0,reason}', '"the model says why"'),
+              '{1,level}', '2.0'),
+    p_live => false)::text, true);
+select pg_temp.must(
+  current_setting('test.saved')::boolean
+  and (select checked_at is not null
+          and scores::text not like '%reason%'
+          and scores = jsonb_set(pg_temp.res('{"gore":[0.95,3]}'), '{1,level}', '2')
+       from public.book_warning_checks where book_id = pg_temp.c('malformed')),
+  'a malformed result is refused and leaves the story pending (extra keys are dropped)');
 
 -- ── 7. Failures ────────────────────────────────────────
 insert into public.books (id, title, lede, content, author_id) values
@@ -274,6 +328,22 @@ select pg_temp.must(
   pg_temp.tasks(pg_temp.c('final'), 'tag_check_failed') = 0
   and (select gave_up_at is null and attempts = 0 from public.book_warning_checks where book_id = pg_temp.c('final')),
   'an edit closes the failure task');
+
+-- A run that crashed on its tenth attempt never reports: the sweep (Task 5)
+-- hands such a row to the give-up helper.
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('stranded'), 'hwtest Stranded', 'L', 'Body', pg_temp.u('writer'));
+update public.book_warning_checks
+   set attempts = 10, last_attempt_at = now() - interval '7 hours', last_error = 'hwtest crash'
+ where book_id = pg_temp.c('stranded');
+select public.warning_check_give_up(pg_temp.c('stranded'));
+select public.warning_check_give_up(pg_temp.c('stranded'));
+select pg_temp.must(
+  (select gave_up_at is not null from public.book_warning_checks where book_id = pg_temp.c('stranded'))
+  and (select count(*) = 1 and bool_and(payload->>'last_error' = 'hwtest crash' and (payload->>'attempts')::int = 10)
+       from public.keeper_tasks where target_id = pg_temp.c('stranded') and type = 'tag_check_failed')
+  and pg_temp.tasks(pg_temp.c('stranded'), 'tag_check_failed') = 1,
+  'give-up helper opens the task for a stranded row');
 
 -- ── 8. Hidden and author-removed stories ───────────────
 -- Set at insert: changing mod_status later needs a moderator (prevent_mod_status_reset).
@@ -337,7 +407,52 @@ select pg_temp.must(
   (select count(*) = 3 from public.book_content_warnings where book_id = pg_temp.c('story') and source = 'system'),
   'a writer cannot delete system tags');
 
--- ── 11. Members cannot call the worker functions ───────
+-- ── 11. Dismissed stays dismissed ──────────────────────
+-- Task 5's keeper action will do this; here the admin role stands in.
+update public.book_content_warnings set status = 'dismissed'
+ where book_id = pg_temp.c('story') and tag = 'gore' and source = 'system';
+create temp table t_before_dismissed as select
+  pg_temp.notes(pg_temp.u('writer')) as notes,
+  (select count(*) from public.keeper_tasks where target_id = pg_temp.c('story')) as tasks;
+select set_config('test.saved', public.save_content_warnings(pg_temp.c('story'), pg_temp.q(pg_temp.c('story')),
+    pg_temp.res('{"gore":[0.95,3]}'), p_live => true)::text, true);
+select pg_temp.must(
+  current_setting('test.saved')::boolean
+  and (select status = 'dismissed' and score = 0.85 and level = 2
+       from public.book_content_warnings
+       where book_id = pg_temp.c('story') and tag = 'gore' and source = 'system')
+  and pg_temp.notes(pg_temp.u('writer')) = (select notes from t_before_dismissed)
+  and (select count(*) from public.keeper_tasks where target_id = pg_temp.c('story'))
+        = (select tasks from t_before_dismissed),
+  'a dismissed system tag is not re-applied by save');
+
+-- ── 12. A hidden story's tags are not public ───────────
+-- The story now has one applied tag (self_harm), one dismissed, one possible.
+select pg_temp.be_anon();
+select pg_temp.must(
+  (select count(*) = 1 from public.book_content_warnings where book_id = pg_temp.c('story')),
+  'tags of a hidden story are not public (visible while live)');
+select pg_temp.be(pg_temp.u('keeper'));
+update public.books set mod_status = 'hidden' where id = pg_temp.c('story');
+select pg_temp.be_anon();
+select pg_temp.must(
+  not exists (select 1 from public.book_content_warnings where book_id = pg_temp.c('story')),
+  'tags of a hidden story are not public');
+select pg_temp.be(pg_temp.u('other'));
+select pg_temp.must(
+  not exists (select 1 from public.book_content_warnings where book_id = pg_temp.c('story')),
+  'tags of a hidden story are not public (another member)');
+select pg_temp.be(pg_temp.u('writer'));
+select pg_temp.must(
+  (select count(*) = 1 from public.book_content_warnings where book_id = pg_temp.c('story')),
+  'tags of a hidden story are not public (the author still sees theirs)');
+select pg_temp.be(pg_temp.u('keeper'));
+select pg_temp.must(
+  (select count(*) = 3 from public.book_content_warnings where book_id = pg_temp.c('story')),
+  'tags of a hidden story are not public (the keeper still sees all)');
+select pg_temp.be(null);
+
+-- ── 13. Members cannot call the worker functions ───────
 -- Checked with has_function_privilege rather than by calling: on the local
 -- stack's Postgres 17.6 image, a "permission denied for function" error
 -- crashes the server (signal 11) before 42501 reaches the caller. Execute
@@ -349,6 +464,7 @@ select pg_temp.must(
                      'public.save_content_warnings(uuid,timestamptz,jsonb,boolean)',
                      'public.fail_warning_check(uuid,timestamptz,text,boolean)',
                      'public.queue_warning_check()',
+                     'public.warning_check_give_up(uuid)',
                      'public.content_warning_label(text)']) f)
   and (select bool_and(has_function_privilege('service_role', f, 'execute'))
        from unnest(array['public.claim_warning_checks(integer,uuid)',

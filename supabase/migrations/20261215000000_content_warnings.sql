@@ -59,11 +59,16 @@ revoke all on function public.content_warning_label(text) from public, anon, aut
 -- ── 2. Access ──────────────────────────────────────────────────────────────
 -- Everyone sees applied tags, the author included; possible and dismissed
 -- rows are the keeper's. Scores and levels are never granted to clients.
+-- The books subquery runs under the caller's own books RLS, so a tag shows
+-- exactly when its story does: a hidden story's tags are not public.
 alter table public.book_content_warnings enable row level security;
 
 create policy book_content_warnings_read on public.book_content_warnings
   for select to anon, authenticated
-  using (status = 'applied' or public.mod_can('configure', 'all'));
+  using (
+    (status = 'applied' and exists (select 1 from public.books b where b.id = book_id))
+    or public.mod_can('configure', 'all')
+  );
 
 -- A writer may add or remove only their own tags on their own story. The
 -- system's and the keeper's rows are out of reach.
@@ -165,6 +170,12 @@ grant execute on function public.claim_warning_checks(integer, uuid) to service_
 -- Saves one result. Returns false, changing nothing, when the story was edited
 -- after the claim (the result is for old text). With p_live false only the
 -- scores are kept, so thresholds can be judged before anything is shown.
+--
+-- p_results must hold each of the five tags exactly once, with a score in 0..1
+-- and a whole-number level in 0..3. Anything else raises bad_results before a
+-- single write, so a garbled answer leaves the story pending for a retry
+-- instead of marking it checked. Only {tag, score, level} is stored: any other
+-- field the worker passes along (model prose, say) is dropped.
 create function public.save_content_warnings(
   p_book_id   uuid,
   p_queued_at timestamptz,
@@ -184,33 +195,54 @@ declare
   v_level  smallint;
   v_row    public.book_content_warnings;
   v_found  boolean;
+  v_clean  jsonb := '[]'::jsonb;
+  v_seen   text[] := '{}';
 begin
   select * into v_check from public.book_warning_checks where book_id = p_book_id for update;
   if not found or v_check.queued_at is distinct from p_queued_at then
     return false;
   end if;
 
+  if jsonb_typeof(p_results) is distinct from 'array' or jsonb_array_length(p_results) <> 5 then
+    raise exception 'bad_results' using errcode = '22023';
+  end if;
+  for v_item in select value from jsonb_array_elements(p_results) loop
+    v_tag := v_item->>'tag';
+    -- Two steps: the casts below are only safe once the types are known.
+    if jsonb_typeof(v_item) <> 'object'
+       or public.content_warning_label(v_tag) is null
+       or v_tag = any(v_seen)
+       or jsonb_typeof(v_item->'score') is distinct from 'number'
+       or jsonb_typeof(v_item->'level') is distinct from 'number' then
+      raise exception 'bad_results' using errcode = '22023';
+    end if;
+    if (v_item->>'score')::numeric not between 0 and 1
+       or (v_item->>'level')::numeric not in (0, 1, 2, 3) then
+      raise exception 'bad_results' using errcode = '22023';
+    end if;
+    v_seen := v_seen || v_tag;
+    -- Through numeric: a level written as 2.0 is not a valid smallint literal.
+    v_clean := v_clean || jsonb_build_array(jsonb_build_object(
+      'tag', v_tag,
+      'score', (v_item->>'score')::numeric,
+      'level', (v_item->>'level')::numeric::smallint));
+  end loop;
+
   update public.book_warning_checks
-     set scores = p_results, checked_at = clock_timestamp(), last_error = null
+     set scores = v_clean, checked_at = clock_timestamp(), last_error = null
    where book_id = p_book_id;
   perform public.close_keeper_tasks_for(p_type => 'tag_check_failed', p_target_id => p_book_id);
 
-  if not coalesce(p_live, false) or jsonb_typeof(p_results) is distinct from 'array' then
+  if not coalesce(p_live, false) then
     return true;
   end if;
 
   select author_id into v_author from public.books where id = p_book_id;
 
-  for v_item in select value from jsonb_array_elements(p_results) loop
-    v_tag := v_item->>'tag';
-    -- Skip anything malformed rather than lose the whole result to one bad element.
-    continue when public.content_warning_label(v_tag) is null;
-    continue when jsonb_typeof(v_item->'score') is distinct from 'number';
+  for v_item in select value from jsonb_array_elements(v_clean) loop
+    v_tag   := v_item->>'tag';
     v_score := (v_item->>'score')::numeric;
-    continue when v_score < 0 or v_score > 1;
-    v_level := case when jsonb_typeof(v_item->'level') = 'number'
-                     and (v_item->>'level')::numeric in (0, 1, 2, 3)
-                    then (v_item->>'level')::smallint end;
+    v_level := (v_item->>'level')::smallint;
 
     select * into v_row from public.book_content_warnings
      where book_id = p_book_id and tag = v_tag and source = 'system'
@@ -274,6 +306,34 @@ end $$;
 revoke all on function public.save_content_warnings(uuid, timestamptz, jsonb, boolean) from public, anon, authenticated;
 grant execute on function public.save_content_warnings(uuid, timestamptz, jsonb, boolean) to service_role;
 
+-- Takes a story out of the queue for good and tells the keeper. Internal: called
+-- by fail_warning_check, and by the sweep (Task 5) for a row whose tenth
+-- attempt crashed before it could report. Calling it twice changes nothing.
+create function public.warning_check_give_up(p_book_id uuid)
+returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare v_check public.book_warning_checks;
+begin
+  update public.book_warning_checks
+     set gave_up_at = clock_timestamp()
+   where book_id = p_book_id and gave_up_at is null
+  returning * into v_check;
+  if not found then
+    return;
+  end if;
+
+  perform public.create_keeper_task(
+    p_type        => 'tag_check_failed',
+    p_dedupe_key  => 'tag_check_failed:' || p_book_id || ':' || extract(epoch from v_check.queued_at)::bigint,
+    p_target_type => 'story',
+    p_target_id   => p_book_id,
+    p_payload     => jsonb_build_object('attempts', v_check.attempts, 'last_error', v_check.last_error));
+end $$;
+
+revoke all on function public.warning_check_give_up(uuid) from public, anon, authenticated;
+
 -- Records a failed attempt. p_final is for failures a retry cannot fix (the
 -- story is too long, say). After ten attempts the story leaves the queue and
 -- the keeper gets a task; an edit to the story puts it back.
@@ -300,14 +360,8 @@ begin
    where book_id = p_book_id
   returning * into v_check;
 
-  if v_check.attempts >= 10 and v_check.gave_up_at is null then
-    update public.book_warning_checks set gave_up_at = now() where book_id = p_book_id;
-    perform public.create_keeper_task(
-      p_type        => 'tag_check_failed',
-      p_dedupe_key  => 'tag_check_failed:' || p_book_id || ':' || extract(epoch from v_check.queued_at)::bigint,
-      p_target_type => 'story',
-      p_target_id   => p_book_id,
-      p_payload     => jsonb_build_object('attempts', v_check.attempts, 'last_error', v_check.last_error));
+  if v_check.attempts >= 10 then
+    perform public.warning_check_give_up(p_book_id);
   end if;
 end $$;
 
