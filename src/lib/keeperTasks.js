@@ -30,6 +30,20 @@ export const TASK_TYPES = {
     link: () => null,
     actions: [],
   },
+  // The content warning check gave up on a story. Opened even while warnings are
+  // dark, so it needs its buttons now. Ids match keeper_task_apply_action.
+  tag_check_failed: {
+    label: 'Warning check failed',
+    describe: (t) => (t.payload?.attempts != null
+      ? `Content warning check failed after ${t.payload.attempts} attempts`
+      : 'Content warning check failed'),
+    detail: (t) => t.payload?.last_error ?? null,
+    link: (t) => (t.target_id ? `/library/read/${t.target_id}/` : null),
+    actions: [
+      { id: 'retry', label: 'Retry' },
+      { id: 'accept', label: 'Accept untagged' },
+    ],
+  },
 }
 
 const UNKNOWN = {

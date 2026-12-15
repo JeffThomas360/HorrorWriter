@@ -135,7 +135,8 @@ export function parseWarningAnswers(raw: unknown): Record<Tag, TagResult> {
     for (let i = 1; i < 4; i++) if (p[i] > p[level]) level = i   // strict >, so a tie keeps the lower level
     let score = 0
     for (let i = TAGGING_LEVEL[tag]; i < 4; i++) score += p[i]
-    out[tag] = { score, level }
+    // The sum may run to 1.1, but save_content_warnings refuses a score above 1.
+    out[tag] = { score: Math.min(score, 1), level }
   }
   return out
 }

@@ -47,6 +47,27 @@ describe('ticket type', () => {
   })
 })
 
+describe('tag_check_failed type', () => {
+  const failed = (payload, over = {}) => task({ type: 'tag_check_failed', target_type: 'story', target_id: 'bk', payload, ...over })
+  it('is labelled and described by its attempts', () => {
+    expect(TASK_TYPES.tag_check_failed.label).toBe('Warning check failed')
+    expect(describeTask(failed({ attempts: 10, last_error: 'boom' }))).toBe('Content warning check failed after 10 attempts')
+    expect(describeTask(failed({}))).toBe('Content warning check failed')
+    expect(describeTask(failed(null))).toBe('Content warning check failed')
+  })
+  it('details the last error', () => {
+    expect(typeInfo('tag_check_failed').detail(failed({ last_error: 'too_long' }))).toBe('too_long')
+    expect(typeInfo('tag_check_failed').detail(failed({}))).toBeNull()
+  })
+  it('links to the story when there is one', () => {
+    expect(typeInfo('tag_check_failed').link(failed({}))).toBe('/library/read/bk/')
+    expect(typeInfo('tag_check_failed').link(failed({}, { target_id: null }))).toBeNull()
+  })
+  it('offers Retry and Accept untagged, matching the server action ids', () => {
+    expect(actionsFor(failed({})).map((a) => a.id)).toEqual(['retry', 'accept'])
+  })
+})
+
 describe('isSnoozed', () => {
   it('is true only while snoozed_until is in the future', () => {
     expect(isSnoozed(task({ snoozed_until: '2026-10-11T00:00:00Z' }), NOW)).toBe(true)

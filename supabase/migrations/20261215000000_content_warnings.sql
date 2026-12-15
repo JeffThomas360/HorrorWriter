@@ -13,6 +13,11 @@
 --   Every result carries the queued_at it was claimed with. If the story was
 --   edited since, the result belongs to old text and is thrown away.
 
+-- The foreign keys and the trigger lock public.books. If that lock isn't free
+-- within 5 s, fail (and retry the migration) rather than queue every publish and
+-- edit behind the wait. `set local` lasts to the end of this migration's transaction.
+set local lock_timeout = '5s';
+
 -- ── 1. Tables ──────────────────────────────────────────────────────────────
 create table public.book_content_warnings (
   book_id    uuid not null references public.books(id) on delete cascade,
@@ -98,7 +103,9 @@ revoke all on public.book_warning_checks from anon, authenticated;
 -- ── 3. Trigger: new or changed text queues a check ─────────────────────────
 -- clock_timestamp(), not now(): two edits in one transaction must still give
 -- different queued_at values, or a result for the first text would be saved
--- against the second.
+-- against the second. The update takes a fresh clock_timestamp() too: the insert's
+-- value is read before the row lock, and a save holding that lock may write a
+-- later checked_at, which would make the new text look checked.
 create function public.queue_warning_check()
 returns trigger
 language plpgsql security definer
@@ -112,7 +119,7 @@ begin
   insert into public.book_warning_checks (book_id, queued_at)
   values (new.id, clock_timestamp())
   on conflict (book_id) do update
-    set queued_at = excluded.queued_at,
+    set queued_at = clock_timestamp(),
         attempts = 0, last_attempt_at = null, last_error = null, gave_up_at = null;
 
   -- New text deserves a fresh try, so an old failure is no longer the keeper's problem.
@@ -145,7 +152,7 @@ as $$
       and (c.last_attempt_at is null or c.last_attempt_at < now() - interval '6 hours')
       and b.mod_status <> 'hidden'
       and b.removed_by_author = false
-      and btrim(coalesce(b.content, '')) <> ''
+      and b.content ~ '\S'   -- has text: btrim strips only spaces, not newlines or tabs
       and (p_book_id is null or c.book_id = p_book_id)
     order by c.queued_at
     limit greatest(coalesce(p_limit, 1), 0)
@@ -243,6 +250,13 @@ begin
     v_tag   := v_item->>'tag';
     v_score := (v_item->>'score')::numeric;
     v_level := (v_item->>'level')::smallint;
+
+    -- The keeper removed this tag. With no system row (the keeper had added the
+    -- tag by hand) nothing below would see that, so check the keeper's row too.
+    if exists (select 1 from public.book_content_warnings
+                where book_id = p_book_id and tag = v_tag and source = 'keeper' and status = 'dismissed') then
+      continue;
+    end if;
 
     select * into v_row from public.book_content_warnings
      where book_id = p_book_id and tag = v_tag and source = 'system'
@@ -472,8 +486,9 @@ grant execute on function public.set_content_warning(uuid, text, boolean, text) 
 -- ── 6. The author appeals a system tag ─────────────────────────────────────
 -- Someone else's story and a tag the system has not applied give the same
 -- not_found, so the call reveals nothing about stories the caller does not own.
--- The dedupe key allows one appeal per story and tag, ever: a repeat returns
--- the first task.
+-- The dedupe key allows one appeal per story and tag, ever. A repeat while the
+-- first is open returns that task; a repeat after it was decided raises
+-- already_appealed, so the author is not told an appeal went in when none did.
 create function public.appeal_content_warning(p_book_id uuid, p_tag text, p_message text)
 returns uuid
 language plpgsql security definer
@@ -482,6 +497,7 @@ as $$
 declare
   v_row public.book_content_warnings;
   v_msg text := btrim(coalesce(p_message, ''));
+  v_id  uuid;
 begin
   select w.* into v_row
     from public.book_content_warnings w
@@ -496,12 +512,18 @@ begin
     raise exception 'bad_message' using errcode = '22023';
   end if;
 
-  return public.create_keeper_task(
+  v_id := public.create_keeper_task(
     p_type        => 'tag_appeal',
     p_dedupe_key  => 'tag_appeal:' || p_book_id || ':' || p_tag,
     p_target_type => 'story',
     p_target_id   => p_book_id,
     p_payload     => jsonb_build_object('tag', p_tag, 'message', v_msg, 'score', v_row.score, 'level', v_row.level));
+
+  -- A task this call made is open, so a closed one is the earlier, decided appeal.
+  if (select status from public.keeper_tasks where id = v_id) is distinct from 'open' then
+    raise exception 'already_appealed' using errcode = '23505';
+  end if;
+  return v_id;
 end $$;
 
 revoke all on function public.appeal_content_warning(uuid, text, text) from public, anon, authenticated;
@@ -617,7 +639,7 @@ begin
       and (c.last_attempt_at is null or c.last_attempt_at < now() - interval '6 hours')
       and b.mod_status <> 'hidden'
       and b.removed_by_author = false
-      and btrim(coalesce(b.content, '')) <> ''
+      and b.content ~ '\S'
   ) then
     perform public.keeper_dispatch('tag-content', '{"mode":"worker"}'::jsonb);
   end if;
@@ -643,7 +665,7 @@ begin
     from public.books b
    where b.mod_status <> 'hidden'
      and b.removed_by_author = false
-     and btrim(coalesce(b.content, '')) <> ''
+     and b.content ~ '\S'
      and not exists (select 1 from public.book_warning_checks c where c.book_id = b.id)
   on conflict (book_id) do nothing;
   get diagnostics v_n = row_count;
@@ -654,7 +676,7 @@ begin
       join public.books b on b.id = c.book_id
      where b.mod_status <> 'hidden'
        and b.removed_by_author = false
-       and btrim(coalesce(b.content, '')) <> ''
+       and b.content ~ '\S'
        and c.attempts >= 10
        and c.gave_up_at is null
        and c.last_attempt_at < now() - interval '6 hours'

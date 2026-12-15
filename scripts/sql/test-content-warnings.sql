@@ -59,7 +59,7 @@ returns uuid language sql immutable as $f$
             when 'warned' then '10' when 'authored' then '11' when 'appealed' then '12'
             when 'review' then '13' when 'retry' then '14' when 'accepted' then '15'
             when 'gone' then '16' when 'stuck' then '17' when 'possible' then '18'
-            when 'recent' then '19'
+            when 'recent' then '19' when 'blank' then '20' when 'kept' then '21'
           end)::uuid;
 $f$;
 
@@ -367,6 +367,15 @@ select pg_temp.must(
        where book_id in (pg_temp.c('hidden'), pg_temp.c('removed'))),
   'hidden and author-removed stories are not claimed');
 
+-- Newlines and tabs only: the worker would find no text and fail ten times.
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('blank'), 'hwtest Blank', 'L', E'\n\n \t\n', pg_temp.u('writer'));
+select set_config('test.claimed_blank', pg_temp.claimed(pg_temp.c('blank'), 10)::text, true);
+select pg_temp.must(
+  not current_setting('test.claimed_blank')::boolean
+  and (select attempts = 0 from public.book_warning_checks where book_id = pg_temp.c('blank')),
+  'a story of only whitespace is not claimed');
+
 -- ── 9. Who reads what ──────────────────────────────────
 select pg_temp.be_anon();
 select pg_temp.must(
@@ -658,6 +667,36 @@ select pg_temp.must(
   and pg_temp.tasks(pg_temp.c('possible'), 'tag_review') = 0,
   'removing a tag the author never saw sends no notification');
 
+-- The keeper adds tags by hand, then removes them: keeper rows only, no system
+-- row. A later check scoring high (or middling) must not bring them back.
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('kept'), 'hwtest Kept', 'L', 'Body', pg_temp.u('writer'));
+select pg_temp.be(pg_temp.u('keeper'));
+select public.set_content_warning(pg_temp.c('kept'), 'gore', true, 'hwtest add');
+select public.set_content_warning(pg_temp.c('kept'), 'self_harm', true, 'hwtest add');
+select public.set_content_warning(pg_temp.c('kept'), 'gore', false, 'hwtest remove');
+select public.set_content_warning(pg_temp.c('kept'), 'self_harm', false, 'hwtest remove');
+select pg_temp.be(null);
+create temp table t_before_kept as select
+  pg_temp.notes(pg_temp.u('writer')) as notes,
+  pg_temp.changed(pg_temp.u('writer')) as changed,
+  (select count(*) from public.keeper_tasks where target_id = pg_temp.c('kept')) as tasks;
+select set_config('test.saved', public.save_content_warnings(pg_temp.c('kept'), pg_temp.q(pg_temp.c('kept')),
+    pg_temp.res('{"gore":[0.95,3],"self_harm":[0.60,1]}'), p_live => true)::text, true);
+select pg_temp.must(
+  current_setting('test.saved')::boolean
+  and not exists (select 1 from public.book_content_warnings
+                  where book_id = pg_temp.c('kept') and source = 'system')
+  and (select count(*) = 2 and bool_and(status = 'dismissed') from public.book_content_warnings
+       where book_id = pg_temp.c('kept') and source = 'keeper')
+  and pg_temp.notes(pg_temp.u('writer')) = (select notes from t_before_kept)
+  and pg_temp.changed(pg_temp.u('writer')) = (select changed from t_before_kept)
+  and (select count(*) from public.keeper_tasks where target_id = pg_temp.c('kept')) = (select tasks from t_before_kept)
+  -- The scores are still kept on the check row.
+  and (select scores = pg_temp.res('{"gore":[0.95,3],"self_harm":[0.60,1]}') and checked_at is not null
+       from public.book_warning_checks where book_id = pg_temp.c('kept')),
+  'a keeper removal is sticky even with no system row');
+
 -- ── 15. The author appeals ─────────────────────────────
 select pg_temp.be(pg_temp.u('other'));
 select set_config('test.other_appeal', pg_temp.state($q$select public.appeal_content_warning(pg_temp.c('appealed'), 'gore',
@@ -731,6 +770,18 @@ select pg_temp.must(
          and title = 'Your content warning appeal was reviewed: the warning stays'
          and body = 'hwtest chapter three'),
   'resolve uphold keeps it and tells the author');
+
+-- The upheld tag is still applied, so only the decided appeal stands in the way.
+select pg_temp.be(pg_temp.u('writer'));
+select set_config('test.appeal4', pg_temp.state($q$select public.appeal_content_warning(pg_temp.c('appealed'), 'self_harm',
+    'I still think this is wrong, please look once more.')$q$), true);
+select pg_temp.be(null);
+select pg_temp.must(
+  current_setting('test.appeal4') = '23505'
+  and (select count(*) = 1 from public.keeper_tasks
+       where target_id = pg_temp.c('appealed') and type = 'tag_appeal' and payload->>'tag' = 'self_harm')
+  and (select status = 'resolved' from public.keeper_tasks where id = current_setting('test.appeal3')::uuid),
+  'a second appeal after a decision is refused');
 
 -- ── 17. The keeper reviews possible tags ───────────────
 create temp table t_before_review as select pg_temp.notes(pg_temp.u('writer')) as notes;
@@ -884,7 +935,7 @@ update public.book_warning_checks
  where book_id = pg_temp.c('removed');
 create temp table t_unchecked as
   select b.id from public.books b
-   where b.mod_status <> 'hidden' and not b.removed_by_author and btrim(coalesce(b.content, '')) <> ''
+   where b.mod_status <> 'hidden' and not b.removed_by_author and b.content ~ '\S'
      and not exists (select 1 from public.book_warning_checks c where c.book_id = b.id);
 select set_config('test.swept', public.sweep_tag_checks()::text, true);
 select pg_temp.must(

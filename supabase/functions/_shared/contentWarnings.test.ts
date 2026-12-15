@@ -44,6 +44,12 @@ describe('parseWarningAnswers', () => {
     expect(() => parseWarningAnswers({ answers: { ...good, gore: dist(0.1, 0.1, 0.1, 0.1) } })).toThrow(/gore/)   // sums to 0.4
     expect(() => parseWarningAnswers(null)).toThrow()
   })
+  it('never returns a score above 1', () => {
+    // Sums to 1.1, which the sum check allows; the database refuses a score above 1.
+    const r = parseWarningAnswers({ answers: all(dist(0, 0, 0.55, 0.55)) })
+    expect(r.self_harm.score).toBe(1)
+    expect(r.gore.score).toBeCloseTo(0.55)
+  })
 })
 describe('band', () => {
   it('applies at 0.85, holds for review from 0.50, otherwise nothing', () => {

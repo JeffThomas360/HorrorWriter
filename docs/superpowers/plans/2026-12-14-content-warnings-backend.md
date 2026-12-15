@@ -449,7 +449,27 @@ npx supabase functions deploy tag-content --use-api
 npx supabase db query --remote -f scripts/sql/verify-grants.sql
 ```
 
-Expect zero rows from the last one. Then, about ten minutes later, look at what the model thinks of the real stories:
+Expect zero rows from the last one. Then queue the stories that already exist. Without this they wait for the 04:23 UTC sweep:
+
+```sql
+select public.sweep_tag_checks();
+```
+
+It returns how many stories it queued. The checks then run 5 stories per 5-minute tick.
+
+In the first hour, check for errors:
+
+```sql
+select last_error, count(*) from public.book_warning_checks group by 1;
+```
+
+All `null` is healthy. If one error repeats, fix it before the attempts run out (ten per story). To stop the worker in the meantime:
+
+```sql
+select cron.unschedule('tag-content-worker');
+```
+
+When the queue has drained, look at what the model thinks of the real stories:
 
 ```sql
 select b.title, c.checked_at, c.attempts, c.last_error, c.scores
@@ -463,7 +483,13 @@ Every live story should have `checked_at` set and five scores. These scores are 
 
 ## For PR 3 (not in this plan)
 
-- Registry entries in `src/lib/keeperTasks.js` for `tag_review`, `tag_appeal`, `tag_check_failed`, with the action ids from Task 5. Until then the Work queue shows them as "Unknown task" with no buttons; in dark mode none are created except `tag_check_failed`.
+- Registry entries in `src/lib/keeperTasks.js` for `tag_review` and `tag_appeal`, with the action ids from Task 5. `tag_check_failed` now exists. Until then the Work queue shows the other two as "Unknown task" with no buttons; in dark mode neither is created.
 - Reads of `book_content_warnings` must name columns (`book_id, tag, source, status`); `select('*')` fails on the column grant.
+- Chips and public reads must filter `status = 'applied'`. The keeper's reads return possible and dismissed rows too.
+- When a story is deleted, delete its `tag_*` keeper tasks. When `removed_by_author` becomes true, delete its tags and tasks too. An appeal task holds the member's written message.
+- Limit the author path across edits. Each edit resets the 6-hour wait.
+- Re-check `mod_status` at save time.
+- Log `tag_review` promote and dismiss as `content_warning_set`.
+- Send an appeal outcome message when a direct keeper decision auto-closes an open appeal.
 - Go-live: `npx supabase secrets set CONTENT_WARNINGS_LIVE=true`, then `select public.requeue_all_warning_checks();`.
 - The Rules page's Content Warnings text still tells writers to put a warning in the lede; it changes with the checkboxes.
