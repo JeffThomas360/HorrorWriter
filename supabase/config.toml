@@ -459,6 +459,13 @@ verify_jwt = false
 [functions.send-keeper-alert]
 verify_jwt = false
 
+# verify_jwt MUST be false: the database cron job calls this with the project's
+# secret key (not a JWT, so the gateway would refuse it). The function compares
+# the bearer to SUPABASE_SERVICE_ROLE_KEY for the worker; any other caller is a
+# member, checked with getUser() and allowed only on their own story.
+[functions.tag-content]
+verify_jwt = false
+
 [functions.send-storm-alert]
 verify_jwt = false
 

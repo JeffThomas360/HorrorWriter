@@ -42,4 +42,11 @@ describe('judge', () => {
   it('refuses to run without a key', async () => {
     await expect(judge({ apiKey: '', state: {}, questions: {}, fetchFn: vi.fn(), sleep: noSleep })).rejects.toThrow(/key/i)
   })
+  it('sends the model it is given, and jev-latest by default', async () => {
+    const bodies: any[] = []
+    const fetchFn = async (_u: any, init: any) => { bodies.push(JSON.parse(init.body)); return new Response('{}', { status: 200 }) }
+    await judge({ apiKey: 'k', state: {}, questions: {}, fetchFn: fetchFn as any })
+    await judge({ apiKey: 'k', state: {}, questions: {}, model: 'jev-1.14.0', fetchFn: fetchFn as any })
+    expect(bodies.map((b) => b.model)).toEqual(['jev-latest', 'jev-1.14.0'])
+  })
 })

@@ -133,7 +133,11 @@ with allow(name, role, why) as (values
   ('mod_set_ai_suspected',     'authenticated', 'mod RPC, mod_can(screen, area), staff-only history'),
   ('mod_ai_suspected_list',    'authenticated', 'mod RPC, rows only where mod_can(screen, area)'),
   ('mod_ai_evidence',          'authenticated', 'mod RPC, mod_can(screen, area)'),
-  ('record_compose_signals',   'authenticated', 'own story only, ten clamped counts, newest 20 kept')
+  ('record_compose_signals',   'authenticated', 'own story only, ten clamped counts, newest 20 kept'),
+  -- Content warnings (20261215000000). The worker, sweep and dispatch functions are NOT
+  -- here: service_role or cron only.
+  ('set_content_warning',      'authenticated', 'keeper-gated inside, keeper_task_require_keeper(), logged'),
+  ('appeal_content_warning',   'authenticated', 'author-gated inside, own story and an applied system tag only')
 ),
 grants as (
   select
