@@ -58,7 +58,8 @@ returns uuid language sql immutable as $f$
             when 'others' then '07' when 'malformed' then '08' when 'stranded' then '09'
             when 'warned' then '10' when 'authored' then '11' when 'appealed' then '12'
             when 'review' then '13' when 'retry' then '14' when 'accepted' then '15'
-            when 'gone' then '16' when 'stuck' then '17'
+            when 'gone' then '16' when 'stuck' then '17' when 'possible' then '18'
+            when 'recent' then '19'
           end)::uuid;
 $f$;
 
@@ -621,6 +622,42 @@ select pg_temp.must(
          and title = 'A content warning on your story was added' and body = 'Animal cruelty'),
   'the keeper adds a warning');
 
+-- Repeats change nothing: no second notification, no second log row.
+select pg_temp.be(pg_temp.u('keeper'));
+select public.set_content_warning(pg_temp.c('warned'), 'animal_cruelty', true, 'hwtest again');
+select public.set_content_warning(pg_temp.c('warned'), 'gore', false, 'hwtest again');
+select pg_temp.be(null);
+select pg_temp.must(
+  (select count(*) = 1 from public.notifications
+   where user_id = pg_temp.u('writer') and kind = 'content_warning_changed'
+     and title = 'A content warning on your story was added' and body = 'Animal cruelty')
+  and (select count(*) = 1 from public.notifications
+       where user_id = pg_temp.u('writer') and kind = 'content_warning_changed'
+         and title = 'A content warning on your story was removed'
+         and href = '/library/read/' || pg_temp.c('warned') || '/')
+  and (select count(*) = 1 from public.mod_actions
+       where action = 'content_warning_set' and target_id = pg_temp.c('warned') and metadata->>'tag' = 'animal_cruelty')
+  and (select count(*) = 1 from public.mod_actions
+       where action = 'content_warning_set' and target_id = pg_temp.c('warned') and metadata->>'tag' = 'gore'),
+  'setting the same warning twice notifies once');
+
+-- A possible tag was only ever the keeper's to see.
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('possible'), 'hwtest Possible', 'L', 'Body', pg_temp.u('writer'));
+select public.save_content_warnings(pg_temp.c('possible'), pg_temp.q(pg_temp.c('possible')),
+    pg_temp.res('{"gore":[0.60,1]}'), p_live => true);
+select pg_temp.be(pg_temp.u('keeper'));
+select public.set_content_warning(pg_temp.c('possible'), 'gore', false, 'hwtest never shown');
+select pg_temp.be(null);
+select pg_temp.must(
+  pg_temp.sys(pg_temp.c('possible'), 'gore') = 'dismissed'
+  and (select count(*) = 1 from public.mod_actions
+       where action = 'content_warning_set' and target_id = pg_temp.c('possible'))
+  and not exists (select 1 from public.notifications
+                  where href = '/library/read/' || pg_temp.c('possible') || '/')
+  and pg_temp.tasks(pg_temp.c('possible'), 'tag_review') = 0,
+  'removing a tag the author never saw sends no notification');
+
 -- ── 15. The author appeals ─────────────────────────────
 select pg_temp.be(pg_temp.u('other'));
 select set_config('test.other_appeal', pg_temp.state($q$select public.appeal_content_warning(pg_temp.c('appealed'), 'gore',
@@ -727,6 +764,16 @@ select pg_temp.must(
        where target_id = pg_temp.c('review') and type = 'tag_review' and payload->>'tag' = 'self_harm'),
   'review dismiss is sticky');
 
+-- A review dismissed late never takes down a tag that is already applied.
+select set_config('test.late_review', public.create_keeper_task(
+    p_type => 'tag_review', p_dedupe_key => 'hwtest:late-review', p_target_type => 'story',
+    p_target_id => pg_temp.c('review'), p_payload => '{"tag":"gore"}')::text, true);
+select pg_temp.be(pg_temp.u('keeper'));
+select public.resolve_keeper_task(current_setting('test.late_review')::uuid, 'dismiss');
+select pg_temp.be(null);
+select pg_temp.must(pg_temp.sys(pg_temp.c('review'), 'gore') = 'applied',
+  'review dismiss is sticky (an applied tag stays)');
+
 -- ── 18. The keeper handles failed checks ───────────────
 insert into public.books (id, title, lede, content, author_id) values
   (pg_temp.c('retry'),    'hwtest Retry',    'L', 'Body', pg_temp.u('writer')),
@@ -755,6 +802,15 @@ select pg_temp.must(
   'retry makes a given-up story claimable again');
 select pg_temp.must(pg_temp.claimed(pg_temp.c('retry')),
   'retry makes a given-up story claimable again (claimed)');
+
+-- Same text, same queued_at: the keeper must still hear of the second failure.
+select public.fail_warning_check(pg_temp.c('retry'), pg_temp.q(pg_temp.c('retry')), 'hwtest down again', true);
+select pg_temp.must(
+  (select gave_up_at is not null from public.book_warning_checks where book_id = pg_temp.c('retry'))
+  and (select count(*) = 2 from public.keeper_tasks where target_id = pg_temp.c('retry') and type = 'tag_check_failed')
+  and pg_temp.tasks(pg_temp.c('retry'), 'tag_check_failed') = 1
+  and pg_temp.task(pg_temp.c('retry'), 'tag_check_failed') <> current_setting('test.retry_task')::uuid,
+  'a second give-up after retry opens a new task');
 
 select pg_temp.must(
   (select checked_at is not null and checked_at >= queued_at
@@ -816,6 +872,16 @@ insert into public.books (id, title, lede, content, author_id) values
 update public.book_warning_checks
    set attempts = 10, last_attempt_at = now() - interval '7 hours'
  where book_id = pg_temp.c('stuck');
+-- Controls. Tried an hour ago: not stranded yet.
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('recent'), 'hwtest Recent', 'L', 'Body', pg_temp.u('writer'));
+update public.book_warning_checks
+   set attempts = 10, last_attempt_at = now() - interval '1 hour'
+ where book_id = pg_temp.c('recent');
+-- Stranded, but the author removed the story: nobody can see it.
+update public.book_warning_checks
+   set attempts = 10, last_attempt_at = now() - interval '7 hours'
+ where book_id = pg_temp.c('removed');
 create temp table t_unchecked as
   select b.id from public.books b
    where b.mod_status <> 'hidden' and not b.removed_by_author and btrim(coalesce(b.content, '')) <> ''
@@ -834,8 +900,15 @@ select pg_temp.must(
 select pg_temp.must(
   (select gave_up_at is not null and attempts = 10 from public.book_warning_checks where book_id = pg_temp.c('stuck'))
   and pg_temp.tasks(pg_temp.c('stuck'), 'tag_check_failed') = 1
-  -- Not stranded: given up already, or tried too recently.
-  and pg_temp.tasks(pg_temp.c('retry'), 'tag_check_failed') = 0,
+  -- Tried too recently: left alone.
+  and (select gave_up_at is null from public.book_warning_checks where book_id = pg_temp.c('recent'))
+  and not exists (select 1 from public.keeper_tasks where target_id = pg_temp.c('recent'))
+  -- Author-removed: left alone.
+  and (select gave_up_at is null from public.book_warning_checks where book_id = pg_temp.c('removed'))
+  and not exists (select 1 from public.keeper_tasks where target_id = pg_temp.c('removed'))
+  -- Given up already: no second task.
+  and (select count(*) = 1 from public.keeper_tasks where target_id = pg_temp.c('stranded') and type = 'tag_check_failed')
+  and (select count(*) = 2 from public.keeper_tasks where target_id = pg_temp.c('retry') and type = 'tag_check_failed'),
   'sweep gives up a stranded row');
 -- A second sweep opens nothing new.
 select public.sweep_tag_checks();
@@ -847,7 +920,10 @@ select public.requeue_all_warning_checks();
 select pg_temp.must(
   (select bool_and(attempts = 0 and last_attempt_at is null and gave_up_at is null and queued_at > checked_at)
    from public.book_warning_checks where checked_at is not null)
-  and (select bool_and(gave_up_at is null) from public.book_warning_checks),
+  and (select bool_and(gave_up_at is null) from public.book_warning_checks)
+  and not exists (select 1 from public.keeper_tasks where type = 'tag_check_failed' and status = 'open')
+  and (select status = 'resolved' and resolution = 'auto: requeued' from public.keeper_tasks
+       where target_id = pg_temp.c('stuck') and type = 'tag_check_failed'),
   'requeue puts every story back in the queue');
 
 -- No secrets locally: keeper_dispatch only warns. This proves it never raises.

@@ -324,9 +324,12 @@ begin
     return;
   end if;
 
+  -- Keyed on this give-up, not on queued_at: after a keeper's retry the text
+  -- (and queued_at) is the same, and a key reused from the resolved task would
+  -- open nothing. The gave_up_at is null guard above prevents duplicates.
   perform public.create_keeper_task(
     p_type        => 'tag_check_failed',
-    p_dedupe_key  => 'tag_check_failed:' || p_book_id || ':' || extract(epoch from v_check.queued_at)::bigint,
+    p_dedupe_key  => 'tag_check_failed:' || p_book_id || ':' || extract(epoch from v_check.gave_up_at),
     p_target_type => 'story',
     p_target_id   => p_book_id,
     p_payload     => jsonb_build_object('attempts', v_check.attempts, 'last_error', v_check.last_error));
@@ -383,23 +386,44 @@ returns void
 language plpgsql security definer
 set search_path = ''
 as $$
-declare v_author uuid;
+declare
+  v_author  uuid;
+  v_n       integer;
+  v_changed boolean := false;
+  v_before  boolean;
+  v_after   boolean;
 begin
   select author_id into v_author from public.books where id = p_book_id;
   if not found then
     raise exception 'not_found' using errcode = 'P0002';
   end if;
 
+  -- What readers see: an applied system or keeper row. The author's own row
+  -- does not count: a keeper tag on top of it is news, as the author can no
+  -- longer remove it.
+  v_before := exists (select 1 from public.book_content_warnings
+                       where book_id = p_book_id and tag = p_tag
+                         and source in ('system', 'keeper') and status = 'applied');
+
   if not p_applied then
     update public.book_content_warnings
        set status = 'dismissed', updated_at = now()
      where book_id = p_book_id and tag = p_tag and source = 'system' and status <> 'dismissed';
+    get diagnostics v_n = row_count;
+    v_changed := v_n > 0;
   end if;
 
   insert into public.book_content_warnings (book_id, tag, source, status)
   values (p_book_id, p_tag, 'keeper', case when p_applied then 'applied' else 'dismissed' end)
   on conflict (book_id, tag, source) do update
-    set status = excluded.status, updated_at = now();
+    set status = excluded.status, updated_at = now()
+    where public.book_content_warnings.status is distinct from excluded.status;
+  get diagnostics v_n = row_count;
+  v_changed := v_changed or v_n > 0;
+
+  v_after := exists (select 1 from public.book_content_warnings
+                      where book_id = p_book_id and tag = p_tag
+                        and source in ('system', 'keeper') and status = 'applied');
 
   -- The keeper has decided this tag, so a pending review or appeal of it is
   -- moot. Left open, a later "uphold" would tell the author the opposite.
@@ -409,11 +433,16 @@ begin
    where dedupe_key in ('tag_review:' || p_book_id || ':' || p_tag, 'tag_appeal:' || p_book_id || ':' || p_tag)
      and status = 'open';
 
-  insert into public.mod_actions (actor_id, action, target_type, target_id, target_user_id, reason, metadata)
-  values (auth.uid(), 'content_warning_set', 'story', p_book_id, v_author, p_note,
-          jsonb_build_object('tag', p_tag, 'applied', p_applied));
+  -- Logged whenever a row changed; a repeat of the same decision is a no-op.
+  if v_changed then
+    insert into public.mod_actions (actor_id, action, target_type, target_id, target_user_id, reason, metadata)
+    values (auth.uid(), 'content_warning_set', 'story', p_book_id, v_author, p_note,
+            jsonb_build_object('tag', p_tag, 'applied', p_applied));
+  end if;
 
-  if v_author is not null then
+  -- The author hears only of a change they could see: a possible tag was
+  -- never shown to them, and a repeat call changes nothing.
+  if v_author is not null and v_before is distinct from v_after then
     insert into public.notifications (user_id, kind, title, body, href)
     values (v_author, 'content_warning_changed',
             case when p_applied then 'A content warning on your story was added'
@@ -518,9 +547,10 @@ begin
           end if;
           return 'resolved';
         end if;
+        -- Only a possible row: an applied tag is never taken down without notice.
         update public.book_content_warnings
            set status = 'dismissed', updated_at = now()
-         where book_id = p_task.target_id and tag = v_tag and source = 'system';
+         where book_id = p_task.target_id and tag = v_tag and source = 'system' and status = 'possible';
         return 'dismissed';
       end if;
 
@@ -533,7 +563,7 @@ begin
             insert into public.notifications (user_id, kind, title, body, href)
             values (v_author, 'content_warning_appeal',
                     'Your content warning appeal was reviewed: the warning stays',
-                    p_note, '/library/read/' || p_task.target_id || '/');
+                    nullif(btrim(p_note), ''), '/library/read/' || p_task.target_id || '/');
           end if;
           return 'resolved';
         end if;
@@ -619,8 +649,13 @@ begin
   get diagnostics v_n = row_count;
 
   for v_id in
+    -- Same stories as above: no task for one nobody can see.
     select c.book_id from public.book_warning_checks c
-     where c.attempts >= 10
+      join public.books b on b.id = c.book_id
+     where b.mod_status <> 'hidden'
+       and b.removed_by_author = false
+       and btrim(coalesce(b.content, '')) <> ''
+       and c.attempts >= 10
        and c.gave_up_at is null
        and c.last_attempt_at < now() - interval '6 hours'
        and (c.checked_at is null or c.checked_at < c.queued_at)
@@ -645,6 +680,12 @@ begin
   update public.book_warning_checks
      set queued_at = clock_timestamp(), attempts = 0, last_attempt_at = null, gave_up_at = null;
   get diagnostics v_n = row_count;
+
+  -- Every story is back in the queue, so no failure task is current. Left
+  -- open, a later give-up would add a second open task for the same story.
+  update public.keeper_tasks
+     set status = 'resolved', resolved_at = now(), resolved_by = null, resolution = 'auto: requeued'
+   where type = 'tag_check_failed' and status = 'open';
   return v_n;
 end $$;
 
