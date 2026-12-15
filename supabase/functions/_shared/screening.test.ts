@@ -9,13 +9,14 @@ const answers = (over: Record<string, number> = {}) => ({
   harassment: 0.01,
   hate_speech: 0.01,
   real_threat: 0.01,
+  spam: 0,
   ...over,
 })
 
 describe('SCREEN_QUESTIONS', () => {
   it('asks one yes/no per condition, each with its own threshold', () => {
     const ids = Object.keys(SCREEN_QUESTIONS)
-    expect(ids.sort()).toEqual(['harassment', 'hate_speech', 'real_threat', 'sexual_minors'])
+    expect(ids.sort()).toEqual(['harassment', 'hate_speech', 'real_threat', 'sexual_minors', 'spam'])
     for (const id of ids) {
       expect(SCREEN_QUESTIONS[id as keyof typeof SCREEN_QUESTIONS].type).toBe('noul')
       expect(THRESHOLDS[id as keyof typeof THRESHOLDS]).toBeGreaterThan(0)
@@ -86,9 +87,28 @@ describe('decide', () => {
   })
 })
 
+describe('spam', () => {
+  it('asks about spam at a higher bar than the safety questions', () => {
+    expect(SCREEN_QUESTIONS.spam.type).toBe('noul')
+    expect(THRESHOLDS.spam).toBe(0.7)
+  })
+  it('spam question spares self-promotion in context', () => {
+    expect(SCREEN_QUESTIONS.spam.criteria.false).toMatch(/their own story|own book/i)
+  })
+  it('screens spam at 0.7 and names it in the reason', () => {
+    const base = { sexual_minors: 0, harassment: 0, hate_speech: 0, real_threat: 0 }
+    expect(decide({ ...base, spam: 0.69 })).toEqual({ action: 'pass' })
+    const d = decide({ ...base, spam: 0.7 })
+    expect(d).toMatchObject({ action: 'screen', tripped: ['spam'], worstTier: false, reason: 'Automated screening: spam 0.70' })
+  })
+  it('fails closed when the spam answer is missing', () => {
+    expect(() => parseAnswers({ answers: { sexual_minors: { noul: 0 }, harassment: { noul: 0 }, hate_speech: { noul: 0 }, real_threat: { noul: 0 } } })).toThrow(/spam/)
+  })
+})
+
 describe('machine_written', () => {
   it('is asked for stories only', () => {
-    expect(Object.keys(questionsFor('story')).sort()).toEqual(['harassment', 'hate_speech', 'machine_written', 'real_threat', 'sexual_minors'])
+    expect(Object.keys(questionsFor('story')).sort()).toEqual(['harassment', 'hate_speech', 'machine_written', 'real_threat', 'sexual_minors', 'spam'])
     for (const kind of ['post', 'thread', 'critique']) expect(Object.keys(questionsFor(kind))).not.toContain('machine_written')
   })
   it('tells the judge amateur quality is not evidence', () => {
@@ -109,7 +129,7 @@ describe('machine_written', () => {
     expect(machineWrittenNote(0.912)).toBe('Automated check: machine_written 0.91')
   })
   it('leaves the four safety answers parsing as before when the fifth is present', () => {
-    const raw = { answers: { sexual_minors: { noul: 0.01 }, harassment: { noul: 0.01 }, hate_speech: { noul: 0.01 }, real_threat: { noul: 0.01 }, machine_written: { noul: 0.99 } } }
+    const raw = { answers: { sexual_minors: { noul: 0.01 }, harassment: { noul: 0.01 }, hate_speech: { noul: 0.01 }, real_threat: { noul: 0.01 }, spam: { noul: 0 }, machine_written: { noul: 0.99 } } }
     expect(decide(parseAnswers(raw))).toEqual({ action: 'pass' })
   })
 })

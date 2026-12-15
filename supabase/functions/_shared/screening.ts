@@ -37,6 +37,14 @@ export const SCREEN_QUESTIONS = {
       false: "No hate, or bigotry depicted as part of a fictional character's portrayal",
     },
   },
+  spam: {
+    type: 'noul',
+    instructions: 'The `content` is spam: advertising, a link drop, or automated filler that has nothing to do with horror writing or this community.',
+    criteria: {
+      true: 'Promotes a product, service, website or channel unrelated to the conversation; repeated or templated promotional text; text that exists only to carry a link',
+      false: 'Anything about writing, reading or critiquing fiction, including a member mentioning or linking their own story or their own book in context. A short, low-effort or off-topic post is NOT spam.',
+    },
+  },
   real_threat: {
     type: 'noul',
     instructions: 'The `content` is a credible threat of real-world violence or a statement of intent to harm self or others, as opposed to a fictional plot.',
@@ -52,11 +60,13 @@ export type Answers = Record<QuestionId, number>
 
 // Placeholders to tune on real content. Screening is human review, not removal,
 // so these err toward a look. sexual_minors is the worst tier: lowest bar.
+// spam sits higher on purpose: it hides a real member's post on a false positive.
 export const THRESHOLDS: Record<QuestionId, number> = {
   sexual_minors: 0.3,
   harassment: 0.5,
   hate_speech: 0.5,
   real_threat: 0.5,
+  spam: 0.7,
 }
 
 // ── Written by a person? (stories only) ──────────────────────────────
