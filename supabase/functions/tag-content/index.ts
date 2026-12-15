@@ -154,6 +154,12 @@ serve(async (req) => {
     const bookId = body?.bookId
     if (typeof bookId !== 'string' || !UUID.test(bookId)) return json({ error: 'Bad request' }, 400)
 
+    // While the feature is off, no page calls this path, so it does no work.
+    // Each edit resets the 6-hour wait, so a member looping "edit, call" could
+    // otherwise spend model calls without limit. The scheduled worker still
+    // checks the story within five minutes.
+    if (!live) return json({ checked: false })
+
     const { data: book } = await admin.from('books').select('author_id').eq('id', bookId).maybeSingle()
     if (!book || book.author_id !== user!.id) return json({ checked: false })
 

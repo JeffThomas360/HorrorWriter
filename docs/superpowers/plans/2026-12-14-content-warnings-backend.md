@@ -487,7 +487,7 @@ Every live story should have `checked_at` set and five scores. These scores are 
 - Reads of `book_content_warnings` must name columns (`book_id, tag, source, status`); `select('*')` fails on the column grant.
 - Chips and public reads must filter `status = 'applied'`. The keeper's reads return possible and dismissed rows too.
 - When a story is deleted, delete its `tag_*` keeper tasks. When `removed_by_author` becomes true, delete its tags and tasks too. An appeal task holds the member's written message.
-- Limit the author path across edits. Each edit resets the 6-hour wait.
+- Limit the author path across edits before go-live. Each edit resets the 6-hour wait, so a member looping "edit, call" could spend model calls without limit. Until then the author path in `tag-content` does nothing unless `CONTENT_WARNINGS_LIVE` is `true`.
 - Re-check `mod_status` at save time.
 - Log `tag_review` promote and dismiss as `content_warning_set`.
 - Send an appeal outcome message when a direct keeper decision auto-closes an open appeal.
