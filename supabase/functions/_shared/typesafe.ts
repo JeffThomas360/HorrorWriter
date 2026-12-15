@@ -9,6 +9,7 @@ type JudgeArgs = {
   apiKey: string
   state: unknown
   questions: Record<string, unknown>
+  model?: string
   fetchFn?: typeof fetch
   sleep?: (ms: number) => Promise<void>
 }
@@ -16,7 +17,7 @@ type JudgeArgs = {
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 /** Ask the questions about `state`. Retries overload and network errors with backoff, then throws. */
-export async function judge({ apiKey, state, questions, fetchFn = fetch, sleep = wait }: JudgeArgs): Promise<unknown> {
+export async function judge({ apiKey, state, questions, model = MODEL, fetchFn = fetch, sleep = wait }: JudgeArgs): Promise<unknown> {
   if (!apiKey) throw new Error('TypeSafe API key is not set')
   let lastError: Error = new Error('TypeSafe call failed')
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -25,7 +26,7 @@ export async function judge({ apiKey, state, questions, fetchFn = fetch, sleep =
       const res = await fetchFn(ENDPOINT, {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ state, model: MODEL, questions }),
+        body: JSON.stringify({ state, model, questions }),
       })
       if (res.ok) return await res.json()
       lastError = new Error(`TypeSafe responded ${res.status}`)
