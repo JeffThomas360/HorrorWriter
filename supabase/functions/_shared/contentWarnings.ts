@@ -142,6 +142,8 @@ export function parseWarningAnswers(raw: unknown): Record<Tag, TagResult> {
 
 /** One result per tag from the pieces of a long story: the worst piece wins. */
 export function combineChunks(parts: Record<Tag, TagResult>[]): Record<Tag, TagResult> {
+  // Math.max() of nothing is -Infinity; an empty story must not quietly score as "no tags".
+  if (parts.length === 0) throw new Error('no chunks to combine')
   const out = {} as Record<Tag, TagResult>
   for (const tag of TAGS) {
     out[tag] = { score: Math.max(...parts.map((r) => r[tag].score)), level: Math.max(...parts.map((r) => r[tag].level)) }

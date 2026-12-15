@@ -75,4 +75,8 @@ describe('combineChunks', () => {
     expect(c.self_harm).toEqual({ score: expect.closeTo(0.9), level: 2 })
     expect(c.gore).toEqual({ score: 0, level: 0 })
   })
+
+  it('refuses an empty list', () => {
+    expect(() => combineChunks([])).toThrow('no chunks to combine')
+  })
 })
