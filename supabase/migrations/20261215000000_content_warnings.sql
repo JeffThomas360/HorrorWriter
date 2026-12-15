@@ -367,3 +367,327 @@ end $$;
 
 revoke all on function public.fail_warning_check(uuid, timestamptz, text, boolean) from public, anon, authenticated;
 grant execute on function public.fail_warning_check(uuid, timestamptz, text, boolean) to service_role;
+
+-- Part B: what the keeper and the author can do, and the schedule.
+--
+-- A system row is never deleted, only dismissed: save_content_warnings leaves
+-- a dismissed row alone, which is what keeps a removed tag removed through
+-- every later re-check.
+
+-- ── 5. The keeper's decision on one tag ────────────────────────────────────
+-- Internal. Shared by set_content_warning and the appeal's `remove` action, so
+-- the two cannot drift. No keeper check here: both callers have passed it.
+-- The writer's own `author` row is never touched.
+create function public.content_warning_apply(p_book_id uuid, p_tag text, p_applied boolean, p_note text)
+returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare v_author uuid;
+begin
+  select author_id into v_author from public.books where id = p_book_id;
+  if not found then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+
+  if not p_applied then
+    update public.book_content_warnings
+       set status = 'dismissed', updated_at = now()
+     where book_id = p_book_id and tag = p_tag and source = 'system' and status <> 'dismissed';
+  end if;
+
+  insert into public.book_content_warnings (book_id, tag, source, status)
+  values (p_book_id, p_tag, 'keeper', case when p_applied then 'applied' else 'dismissed' end)
+  on conflict (book_id, tag, source) do update
+    set status = excluded.status, updated_at = now();
+
+  -- The keeper has decided this tag, so a pending review or appeal of it is
+  -- moot. Left open, a later "uphold" would tell the author the opposite.
+  update public.keeper_tasks
+     set status = 'resolved', resolved_at = now(), resolved_by = auth.uid(),
+         resolution = 'auto: keeper set the tag'
+   where dedupe_key in ('tag_review:' || p_book_id || ':' || p_tag, 'tag_appeal:' || p_book_id || ':' || p_tag)
+     and status = 'open';
+
+  insert into public.mod_actions (actor_id, action, target_type, target_id, target_user_id, reason, metadata)
+  values (auth.uid(), 'content_warning_set', 'story', p_book_id, v_author, p_note,
+          jsonb_build_object('tag', p_tag, 'applied', p_applied));
+
+  if v_author is not null then
+    insert into public.notifications (user_id, kind, title, body, href)
+    values (v_author, 'content_warning_changed',
+            case when p_applied then 'A content warning on your story was added'
+                 else 'A content warning on your story was removed' end,
+            public.content_warning_label(p_tag), '/library/read/' || p_book_id || '/');
+  end if;
+end $$;
+
+revoke all on function public.content_warning_apply(uuid, text, boolean, text) from public, anon, authenticated;
+
+create function public.set_content_warning(p_book_id uuid, p_tag text, p_applied boolean, p_note text default null)
+returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  perform public.keeper_task_require_keeper();
+  if public.content_warning_label(p_tag) is null or p_applied is null then
+    raise exception 'bad_tag' using errcode = '22023';
+  end if;
+  perform public.content_warning_apply(p_book_id, p_tag, p_applied, p_note);
+end $$;
+
+revoke all on function public.set_content_warning(uuid, text, boolean, text) from public, anon, authenticated;
+grant execute on function public.set_content_warning(uuid, text, boolean, text) to authenticated;
+
+-- ── 6. The author appeals a system tag ─────────────────────────────────────
+-- Someone else's story and a tag the system has not applied give the same
+-- not_found, so the call reveals nothing about stories the caller does not own.
+-- The dedupe key allows one appeal per story and tag, ever: a repeat returns
+-- the first task.
+create function public.appeal_content_warning(p_book_id uuid, p_tag text, p_message text)
+returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_row public.book_content_warnings;
+  v_msg text := btrim(coalesce(p_message, ''));
+begin
+  select w.* into v_row
+    from public.book_content_warnings w
+    join public.books b on b.id = w.book_id
+   where w.book_id = p_book_id and w.tag = p_tag and w.source = 'system' and w.status = 'applied'
+     and b.author_id = auth.uid();
+  if not found then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+
+  if char_length(v_msg) not between 25 and 1000 then
+    raise exception 'bad_message' using errcode = '22023';
+  end if;
+
+  return public.create_keeper_task(
+    p_type        => 'tag_appeal',
+    p_dedupe_key  => 'tag_appeal:' || p_book_id || ':' || p_tag,
+    p_target_type => 'story',
+    p_target_id   => p_book_id,
+    p_payload     => jsonb_build_object('tag', p_tag, 'message', v_msg, 'score', v_row.score, 'level', v_row.level));
+end $$;
+
+revoke all on function public.appeal_content_warning(uuid, text, text) from public, anon, authenticated;
+grant execute on function public.appeal_content_warning(uuid, text, text) to authenticated;
+
+-- ── 7. Work-queue actions for the three warning task types ─────────────────
+-- Same as 20261028010000 (nothing since redefines it) plus the tag_* branches.
+-- CREATE OR REPLACE keeps the ACL; the revoke below restates it.
+-- A known action on a story that no longer exists dismisses the task, so the
+-- queue can clear tasks that point at nothing.
+create or replace function public.keeper_task_apply_action(p_task public.keeper_tasks, p_action text, p_note text)
+returns text
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_tag    text := p_task.payload->>'tag';
+  v_author uuid;
+begin
+  case p_task.type
+    when 'manual' then
+      if p_action = 'done' then return 'resolved'; end if;
+      if p_action = 'dismiss' then return 'dismissed'; end if;
+    when 'ticket' then
+      if p_action = 'dismiss' and not exists (select 1 from public.tickets where id = p_task.target_id) then
+        return 'dismissed';
+      end if;
+      raise exception 'use_ticket_actions' using errcode = 'HW012';
+
+    when 'tag_review' then
+      if p_action in ('promote', 'dismiss') then
+        select author_id into v_author from public.books where id = p_task.target_id;
+        if not found then return 'dismissed'; end if;
+        if p_action = 'promote' then
+          -- Stays a system row, so the author can still appeal it.
+          update public.book_content_warnings
+             set status = 'applied', updated_at = now()
+           where book_id = p_task.target_id and tag = v_tag and source = 'system' and status <> 'applied';
+          if found and v_author is not null then
+            insert into public.notifications (user_id, kind, title, body, href)
+            values (v_author, 'content_warning_added', 'A content warning was added to your story',
+                    public.content_warning_label(v_tag), '/library/read/' || p_task.target_id || '/');
+          end if;
+          return 'resolved';
+        end if;
+        update public.book_content_warnings
+           set status = 'dismissed', updated_at = now()
+         where book_id = p_task.target_id and tag = v_tag and source = 'system';
+        return 'dismissed';
+      end if;
+
+    when 'tag_appeal' then
+      if p_action in ('uphold', 'remove') then
+        select author_id into v_author from public.books where id = p_task.target_id;
+        if not found then return 'dismissed'; end if;
+        if p_action = 'uphold' then
+          if v_author is not null then
+            insert into public.notifications (user_id, kind, title, body, href)
+            values (v_author, 'content_warning_appeal',
+                    'Your content warning appeal was reviewed: the warning stays',
+                    p_note, '/library/read/' || p_task.target_id || '/');
+          end if;
+          return 'resolved';
+        end if;
+        perform public.content_warning_apply(p_task.target_id, v_tag, false, p_note);
+        return 'resolved';
+      end if;
+
+    when 'tag_check_failed' then
+      if p_action in ('retry', 'accept') then
+        if not exists (select 1 from public.books where id = p_task.target_id) then return 'dismissed'; end if;
+        if p_action = 'retry' then
+          -- queued_at stays: the text has not changed, and a result already in
+          -- flight for it is still good.
+          update public.book_warning_checks
+             set attempts = 0, last_attempt_at = null, gave_up_at = null, last_error = null
+           where book_id = p_task.target_id;
+          return 'resolved';
+        end if;
+        -- The keeper accepts the story goes unchecked until its next edit.
+        update public.book_warning_checks
+           set checked_at = clock_timestamp()
+         where book_id = p_task.target_id;
+        return 'dismissed';
+      end if;
+    else
+      null;
+  end case;
+  raise exception 'unknown_action' using errcode = 'HW012';
+end $$;
+
+revoke all on function public.keeper_task_apply_action(public.keeper_tasks, text, text) from public, anon, authenticated;
+
+-- ── 8. Waking the worker, and the nightly sweep ────────────────────────────
+-- Cron and Jeff's SQL only: no client or service_role grant.
+
+-- Wakes the tag-content Edge Function only when there is work, with the same
+-- test claim_warning_checks uses, so an empty queue costs no invocation.
+create function public.dispatch_tag_checks()
+returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  if exists (
+    select 1
+    from public.book_warning_checks c
+    join public.books b on b.id = c.book_id
+    where (c.checked_at is null or c.checked_at < c.queued_at)
+      and c.gave_up_at is null
+      and c.attempts < 10
+      and (c.last_attempt_at is null or c.last_attempt_at < now() - interval '6 hours')
+      and b.mod_status <> 'hidden'
+      and b.removed_by_author = false
+      and btrim(coalesce(b.content, '')) <> ''
+  ) then
+    perform public.keeper_dispatch('tag-content', '{"mode":"worker"}'::jsonb);
+  end if;
+end $$;
+
+revoke all on function public.dispatch_tag_checks() from public, anon, authenticated;
+
+-- Queues every story that has no check row (on its first run: every story
+-- written before this migration). Also gives up rows whose tenth attempt
+-- crashed before it could report, which would otherwise sit unseen forever.
+-- Returns how many check rows it added.
+create function public.sweep_tag_checks()
+returns integer
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_n  integer;
+  v_id uuid;
+begin
+  insert into public.book_warning_checks (book_id, queued_at)
+  select b.id, clock_timestamp()
+    from public.books b
+   where b.mod_status <> 'hidden'
+     and b.removed_by_author = false
+     and btrim(coalesce(b.content, '')) <> ''
+     and not exists (select 1 from public.book_warning_checks c where c.book_id = b.id)
+  on conflict (book_id) do nothing;
+  get diagnostics v_n = row_count;
+
+  for v_id in
+    select c.book_id from public.book_warning_checks c
+     where c.attempts >= 10
+       and c.gave_up_at is null
+       and c.last_attempt_at < now() - interval '6 hours'
+       and (c.checked_at is null or c.checked_at < c.queued_at)
+  loop
+    perform public.warning_check_give_up(v_id);
+  end loop;
+
+  return v_n;
+end $$;
+
+revoke all on function public.sweep_tag_checks() from public, anon, authenticated;
+
+-- Puts every story back in the queue. Run once by hand when the checks go
+-- live (PR 3), so stories checked in dark mode get their tags applied.
+create function public.requeue_all_warning_checks()
+returns integer
+language plpgsql security definer
+set search_path = ''
+as $$
+declare v_n integer;
+begin
+  update public.book_warning_checks
+     set queued_at = clock_timestamp(), attempts = 0, last_attempt_at = null, gave_up_at = null;
+  get diagnostics v_n = row_count;
+  return v_n;
+end $$;
+
+revoke all on function public.requeue_all_warning_checks() from public, anon, authenticated;
+
+-- pg_cron is enabled by 20260927000000; repeated here so this file stands alone.
+create extension if not exists pg_cron;
+select cron.schedule('tag-content-worker', '*/5 * * * *', 'select public.dispatch_tag_checks()');
+select cron.schedule('tag-check-sweep',    '23 4 * * *',  'select public.sweep_tag_checks()');
+
+-- ── 9. Keep warning decisions off the public transparency log ──────────────
+-- A tag decision is about one member's story; the author is told directly.
+-- Copied from 20261108000000 (nothing since redefines it) plus the action
+-- filter. CREATE OR REPLACE keeps the signature, the grants and the comment.
+CREATE OR REPLACE FUNCTION public.get_transparency_log(limit_count int DEFAULT 50)
+RETURNS TABLE (
+  id uuid,
+  action text,
+  target_type text,
+  target_id uuid,
+  reason text,
+  created_at timestamptz,
+  actor_role text
+)
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT
+    m.id,
+    m.action,
+    m.target_type,
+    CASE WHEN m.target_type = 'user' THEN NULL ELSE m.target_id END,
+    CASE WHEN m.target_type = 'user' THEN NULL ELSE m.reason END,
+    m.created_at,
+    p.mod_role AS actor_role
+  FROM public.mod_actions m
+  JOIN public.profiles p ON m.actor_id = p.id
+  WHERE m.target_type IS DISTINCT FROM 'ticket'
+    AND m.action <> 'content_warning_set'
+  ORDER BY m.created_at DESC
+  LIMIT limit_count;
+$$;
+
+notify pgrst, 'reload schema';

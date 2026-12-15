@@ -1,7 +1,11 @@
 -- Behaviour test for 20261215000000_content_warnings.sql. Rolls back; nothing is kept.
 -- Success = final row 'ALL PASS'. Any failure raises 'FAIL: ...'.
 --
+-- Production rehearsal (migration and test in one rolled-back transaction):
 --   & .\scripts\sql\rehearse.ps1 -Test scripts\sql\test-content-warnings.sql -Migration supabase\migrations\20261215000000_content_warnings.sql
+-- Local stack, after `npx supabase db reset` (`supabase db query -f` refuses
+-- multi-statement files locally, so go through psql in the container):
+--   Get-Content -Raw scripts/sql/test-content-warnings.sql | docker exec -i supabase_db_horrorwriter psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q
 --
 -- Uses throwaway accounts (...cc0xx) and stories (...dc0xx).
 begin;
@@ -52,6 +56,9 @@ returns uuid language sql immutable as $f$
             when 'story' then '01' when 'stale' then '02' when 'fails' then '03'
             when 'final' then '04' when 'hidden' then '05' when 'removed' then '06'
             when 'others' then '07' when 'malformed' then '08' when 'stranded' then '09'
+            when 'warned' then '10' when 'authored' then '11' when 'appealed' then '12'
+            when 'review' then '13' when 'retry' then '14' when 'accepted' then '15'
+            when 'gone' then '16' when 'stuck' then '17'
           end)::uuid;
 $f$;
 
@@ -475,6 +482,406 @@ select pg_temp.be(pg_temp.u('writer'));
 select pg_temp.must(pg_temp.refused($q$select 1 from public.book_warning_checks$q$),
   'members cannot read the check queue');
 select pg_temp.be(null);
+
+-- ══ Part B: keeper and author actions, scheduling ══════
+
+-- The SQLSTATE a statement raises, or 'ok'. Only for errors our own code
+-- raises: a missing EXECUTE grant is checked with has_function_privilege
+-- (see section 13).
+create function pg_temp.state(p_sql text)
+returns text language plpgsql as $f$
+begin
+  execute p_sql;
+  return 'ok';
+exception when others then
+  return sqlstate;
+end $f$;
+grant execute on function pg_temp.state(text) to authenticated, anon;
+
+create function pg_temp.changed(p_user uuid)
+returns bigint language sql as $f$
+  select count(*) from public.notifications where user_id = p_user and kind = 'content_warning_changed';
+$f$;
+
+create function pg_temp.sys(p_book uuid, p_tag text)
+returns text language sql as $f$
+  select status from public.book_content_warnings where book_id = p_book and tag = p_tag and source = 'system';
+$f$;
+
+-- The open task of a type on a story (null if none).
+create function pg_temp.task(p_book uuid, p_type text, p_tag text default null)
+returns uuid language sql as $f$
+  select id from public.keeper_tasks
+   where target_id = p_book and type = p_type and status = 'open'
+     and (p_tag is null or payload->>'tag' = p_tag);
+$f$;
+
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('warned'),   'hwtest Warned',   'L', 'Body', pg_temp.u('writer')),
+  (pg_temp.c('authored'), 'hwtest Authored', 'L', 'Body', pg_temp.u('writer')),
+  (pg_temp.c('appealed'), 'hwtest Appealed', 'L', 'Body', pg_temp.u('writer')),
+  (pg_temp.c('review'),   'hwtest Review',   'L', 'Body', pg_temp.u('writer'));
+select public.save_content_warnings(pg_temp.c('warned'), pg_temp.q(pg_temp.c('warned')),
+    pg_temp.res('{"gore":[0.95,3]}'), p_live => true);
+select public.save_content_warnings(pg_temp.c('authored'), pg_temp.q(pg_temp.c('authored')),
+    pg_temp.res('{"gore":[0.95,3]}'), p_live => true);
+select public.save_content_warnings(pg_temp.c('appealed'), pg_temp.q(pg_temp.c('appealed')),
+    pg_temp.res('{"gore":[0.95,3],"self_harm":[0.90,2]}'), p_live => true);
+select public.save_content_warnings(pg_temp.c('review'), pg_temp.q(pg_temp.c('review')),
+    pg_temp.res('{"gore":[0.60,1],"self_harm":[0.60,1]}'), p_live => true);
+
+-- ── 14. The keeper sets and removes tags ───────────────
+select pg_temp.be(pg_temp.u('writer'));
+select pg_temp.must(
+  pg_temp.state($q$select public.set_content_warning(pg_temp.c('warned'), 'gore', false, 'mine now')$q$) = '42501'
+  and pg_temp.state($q$select public.set_content_warning(pg_temp.c('warned'), 'gore', true)$q$) = '42501',
+  'only the keeper sets a warning');
+select pg_temp.be(null);
+select pg_temp.must(pg_temp.sys(pg_temp.c('warned'), 'gore') = 'applied',
+  'only the keeper sets a warning (nothing changed)');
+
+-- The story is live, so anon sees the tag until the keeper removes it: a
+-- missing row afterwards is the dismissal, not the story being hidden.
+select pg_temp.be_anon();
+select pg_temp.must(
+  exists (select 1 from public.book_content_warnings where book_id = pg_temp.c('warned') and tag = 'gore'),
+  'keeper removal dismisses the system tag, logs and tells the author (anon sees it before)');
+select pg_temp.be(null);
+
+create temp table t_before_removal as select
+  pg_temp.changed(pg_temp.u('writer')) as changed,
+  pg_temp.notes(pg_temp.u('writer')) as notes,
+  (select count(*) from public.keeper_tasks where target_id = pg_temp.c('warned')) as tasks;
+
+select pg_temp.be(pg_temp.u('keeper'));
+select public.set_content_warning(pg_temp.c('warned'), 'gore', false, 'hwtest note');
+select pg_temp.be(null);
+select pg_temp.must(
+  pg_temp.sys(pg_temp.c('warned'), 'gore') = 'dismissed'
+  and (select status = 'dismissed' from public.book_content_warnings
+       where book_id = pg_temp.c('warned') and tag = 'gore' and source = 'keeper')
+  and (select count(*) = 1 and bool_and(target_type = 'story' and target_user_id = pg_temp.u('writer')
+                                         and actor_id = pg_temp.u('keeper') and reason = 'hwtest note'
+                                         and metadata = '{"tag":"gore","applied":false}'::jsonb)
+       from public.mod_actions where action = 'content_warning_set' and target_id = pg_temp.c('warned'))
+  and pg_temp.changed(pg_temp.u('writer')) = (select changed from t_before_removal) + 1
+  and (select count(*) = 1 from public.notifications
+       where user_id = pg_temp.u('writer') and kind = 'content_warning_changed'
+         and title = 'A content warning on your story was removed'
+         and body = 'Extreme gore or torture'
+         and href = '/library/read/' || pg_temp.c('warned') || '/'),
+  'keeper removal dismisses the system tag, logs and tells the author');
+select pg_temp.be_anon();
+select pg_temp.must(
+  not exists (select 1 from public.book_content_warnings where book_id = pg_temp.c('warned') and tag = 'gore'),
+  'keeper removal dismisses the system tag, logs and tells the author (anon no longer sees it)');
+select pg_temp.be(null);
+
+-- A new check of new text scores gore high again: the keeper's decision stands.
+update public.books set content = 'Body, gorier' where id = pg_temp.c('warned');
+select set_config('test.saved', public.save_content_warnings(pg_temp.c('warned'), pg_temp.q(pg_temp.c('warned')),
+    pg_temp.res('{"gore":[0.99,3]}'), p_live => true)::text, true);
+select pg_temp.must(
+  current_setting('test.saved')::boolean
+  and pg_temp.sys(pg_temp.c('warned'), 'gore') = 'dismissed'
+  and (select status = 'dismissed' from public.book_content_warnings
+       where book_id = pg_temp.c('warned') and tag = 'gore' and source = 'keeper')
+  and pg_temp.notes(pg_temp.u('writer')) = (select notes from t_before_removal)
+  and pg_temp.changed(pg_temp.u('writer')) = (select changed from t_before_removal) + 1
+  and (select count(*) from public.keeper_tasks where target_id = pg_temp.c('warned')) = (select tasks from t_before_removal),
+  'dismissed system tag survives a re-check');
+
+-- The writer's own tag on a story where the keeper removes the system's.
+select pg_temp.be(pg_temp.u('writer'));
+insert into public.book_content_warnings (book_id, tag, source, status)
+values (pg_temp.c('authored'), 'gore', 'author', 'applied');
+select pg_temp.be(pg_temp.u('keeper'));
+select public.set_content_warning(pg_temp.c('authored'), 'gore', false, 'hwtest note');
+select pg_temp.be(null);
+select pg_temp.must(
+  pg_temp.sys(pg_temp.c('authored'), 'gore') = 'dismissed'
+  and (select status = 'applied' from public.book_content_warnings
+       where book_id = pg_temp.c('authored') and tag = 'gore' and source = 'author'),
+  'an author tag is untouched by the keeper');
+
+-- Adding: a keeper row, the author told; a bad tag or missing story is refused.
+select pg_temp.be(pg_temp.u('keeper'));
+select public.set_content_warning(pg_temp.c('warned'), 'animal_cruelty', true, 'hwtest add');
+select pg_temp.must(
+  pg_temp.state($q$select public.set_content_warning(pg_temp.c('warned'), 'spiders', true)$q$) = '22023'
+  and pg_temp.state($q$select public.set_content_warning('00000000-0000-4000-8000-0000000dcfff', 'gore', true)$q$) = 'P0002',
+  'the keeper adds a warning (bad input refused)');
+select pg_temp.be(null);
+select pg_temp.must(
+  (select status = 'applied' from public.book_content_warnings
+   where book_id = pg_temp.c('warned') and tag = 'animal_cruelty' and source = 'keeper')
+  and pg_temp.sys(pg_temp.c('warned'), 'animal_cruelty') is null
+  and (select count(*) = 1 from public.notifications
+       where user_id = pg_temp.u('writer') and kind = 'content_warning_changed'
+         and title = 'A content warning on your story was added' and body = 'Animal cruelty'),
+  'the keeper adds a warning');
+
+-- ── 15. The author appeals ─────────────────────────────
+select pg_temp.be(pg_temp.u('other'));
+select set_config('test.other_appeal', pg_temp.state($q$select public.appeal_content_warning(pg_temp.c('appealed'), 'gore',
+    'This is not my story but I object anyway.')$q$), true);
+select pg_temp.be(pg_temp.u('writer'));
+select pg_temp.must(
+  current_setting('test.other_appeal') = 'P0002'
+  and pg_temp.state($q$select public.appeal_content_warning(pg_temp.c('appealed'), 'animal_cruelty',
+        'There is no animal cruelty in this story at all.')$q$) = 'P0002'
+  -- A dismissed system tag is not applied, so there is nothing to appeal.
+  and pg_temp.state($q$select public.appeal_content_warning(pg_temp.c('warned'), 'gore',
+        'There is no gore in this story, honestly none.')$q$) = 'P0002',
+  'appeal: only the author, only an applied system tag');
+select pg_temp.must(
+  pg_temp.state(format('select public.appeal_content_warning(%L, %L, %L)',
+                       pg_temp.c('appealed'), 'gore', repeat('x', 24))) = '22023'
+  and pg_temp.state(format('select public.appeal_content_warning(%L, %L, %L)',
+                           pg_temp.c('appealed'), 'gore', '   ' || repeat('x', 24) || '   ')) = '22023'
+  and pg_temp.state(format('select public.appeal_content_warning(%L, %L, %L)',
+                           pg_temp.c('appealed'), 'gore', repeat('x', 1001))) = '22023',
+  'appeal: a short message is refused');
+
+select set_config('test.appeal1', public.appeal_content_warning(pg_temp.c('appealed'), 'gore',
+    '  The violence is off-page and brief, not gore.  ')::text, true);
+select set_config('test.appeal2', public.appeal_content_warning(pg_temp.c('appealed'), 'gore',
+    'Asking again, with a different message this time.')::text, true);
+select pg_temp.be(null);
+select pg_temp.must(
+  current_setting('test.appeal1') = current_setting('test.appeal2')
+  and (select count(*) = 1 from public.keeper_tasks where target_id = pg_temp.c('appealed') and type = 'tag_appeal')
+  and (select type = 'tag_appeal' and status = 'open'
+          and dedupe_key = 'tag_appeal:' || pg_temp.c('appealed') || ':gore'
+          and target_type = 'story'
+          and payload->>'tag' = 'gore'
+          and payload->>'message' = 'The violence is off-page and brief, not gore.'
+          and (payload->>'score')::numeric = 0.95 and (payload->>'level')::int = 3
+       from public.keeper_tasks where id = current_setting('test.appeal1')::uuid),
+  'appeal opens one task, once');
+
+-- ── 16. The keeper resolves appeals ────────────────────
+create temp table t_before_appeal as select
+  pg_temp.changed(pg_temp.u('writer')) as changed,
+  (select count(*) from public.mod_actions where action = 'content_warning_set' and target_id = pg_temp.c('appealed')) as logged;
+select pg_temp.be(pg_temp.u('keeper'));
+select public.resolve_keeper_task(current_setting('test.appeal1')::uuid, 'remove', 'hwtest fair point');
+select pg_temp.be(null);
+select pg_temp.must(
+  pg_temp.sys(pg_temp.c('appealed'), 'gore') = 'dismissed'
+  and (select status = 'dismissed' from public.book_content_warnings
+       where book_id = pg_temp.c('appealed') and tag = 'gore' and source = 'keeper')
+  and (select status = 'resolved' and resolved_by = pg_temp.u('keeper')
+       from public.keeper_tasks where id = current_setting('test.appeal1')::uuid)
+  and (select count(*) from public.mod_actions where action = 'content_warning_set' and target_id = pg_temp.c('appealed'))
+        = (select logged from t_before_appeal) + 1
+  and pg_temp.changed(pg_temp.u('writer')) = (select changed from t_before_appeal) + 1,
+  'resolve remove takes the tag off');
+
+select pg_temp.be(pg_temp.u('writer'));
+select set_config('test.appeal3', public.appeal_content_warning(pg_temp.c('appealed'), 'self_harm',
+    'Nobody in this story harms themselves, please look again.')::text, true);
+select pg_temp.be(pg_temp.u('keeper'));
+select public.resolve_keeper_task(current_setting('test.appeal3')::uuid, 'uphold', 'hwtest chapter three');
+select pg_temp.be(null);
+select pg_temp.must(
+  pg_temp.sys(pg_temp.c('appealed'), 'self_harm') = 'applied'
+  and not exists (select 1 from public.book_content_warnings
+                  where book_id = pg_temp.c('appealed') and tag = 'self_harm' and source = 'keeper')
+  and (select status = 'resolved' from public.keeper_tasks where id = current_setting('test.appeal3')::uuid)
+  and (select count(*) = 1 from public.notifications
+       where user_id = pg_temp.u('writer') and kind = 'content_warning_appeal'
+         and title = 'Your content warning appeal was reviewed: the warning stays'
+         and body = 'hwtest chapter three'),
+  'resolve uphold keeps it and tells the author');
+
+-- ── 17. The keeper reviews possible tags ───────────────
+create temp table t_before_review as select pg_temp.notes(pg_temp.u('writer')) as notes;
+select set_config('test.review_gore', pg_temp.task(pg_temp.c('review'), 'tag_review', 'gore')::text, true);
+select set_config('test.review_self', pg_temp.task(pg_temp.c('review'), 'tag_review', 'self_harm')::text, true);
+select pg_temp.be(pg_temp.u('keeper'));
+select public.resolve_keeper_task(current_setting('test.review_gore')::uuid, 'promote');
+select public.resolve_keeper_task(current_setting('test.review_self')::uuid, 'dismiss', 'hwtest not really');
+select pg_temp.be(null);
+select pg_temp.must(
+  pg_temp.sys(pg_temp.c('review'), 'gore') = 'applied'
+  and not exists (select 1 from public.book_content_warnings
+                  where book_id = pg_temp.c('review') and tag = 'gore' and source = 'keeper')
+  and (select status = 'resolved' from public.keeper_tasks where id = current_setting('test.review_gore')::uuid)
+  and pg_temp.notes(pg_temp.u('writer')) = (select notes from t_before_review) + 1
+  and (select count(*) = 1 from public.notifications
+       where user_id = pg_temp.u('writer') and kind = 'content_warning_added'
+         and title = 'A content warning was added to your story'
+         and href = '/library/read/' || pg_temp.c('review') || '/'),
+  'review promote applies and notifies');
+
+update public.books set content = 'Body, darker' where id = pg_temp.c('review');
+select set_config('test.saved', public.save_content_warnings(pg_temp.c('review'), pg_temp.q(pg_temp.c('review')),
+    pg_temp.res('{"gore":[0.60,1],"self_harm":[0.99,3]}'), p_live => true)::text, true);
+select pg_temp.must(
+  current_setting('test.saved')::boolean
+  and (select status = 'dismissed' from public.keeper_tasks where id = current_setting('test.review_self')::uuid)
+  and pg_temp.sys(pg_temp.c('review'), 'self_harm') = 'dismissed'
+  and pg_temp.notes(pg_temp.u('writer')) = (select notes from t_before_review) + 1
+  and (select count(*) = 1 from public.keeper_tasks
+       where target_id = pg_temp.c('review') and type = 'tag_review' and payload->>'tag' = 'self_harm'),
+  'review dismiss is sticky');
+
+-- ── 18. The keeper handles failed checks ───────────────
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('retry'),    'hwtest Retry',    'L', 'Body', pg_temp.u('writer')),
+  (pg_temp.c('accepted'), 'hwtest Accepted', 'L', 'Body', pg_temp.u('writer'));
+select pg_temp.claimed(pg_temp.c('retry'));
+select pg_temp.claimed(pg_temp.c('accepted'));
+select public.fail_warning_check(pg_temp.c('retry'), pg_temp.q(pg_temp.c('retry')), 'hwtest down', true);
+select public.fail_warning_check(pg_temp.c('accepted'), pg_temp.q(pg_temp.c('accepted')), 'too_long', true);
+select set_config('test.retry_q', pg_temp.q(pg_temp.c('retry'))::text, true);
+select set_config('test.retry_task', pg_temp.task(pg_temp.c('retry'), 'tag_check_failed')::text, true);
+select set_config('test.accept_task', pg_temp.task(pg_temp.c('accepted'), 'tag_check_failed')::text, true);
+select pg_temp.must(
+  current_setting('test.retry_task') <> '' and current_setting('test.accept_task') <> ''
+  and not exists (select 1 from public.claim_warning_checks(1, pg_temp.c('retry'))),
+  'retry makes a given-up story claimable again (gave up first)');
+
+select pg_temp.be(pg_temp.u('keeper'));
+select public.resolve_keeper_task(current_setting('test.retry_task')::uuid, 'retry');
+select public.resolve_keeper_task(current_setting('test.accept_task')::uuid, 'accept', 'hwtest too long to check');
+select pg_temp.be(null);
+select pg_temp.must(
+  (select attempts = 0 and last_attempt_at is null and gave_up_at is null and last_error is null
+          and queued_at = current_setting('test.retry_q')::timestamptz
+   from public.book_warning_checks where book_id = pg_temp.c('retry'))
+  and (select status = 'resolved' from public.keeper_tasks where id = current_setting('test.retry_task')::uuid),
+  'retry makes a given-up story claimable again');
+select pg_temp.must(pg_temp.claimed(pg_temp.c('retry')),
+  'retry makes a given-up story claimable again (claimed)');
+
+select pg_temp.must(
+  (select checked_at is not null and checked_at >= queued_at
+   from public.book_warning_checks where book_id = pg_temp.c('accepted'))
+  and (select status = 'dismissed' from public.keeper_tasks where id = current_setting('test.accept_task')::uuid)
+  and not exists (select 1 from public.claim_warning_checks(5, pg_temp.c('accepted'))),
+  'accept marks it checked');
+
+-- ── 19. Gone stories and unknown actions ───────────────
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('gone'), 'hwtest Gone', 'L', 'Body', pg_temp.u('writer'));
+select public.save_content_warnings(pg_temp.c('gone'), pg_temp.q(pg_temp.c('gone')),
+    pg_temp.res('{"gore":[0.60,1]}'), p_live => true);
+select set_config('test.gone_task', pg_temp.task(pg_temp.c('gone'), 'tag_review', 'gore')::text, true);
+select set_config('test.gone_check', public.create_keeper_task(
+    p_type => 'tag_check_failed', p_dedupe_key => 'hwtest:gone-check', p_target_type => 'story',
+    p_target_id => pg_temp.c('gone'))::text, true);
+select set_config('test.gone_appeal', public.create_keeper_task(
+    p_type => 'tag_appeal', p_dedupe_key => 'hwtest:gone-appeal', p_target_type => 'story',
+    p_target_id => pg_temp.c('gone'), p_payload => '{"tag":"gore"}')::text, true);
+delete from public.books where id = pg_temp.c('gone');
+select pg_temp.be(pg_temp.u('keeper'));
+select public.resolve_keeper_task(current_setting('test.gone_task')::uuid, 'promote');
+select public.resolve_keeper_task(current_setting('test.gone_check')::uuid, 'retry');
+select public.resolve_keeper_task(current_setting('test.gone_appeal')::uuid, 'remove', 'hwtest');
+select pg_temp.be(null);
+select pg_temp.must(
+  (select count(*) = 3 and bool_and(status = 'dismissed') from public.keeper_tasks
+   where id in (current_setting('test.gone_task')::uuid, current_setting('test.gone_check')::uuid,
+                current_setting('test.gone_appeal')::uuid)),
+  'a task whose story is gone is dismissed');
+
+-- One open task of each new type, on a story that exists, plus a manual one.
+select set_config('test.unknown', (select string_agg(public.create_keeper_task(
+    p_type => t, p_dedupe_key => 'hwtest:unknown:' || t, p_target_type => 'story',
+    p_target_id => pg_temp.c('appealed'), p_payload => '{"tag":"gore"}')::text, ',')
+  from unnest(array['tag_review', 'tag_appeal', 'tag_check_failed']) t), true);
+select set_config('test.manual', public.create_keeper_task(
+    p_type => 'manual', p_dedupe_key => 'hwtest:manual', p_payload => '{"title":"hwtest"}')::text, true);
+select pg_temp.be(pg_temp.u('keeper'));
+select set_config('test.unknown_states', (select string_agg(pg_temp.state(format(
+    'select public.resolve_keeper_task(%L, %L)', id, 'nope')), ',')
+  from unnest(string_to_array(current_setting('test.unknown') || ',' || current_setting('test.manual'), ',')) id), true);
+select public.resolve_keeper_task(current_setting('test.manual')::uuid, 'done');
+select pg_temp.be(null);
+select pg_temp.must(
+  current_setting('test.unknown_states') = 'HW012,HW012,HW012,HW012'
+  and (select count(*) = 3 and bool_and(status = 'open') from public.keeper_tasks
+       where id = any(string_to_array(current_setting('test.unknown'), ',')::uuid[]))
+  and (select status = 'resolved' from public.keeper_tasks where id = current_setting('test.manual')::uuid),
+  'an unknown action is still refused');
+
+-- ── 20. Sweep, requeue, dispatch ───────────────────────
+-- 'warned' loses its check row; so does a hidden story, which must stay out.
+delete from public.book_warning_checks where book_id in (pg_temp.c('warned'), pg_temp.c('hidden'));
+insert into public.books (id, title, lede, content, author_id) values
+  (pg_temp.c('stuck'), 'hwtest Stuck', 'L', 'Body', pg_temp.u('writer'));
+-- A tenth attempt that crashed before it could report.
+update public.book_warning_checks
+   set attempts = 10, last_attempt_at = now() - interval '7 hours'
+ where book_id = pg_temp.c('stuck');
+create temp table t_unchecked as
+  select b.id from public.books b
+   where b.mod_status <> 'hidden' and not b.removed_by_author and btrim(coalesce(b.content, '')) <> ''
+     and not exists (select 1 from public.book_warning_checks c where c.book_id = b.id);
+select set_config('test.swept', public.sweep_tag_checks()::text, true);
+select pg_temp.must(
+  current_setting('test.swept')::integer >= 1
+  and current_setting('test.swept')::integer = (select count(*) from t_unchecked)
+  and pg_temp.c('warned') in (select id from t_unchecked)
+  and (select checked_at is null and attempts = 0 and gave_up_at is null
+       from public.book_warning_checks where book_id = pg_temp.c('warned'))
+  and not exists (select 1 from public.book_warning_checks where book_id = pg_temp.c('hidden'))
+  and not exists (select 1 from t_unchecked u
+                  where not exists (select 1 from public.book_warning_checks c where c.book_id = u.id)),
+  'sweep queues a story that has no check row');
+select pg_temp.must(
+  (select gave_up_at is not null and attempts = 10 from public.book_warning_checks where book_id = pg_temp.c('stuck'))
+  and pg_temp.tasks(pg_temp.c('stuck'), 'tag_check_failed') = 1
+  -- Not stranded: given up already, or tried too recently.
+  and pg_temp.tasks(pg_temp.c('retry'), 'tag_check_failed') = 0,
+  'sweep gives up a stranded row');
+-- A second sweep opens nothing new.
+select public.sweep_tag_checks();
+select pg_temp.must(
+  (select count(*) = 1 from public.keeper_tasks where target_id = pg_temp.c('stuck') and type = 'tag_check_failed'),
+  'sweep gives up a stranded row (once)');
+
+select public.requeue_all_warning_checks();
+select pg_temp.must(
+  (select bool_and(attempts = 0 and last_attempt_at is null and gave_up_at is null and queued_at > checked_at)
+   from public.book_warning_checks where checked_at is not null)
+  and (select bool_and(gave_up_at is null) from public.book_warning_checks),
+  'requeue puts every story back in the queue');
+
+-- No secrets locally: keeper_dispatch only warns. This proves it never raises.
+select public.dispatch_tag_checks();
+
+-- ── 21. Grants, public log, schedule ───────────────────
+select pg_temp.must(
+  (select bool_and(has_function_privilege('authenticated', f, 'execute')
+                   and not has_function_privilege('anon', f, 'execute'))
+   from unnest(array['public.set_content_warning(uuid,text,boolean,text)',
+                     'public.appeal_content_warning(uuid,text,text)']) f)
+  and (select bool_and(not has_function_privilege(r, f, 'execute'))
+       from unnest(array['authenticated', 'anon']) r,
+            unnest(array['public.dispatch_tag_checks()',
+                         'public.sweep_tag_checks()',
+                         'public.requeue_all_warning_checks()',
+                         'public.content_warning_apply(uuid,text,boolean,text)']) f),
+  'the new functions have the right grants');
+
+select pg_temp.be_anon();
+select set_config('test.public_cw', (select count(*) from public.get_transparency_log(100000)
+                                      where action like 'content_warning%')::text, true);
+select pg_temp.be(null);
+select pg_temp.must(
+  (select count(*) >= 3 from public.mod_actions where action = 'content_warning_set')
+  and current_setting('test.public_cw')::integer = 0,
+  'warning decisions stay out of the public log');
+
+select pg_temp.must(
+  (select count(*) = 2 from cron.job
+   where (jobname, schedule, command) in (
+     ('tag-content-worker', '*/5 * * * *', 'select public.dispatch_tag_checks()'),
+     ('tag-check-sweep',    '23 4 * * *',  'select public.sweep_tag_checks()'))),
+  'cron jobs exist');
 
 select 'ALL PASS' as result;
 rollback;
