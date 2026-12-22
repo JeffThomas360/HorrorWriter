@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchAllUsers } from '../../lib/siteSettings'
-import { fetchMemberFunnel } from '../../lib/dossierApi'
+import { fetchMemberFunnel, fetchStepFunnel } from '../../lib/dossierApi'
+import { giveUpRows, giveUpWindow } from '../../lib/giveUp'
 import { isPermanentBan } from '../../lib/moderation'
 import { SUBMISSION_KINDS, flagText, totalSubmissions } from '../../lib/submissions'
 import UserModProfile from '../mod/UserModProfile'
@@ -71,6 +72,15 @@ export default function UsersTab() {
     retry: false,
   })
 
+  // How far people get through joining, publishing and so on. Same terms: silent if it fails.
+  const { days, label: since } = giveUpWindow()
+  const { data: stepFunnel } = useQuery({
+    queryKey: ['admin', 'step-funnel', days],
+    queryFn: () => fetchStepFunnel(days),
+    retry: false,
+  })
+  const giveUps = giveUpRows(stepFunnel)
+
   // The case file can change a member's status, so re-read the list on the way back.
   const closeCaseFile = () => {
     setSelected(null)
@@ -130,6 +140,24 @@ export default function UsersTab() {
         <p className="font-mono text-xs text-[var(--color-bone)]">
           {funnel.members} {funnel.members === 1 ? 'member' : 'members'} · {funnel.wrote} wrote · {funnel.got_response} got a response · {funnel.came_back} came back
         </p>
+      )}
+      {giveUps.length > 0 && (
+        <section aria-labelledby="give-up-heading" className="border border-[var(--color-line)] px-4 py-3">
+          <h3 id="give-up-heading" className="font-mono text-xs text-[var(--color-bone)]">
+            Where people give up <span className="text-[var(--color-ash)]">· {since}</span>
+          </h3>
+          <dl className="mt-2 grid gap-x-4 gap-y-1 font-mono text-xs sm:grid-cols-[max-content_1fr]">
+            {giveUps.map((row) => (
+              <Fragment key={row.flow}>
+                <dt className="text-[var(--color-bone)]">{row.label}</dt>
+                <dd className="mb-1 text-[var(--color-ash)] sm:mb-0">{row.text}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          <p className="mt-2 text-xs text-[var(--color-ash)]">
+            Join counts each browser once a day. The rest count members.
+          </p>
+        </section>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <input

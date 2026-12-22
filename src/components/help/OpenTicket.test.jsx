@@ -25,6 +25,8 @@ vi.mock('../../lib/tickets', async () => {
   return { ...actual, openTicket: (...a) => openTicket(...a) }
 })
 
+const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
+vi.mock('../../lib/steps', () => steps)
 const OpenTicket = (await import('./OpenTicket')).default
 
 const FAQ = [
@@ -382,4 +384,18 @@ test('answer html comes from the build and is the only thing rendered as html', 
   fireEvent.click(screen.getByRole('button', { name: /still need help\?/i }))
   fireEvent.change(screen.getByLabelText('Message'), { target: { value: '<img src=x onerror=alert(1)>' } })
   expect(container.querySelector('img')).toBeNull()
+})
+
+// Where people give up (lib/steps.js).
+test('notes opening a ticket and pressing Send', async () => {
+  steps.noteStep.mockClear()
+  render(<OpenTicket faq={FAQ} />)
+  expect(steps.noteStep).not.toHaveBeenCalled()
+  openForm()
+  expect(steps.noteStep.mock.calls).toEqual([['u1', 'ticket', 'opened']])
+  fillForm()
+  act(() => turnstileProps.onToken('tok'))
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+  expect(steps.noteStep).toHaveBeenCalledWith('u1', 'ticket', 'submitted')
+  await screen.findByRole('status')
 })

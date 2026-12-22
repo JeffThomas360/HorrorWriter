@@ -11,6 +11,7 @@ import RequireAuth from '../components/RequireAuth'
 import { threadPath } from '../lib/urls'
 import { getCategoryMeta, categoryOptionLabel } from '../lib/forumCategories'
 import { isMod } from '../lib/moderation'
+import { noteStep } from '../lib/steps'
 
 function CreateThread() {
   const { session, profile, isLoading: authLoading } = useAuth()
@@ -38,6 +39,9 @@ function CreateThread() {
       window.location.replace('/forum/')
     }
   }, [session, authLoading])
+
+  const userId = session?.user?.id
+  useEffect(() => noteStep(userId, 'post', 'opened'), [userId])
 
   const { data: rawCategories = [] } = useQuery({
     queryKey: ['categories'],
@@ -158,14 +162,20 @@ function CreateThread() {
           <CommunityGuidelines />
           <MarkdownEditor
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={(e) => {
+              setContent(e.target.value)
+              noteStep(userId, 'post', 'started')
+            }}
             placeholder={selectedCategoryMeta?.starterPrompt || 'What is on your mind?'}
             rows={10}
             disabled={isSubmitting}
           />
           <div className="mt-2">
             <TranscribeButton
-              onTranscribed={(text) => setContent(prev => prev ? `${prev}\n\n${text}` : text)}
+              onTranscribed={(text) => {
+                setContent(prev => prev ? `${prev}\n\n${text}` : text)
+                noteStep(userId, 'post', 'started')
+              }}
             />
           </div>
         </div>
@@ -173,6 +183,8 @@ function CreateThread() {
         <div className="flex items-center gap-4 mt-4 border-t border-[var(--color-line)] pt-6">
           <button 
             type="submit" 
+            // On the press: the browser stops a form with no title before handleSubmit.
+            onClick={() => noteStep(userId, 'post', 'submitted')}
             className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
             disabled={isSubmitting}
           >

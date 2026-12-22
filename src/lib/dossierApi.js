@@ -15,3 +15,11 @@ export async function fetchMemberFunnel() {
   if (error) throw new Error(error.message)
   return data
 }
+
+/** Where people give up: [{ flow, step, n }] over the last `days` UTC days. Keeper only. */
+export async function fetchStepFunnel(days) {
+  if (!supabase) throw new Error('Supabase not configured')
+  const { data, error } = await supabase.rpc('admin_step_funnel', { p_days: days })
+  if (error) throw new Error(error.message)
+  return data
+}

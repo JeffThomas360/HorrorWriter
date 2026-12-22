@@ -2,9 +2,12 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 
-const h = vi.hoisted(() => ({ fetchAllUsers: vi.fn(), fetchMemberFunnel: vi.fn() }))
+const h = vi.hoisted(() => ({ fetchAllUsers: vi.fn(), fetchMemberFunnel: vi.fn(), fetchStepFunnel: vi.fn() }))
 vi.mock('../../lib/siteSettings', () => ({ fetchAllUsers: h.fetchAllUsers }))
-vi.mock('../../lib/dossierApi', () => ({ fetchMemberFunnel: (...a) => h.fetchMemberFunnel(...a) }))
+vi.mock('../../lib/dossierApi', () => ({
+  fetchMemberFunnel: (...a) => h.fetchMemberFunnel(...a),
+  fetchStepFunnel: (...a) => h.fetchStepFunnel(...a),
+}))
 vi.mock('../mod/UserModProfile', () => ({ default: () => <p>case file</p> }))
 
 const UsersTab = (await import('./UsersTab')).default
@@ -18,6 +21,7 @@ const user = (id, banned_until) => ({ id, handle: id, banned_until, created_at: 
 
 beforeEach(() => {
   h.fetchMemberFunnel.mockReset().mockResolvedValue({ members: 11, wrote: 3, got_response: 1, came_back: 2 })
+  h.fetchStepFunnel.mockReset().mockResolvedValue([])
 })
 afterEach(() => { cleanup(); h.fetchAllUsers.mockReset() })
 
@@ -128,5 +132,33 @@ test('a failed roll-up leaves the directory showing, with no error', async () =>
   await screen.findByText('@writer')
   await waitFor(() => expect(h.fetchMemberFunnel).toHaveBeenCalled())
   expect(screen.queryByText(/wrote ·/)).toBeNull()
+  expect(screen.queryByText(/denied/)).toBeNull()
+})
+
+// ── Where people give up ─────────────────────────────────
+test('shows how far people got, one line per flow, and says what is being counted', async () => {
+  h.fetchAllUsers.mockResolvedValue([member('writer', {})])
+  h.fetchStepFunnel.mockResolvedValue([
+    { flow: 'join', step: 'opened', n: 40 }, { flow: 'join', step: 'age_passed', n: 31 },
+    { flow: 'join', step: 'method_chosen', n: 22 }, { flow: 'join', step: 'finished', n: 11 },
+    { flow: 'ticket', step: 'opened', n: 2 }, { flow: 'ticket', step: 'submitted', n: 0 }, { flow: 'ticket', step: 'finished', n: 0 },
+  ])
+  renderIt()
+  const box = await screen.findByRole('region', { name: /where people give up/i })
+  expect(box).toHaveTextContent('Joinopened 40 · age check 31 · chose method 22 · joined 11')
+  expect(box).toHaveTextContent('Ticketopened 2 · pressed Send 0 · sent 0')
+  expect(box).toHaveTextContent('Join counts each browser once a day. The rest count members.')
+  const [days] = h.fetchStepFunnel.mock.calls[0]
+  expect(days).toBeGreaterThanOrEqual(1)
+  expect(days).toBeLessThanOrEqual(30)
+})
+
+test('if the give-up counts fail, the directory still shows and nothing is said', async () => {
+  h.fetchAllUsers.mockResolvedValue([member('writer', {})])
+  h.fetchStepFunnel.mockRejectedValue(new Error('denied'))
+  renderIt()
+  await screen.findByText('@writer')
+  await waitFor(() => expect(h.fetchStepFunnel).toHaveBeenCalled())
+  expect(screen.queryByRole('region', { name: /where people give up/i })).toBeNull()
   expect(screen.queryByText(/denied/)).toBeNull()
 })

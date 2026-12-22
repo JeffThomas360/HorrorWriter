@@ -115,7 +115,9 @@ export default function RitualEditor({ id, value, onChange, placeholder, disable
   }, [editor, value])
 
   useEffect(() => {
-    editor?.setEditable(!disabled)
+    // false: don't report an update. By default TipTap announces one here, on opening,
+    // which reads as the writer having typed (and saves an empty draft on this device).
+    editor?.setEditable(!disabled, false)
   }, [editor, disabled])
 
   const active = useEditorState({

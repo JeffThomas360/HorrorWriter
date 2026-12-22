@@ -1,0 +1,71 @@
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { test, expect, vi, afterEach, beforeEach } from 'vitest'
+
+// Where people give up (lib/steps.js), on the page where it would be easiest to overstep:
+// the reply box is always on screen, so noting it as "opened" when it is drawn would
+// record that a member read a thread. Only touching the box counts.
+
+let rows
+vi.mock('../supabaseClient', () => {
+  const chain = (table) => {
+    const q = {
+      select: () => q, eq: () => q, order: () => q, insert: () => q,
+      range: () => Promise.resolve({ data: rows.posts, error: null }),
+      single: () => Promise.resolve(table === 'threads' ? { data: rows.thread, error: null } : { data: null, error: { message: 'refused' } }),
+    }
+    return q
+  }
+  const channel = { on: () => channel, subscribe: () => channel, track: async () => {}, presenceState: () => ({}) }
+  return { supabase: { from: chain, channel: () => channel, removeChannel: () => {}, rpc: async () => ({ data: [], error: null }) } }
+})
+vi.mock('../components/AuthContext', () => ({
+  AuthProvider: ({ children }) => children,
+  useAuth: () => ({ session: { user: { id: 'u1' } }, user: { id: 'u1' }, profile: null }),
+}))
+vi.mock('../lib/ritualRevision', () => ({ fetchRevisionPlaceholders: async () => [] }))
+const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
+vi.mock('../lib/steps', () => steps)
+
+const { default: ThreadView } = await import('./ThreadView')
+
+const post = (id, over = {}) => ({
+  id, thread_id: 't1', author_id: 'u2', content: 'Text.', created_at: '2026-11-01T00:00:00Z',
+  mod_status: 'live', parent_post_id: null, profiles: { handle: 'bram' }, ...over,
+})
+const thread = (over = {}) => ({
+  id: 't1', title: 'On dread', author_id: 'u2', category_id: 'seance', prompt_id: null, replies_count: 0,
+  created_at: '2026-11-01T00:00:00Z', mod_status: 'live', profiles: { handle: 'bram' }, categories: { name: 'Craft' }, ...over,
+})
+const show = (t, posts) => {
+  rows = { thread: t, posts }
+  render(<ThreadView id="t1" initialThread={t} initialPosts={posts} />)
+}
+
+beforeEach(() => steps.noteStep.mockClear())
+afterEach(cleanup)
+
+test('reading a thread notes nothing; using the reply box does', async () => {
+  show(thread(), [post('p1')])
+  const box = await screen.findByPlaceholderText('Write your reply…')
+  expect(steps.noteStep).not.toHaveBeenCalled()
+  fireEvent.focus(box)
+  expect(steps.noteStep.mock.calls).toEqual([['u1', 'post', 'opened']])
+  fireEvent.change(box, { target: { value: 'Same here.' } })
+  expect(steps.noteStep).toHaveBeenCalledWith('u1', 'post', 'started')
+  fireEvent.submit(screen.getByPlaceholderText('Write your reply…').closest('form'))
+  expect(steps.noteStep).toHaveBeenCalledWith('u1', 'post', 'submitted')
+})
+
+test('answering a Ritual entry is a critique, not a reply', async () => {
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('entry', { title: 'Paper', created_at: '2026-11-02T00:00:00Z' }),
+  ])
+  fireEvent.click(await screen.findByRole('button', { name: /critique/i }))
+  expect(steps.noteStep).not.toHaveBeenCalled()
+  const box = screen.getByRole('textbox')
+  fireEvent.change(box, { target: { value: 'The last line' } })
+  expect(steps.noteStep.mock.calls).toEqual([['u1', 'critique', 'started']])
+  fireEvent.submit(screen.getByRole('textbox').closest('form'))
+  expect(steps.noteStep).toHaveBeenCalledWith('u1', 'critique', 'submitted')
+})

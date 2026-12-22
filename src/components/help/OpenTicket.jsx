@@ -4,6 +4,7 @@ import { withProviders } from '../Providers'
 import Turnstile from '../Turnstile'
 import { TURNSTILE_FAILED } from '../../lib/turnstile'
 import { TOPICS, openTicket, ticketErrorMessage } from '../../lib/tickets'
+import { noteStep } from '../../lib/steps'
 
 /**
  * The Help page's front door to a ticket: topic -> that topic's FAQ -> form.
@@ -112,6 +113,7 @@ function OpenTicket({ faq = [] }) {
   async function submit(event) {
     event.preventDefault()
     if (!token || sending) return
+    noteStep(userId, 'ticket', 'submitted')
     const cleanSubject = subject.trim()
     const cleanBody = body.trim()
     if (cleanSubject.length < SUBJECT.min || cleanSubject.length > SUBJECT.max) {
@@ -161,7 +163,14 @@ function OpenTicket({ faq = [] }) {
       )
     } else {
       content = (
-        <button type="button" className={PRIMARY} onClick={() => goTo('topic')}>
+        <button
+          type="button"
+          className={PRIMARY}
+          onClick={() => {
+            noteStep(userId, 'ticket', 'opened')
+            goTo('topic')
+          }}
+        >
           Open a ticket
         </button>
       )

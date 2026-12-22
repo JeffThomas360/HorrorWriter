@@ -18,6 +18,7 @@ import { withProviders } from '../components/Providers'
 import RequireAuth from '../components/RequireAuth'
 import { fetchMayPost } from '../lib/firstCritique'
 import { CRITIQUE_FIRST_TEXT, firstCritiqueErrorText } from '../lib/critiqueRules'
+import { noteStep } from '../lib/steps'
 
 export const CRITIQUE_TAGS = [
   { id: 'hook', label: 'First 250 Words / Hook' },
@@ -80,6 +81,7 @@ function PublishStory({ bookId }) {
   const [mayPost, setMayPost] = useState(null)
   useEffect(() => {
     if (bookId || !userId) return
+    noteStep(userId, 'publish', 'opened')
     let stale = false
     fetchMayPost().then((answer) => { if (!stale) setMayPost(answer) })
     return () => { stale = true }
@@ -191,6 +193,9 @@ function PublishStory({ bookId }) {
 
     return () => clearTimeout(timer)
   }, [title, lede, cover, content, seriesId, draftKey, authLoading, fetchingBook, bookId, existing])
+
+  // Their own words, typed, imported or dictated; not a seed line or a restored draft.
+  const noteWriting = () => { if (!bookId) noteStep(userId, 'publish', 'started') }
 
   const handleRestoreDraft = () => {
     if (!pendingDraft) return
@@ -471,6 +476,7 @@ function PublishStory({ bookId }) {
                 onChange={(e) => {
                   trackerRef.current.change(e, content.length, e.target.value.length)
                   setContent(e.target.value)
+                  noteWriting()
                 }}
                 placeholder="True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?"
               />
@@ -480,6 +486,7 @@ function PublishStory({ bookId }) {
                   onTranscribed={(text) => {
                     trackerRef.current.dictated(text.length)
                     setContent(prev => prev ? `${prev}\n\n${text}` : text)
+                    noteWriting()
                   }}
                 />
               </div>
@@ -509,6 +516,9 @@ function PublishStory({ bookId }) {
             <div className="flex items-center gap-4">
               <button
                 type="submit"
+                // On the press, not in handleSubmit: the browser stops a form with a
+                // required field empty before it gets that far.
+                onClick={() => { if (!bookId) noteStep(userId, 'publish', 'submitted') }}
                 className="btn-vhs disabled:opacity-50 cursor-pointer"
                 disabled={isSubmitting}
               >
