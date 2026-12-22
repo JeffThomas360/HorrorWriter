@@ -126,7 +126,7 @@ test.describe('Library Flows', () => {
     await expect(page.getByText(MOCK_BOOK_COMMENTS[0].content)).toBeVisible();
 
     // Verify submit form is visible for authenticated user
-    const textSelector = page.locator('textarea[placeholder="Offer constructive dark wisdom…"]');
+    const textSelector = page.locator('textarea[placeholder^="What worked, what"]');
     await expect(textSelector).toBeVisible();
 
     // Leave a critique
