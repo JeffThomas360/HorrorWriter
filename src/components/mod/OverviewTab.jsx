@@ -84,6 +84,7 @@ export default function OverviewTab({ profile, onNavigate }) {
         </div>
         {failed.length > 0 && (
           <LoadError
+            compact
             title={`Couldn't count: ${failed.map((key) => COUNT_LABEL[key].toLowerCase()).join(', ')}`}
             message="The request failed, so the number is unknown, not zero."
             onRetry={() => refetchCounts()}
@@ -103,6 +104,7 @@ export default function OverviewTab({ profile, onNavigate }) {
           <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
         ) : recentError || !recent ? (
           <LoadError
+            compact
             title="Couldn't load recent activity"
             message="The request failed, so there may be actions that aren't shown."
             onRetry={() => refetchRecent()}

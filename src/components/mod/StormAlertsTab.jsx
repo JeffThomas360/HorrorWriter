@@ -55,6 +55,7 @@ export default function StormAlertsTab() {
   if (!loading && loadError) {
     return (
       <LoadError
+        compact
         title="Couldn't load storm alerts"
         message="The request failed, so there may be an alert that isn't shown."
         onRetry={fetchAlerts}

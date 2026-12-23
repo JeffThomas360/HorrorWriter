@@ -50,8 +50,16 @@ function sanctionDuration(a) {
  *
  * Used as a slide-in drawer from Reports/Sanctions ("View User Context") and
  * can be dropped in anywhere a userId is known.
+ *
+ * The key gives each member a case file of their own. Without it one drawer is reused, and
+ * an answer that arrives late (a slow load, a saved role, a note) lands on whoever is open
+ * by then: one member's name above buttons that ban another.
  */
-export default function UserModProfile({ userId, onClose, initialTab = 'admin' }) {
+export default function UserModProfile(props) {
+  return <CaseFile key={props.userId} {...props} />
+}
+
+function CaseFile({ userId, onClose, initialTab = 'admin' }) {
   const { user, profile: viewerProfile } = useAuth()
   const canReadAudit = modCan(viewerProfile, 'read_audit', 'all')
   const canSanction = modCan(viewerProfile, 'ban', 'all')
@@ -75,8 +83,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
       supabase.rpc('mod_get_profile', { p_id: userId }).single(),
       fetchUserCaseFile(userId, { includeAudit: canReadAudit }),
     ])
-    // Clear it on a failure: this drawer is reused, and the buttons below act on `userId`,
-    // so the last member's name must not stay above them.
+    // Clear it on a failure: after a sanction, the old status must not stay above live buttons.
     setProfile(profRes.data ?? null)
     setProfileError(profRes.error)
     if (profRes.data) {
@@ -152,6 +159,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
     return (
       <div className="rounded-md bg-[var(--color-raised)] p-5">
         <LoadError
+          compact
           title="Couldn't load this case file"
           message="The request failed, so this member's record can't be shown."
           onRetry={load}
@@ -211,6 +219,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
           <div className="flex flex-col gap-8">
             {listFailed && (
               <LoadError
+                compact
                 title="Part of this case file didn't load"
                 message="Check the full record before you act on it."
                 onRetry={load}

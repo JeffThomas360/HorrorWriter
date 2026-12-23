@@ -29,6 +29,7 @@ export default function AppealsTab() {
   if (!isLoading && (loadError || !appeals)) {
     return (
       <LoadError
+        compact
         title="Couldn't load appeals"
         message="The request failed, so someone may be waiting on an answer."
         onRetry={() => refetch()}

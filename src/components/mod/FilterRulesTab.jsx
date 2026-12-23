@@ -36,6 +36,7 @@ export default function FilterRulesTab() {
   if (!loading && loadError) {
     return (
       <LoadError
+        compact
         title="Couldn't load the AutoMod rules"
         message="The request failed. Your saved rules haven't changed."
         onRetry={fetchRules}

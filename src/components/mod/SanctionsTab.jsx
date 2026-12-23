@@ -102,6 +102,7 @@ export default function SanctionsTab() {
             <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
           ) : !roster ? (
             <LoadError
+              compact
               title="Couldn't load the sanctions list"
               message="The request failed, so someone may be suspended without showing here."
               onRetry={loadRoster}
