@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchAllUsers } from '../../lib/siteSettings'
 import { fetchMemberFunnel, fetchStepFunnel } from '../../lib/dossierApi'
 import { giveUpRows, giveUpWindow } from '../../lib/giveUp'
+import { useBadgesByMember } from '../../lib/memberBadges'
 import { isPermanentBan } from '../../lib/moderation'
 import { SUBMISSION_KINDS, flagText, totalSubmissions } from '../../lib/submissions'
 import UserModProfile from '../mod/UserModProfile'
@@ -47,6 +48,26 @@ function CountCell({ tally }) {
   )
 }
 
+/** The badges a member has been given. A failed read says so: a dash would mean they have none. */
+function BadgesCell({ badges, userId }) {
+  const held = badges.data?.[userId]
+  return (
+    <td className="py-3 pr-5">
+      {badges.isError ? (
+        <span className="whitespace-nowrap text-[var(--color-ember)]">Couldn't load</span>
+      ) : held ? (
+        <span className="flex flex-wrap gap-x-3">
+          {held.map((b) => (
+            <span key={b.id} className="whitespace-nowrap"><span aria-hidden="true">{b.emoji}</span> {b.label}</span>
+          ))}
+        </span>
+      ) : (
+        <span className="text-[var(--color-ash)]">{badges.data ? '—' : '…'}</span>
+      )}
+    </td>
+  )
+}
+
 function sanctionState(u) {
   if (u.banned_until && new Date(u.banned_until) > new Date()) {
     return isPermanentBan(u.banned_until) ? 'Banned' : `Suspended until ${new Date(u.banned_until).toLocaleDateString()}`
@@ -65,6 +86,8 @@ export default function UsersTab() {
     queryKey: ['admin', 'all-users'],
     queryFn: fetchAllUsers,
   })
+
+  const badges = useBadgesByMember()
 
   // One line of roll-up above the list. It is a nicety: if it fails, the directory
   // still shows and nothing is said.
@@ -209,6 +232,7 @@ export default function UsersTab() {
               <tr className="border-b border-[var(--color-line)] text-left">
                 <th className={`${TH} sticky left-0 bg-[var(--color-void)]`}>Handle</th>
                 <th className={TH}>Role</th>
+                <th className={TH}>Badges</th>
                 <th className={TH}>Status</th>
                 {SUBMISSION_KINDS.map((k) => (
                   <th key={k.id} className={`${TH} text-right`}>{k.label}</th>
@@ -240,6 +264,7 @@ export default function UsersTab() {
                     <td className="py-3 pr-5 capitalize text-[var(--color-upside)]">
                       {u.mod_role ? u.mod_role : <span className="text-[var(--color-ash)]">—</span>}
                     </td>
+                    <BadgesCell badges={badges} userId={u.id} />
                     <td className="py-3 pr-5">
                       {sanction
                         ? <span className="text-[var(--color-ember)]">{sanction}</span>
