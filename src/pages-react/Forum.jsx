@@ -10,8 +10,6 @@ import { splitPresence } from '../lib/presence'
 import { getCategoryMeta, categorySidebarLabel } from '../lib/forumCategories'
 import { isMod } from '../lib/moderation'
 
-const AV_COLORS = ['', 'av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6']
-
 const ROTATING_FALLBACK_PROMPTS = [
   'The astronomer realized the stars were not burning out—something vast was standing between the telescope and the sky.',
   'Every year, the village buries a carved wooden effigy of the oldest resident. This year, the wood bled.',
@@ -20,10 +18,11 @@ const ROTATING_FALLBACK_PROMPTS = [
   'The radio emergency broadcast system activated at 3:17 AM. It repeated only three words: Do not look.',
 ]
 
-function initials(handle) {
-  if (!handle) return '??'
-  return handle.split('-').map(w => w[0].toUpperCase()).slice(0, 2).join('')
-}
+// A pill in the phone's row, a plain line in the desktop list. The count sits at the end.
+const CATEGORY =
+  'flex items-center gap-2.5 min-h-10 whitespace-nowrap px-4 md:px-3 rounded-full md:rounded-md md:w-full md:justify-between cursor-pointer transition-colors ' +
+  'bg-[var(--color-surface)] md:bg-transparent text-[var(--color-ash)] hover:text-[var(--color-bone)] ' +
+  'aria-pressed:bg-[var(--color-bone)] aria-pressed:text-[var(--color-void)] md:aria-pressed:bg-[var(--color-raised)] md:aria-pressed:text-[var(--color-bone)]'
 
 function timeAgo(dateString) {
   if (!dateString) return ''
@@ -31,9 +30,9 @@ function timeAgo(dateString) {
   const now = new Date()
   const diff = (now - d) / 1000
   if (diff < 60) return 'just now'
-  if (diff < 3600) return `${Math.floor(diff / 60)}m`
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h`
-  return `${Math.floor(diff / 86400)}d`
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`
+  return `${Math.floor(diff / 86400)}d ago`
 }
 
 async function fetchCategories() {
@@ -215,7 +214,7 @@ function Forum() {
         index: i,
         id: p?.id || `prompt-${i}`,
         promptId: p?.id || null,
-        slotLabel: i === 0 ? 'Prompt 1 · this week' : `Prompt ${i + 1} · Week ${i + 1} of 5`,
+        slotLabel: i === 0 ? 'Prompt 1, this week' : `Prompt ${i + 1}, week ${i + 1} of 5`,
         shortLabel: `Prompt ${i + 1}`,
         body: p?.body || ROTATING_FALLBACK_PROMPTS[i],
         goes_live_at: p?.goes_live_at,
@@ -249,13 +248,14 @@ function Forum() {
   }, [activeCat, activePromptId, query, threads, generalThreads, catLabels, promptSubcategories])
 
   if (loading) return (
-    <div className="mt-8">
-      <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-ember)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
-      </div>
-      <div className="flex flex-col items-center justify-center min-h-[30vh]">
-        <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading the Forum…</p>
-      </div>
+    <div className="max-w-3xl" aria-busy="true">
+      <p className="text-[var(--color-ash)] mb-6">Loading the Forum…</p>
+      {[1, 2, 3, 4].map(i => (
+        <div key={i} className="animate-pulse border-t border-[var(--color-line)] py-6 flex flex-col gap-3">
+          <div className="w-3/4 h-6 bg-[var(--color-raised)] rounded" />
+          <div className="w-1/3 h-4 bg-[var(--color-surface)] rounded" />
+        </div>
+      ))}
     </div>
   )
   if (error) return (
@@ -267,272 +267,191 @@ function Forum() {
     />
   )
 
+  const selectedPrompt = promptSubcategories.find(s => s.id === activePromptId)
+
   return (
-    <div className="mt-8">
-      <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-ember)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
-        <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Where the conversations live. Pick a category, or search the dark.</p>
-      </div>
+    <div className="forum-grid grid grid-cols-1 md:grid-cols-[13.5rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] gap-x-14 gap-y-10">
+      {/* Categories: a list beside the threads, a row to swipe on a phone. */}
+      <ul
+        aria-label="Categories"
+        className="flex md:flex-col gap-2 md:gap-0.5 -mx-6 px-6 py-1 md:mx-0 md:-ml-3 md:p-0 overflow-x-auto md:overflow-visible [scrollbar-width:none]"
+      >
+        {/* Not "All threads": Ritual threads are left out on purpose (generalThreads) and live in their own room. */}
+        <li
+          className="shrink-0"
+          onClick={() => {
+            setActiveCat('all')
+            setActivePromptId('all')
+          }}
+        >
+          <button type="button" aria-pressed={activeCat === 'all'} className={CATEGORY}>
+            <span>All discussion</span>
+            <span>{generalThreads.length}</span>
+          </button>
+        </li>
+        {allCategories.map(c => {
+          const count = c.id === 'rituals'
+            ? totalRitualCount
+            : threads.filter(t => t.category_id === c.id).length
+          return (
+            <li
+              key={c.id}
+              className="shrink-0"
+              onClick={() => {
+                setActiveCat(c.id)
+                setActivePromptId('all')
+              }}
+            >
+              <button type="button" aria-pressed={c.id === activeCat} className={CATEGORY}>
+                <span>{categorySidebarLabel(c)}</span>
+                <span>{count.toLocaleString()}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
 
-      <div className="forum-grid grid grid-cols-1 md:grid-cols-4 gap-8">
-        {/* Sidebar */}
-        <aside className="flex flex-col gap-6 md:col-span-1">
-          {/* Category Filter */}
-          <div className="vintage-card p-4">
-            <h4 className="font-mono text-xs text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2">Categories</h4>
-            <ul className="flex flex-col gap-2 font-serif text-xs">
-              <li
-                className={`flex justify-between items-center py-1 px-2 cursor-pointer transition-colors ${'all' === activeCat ? 'bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-bold' : 'hover:text-[var(--color-ember)] text-[var(--color-text-secondary)]'}`}
-                onClick={() => {
-                  setActiveCat('all')
-                  setActivePromptId('all')
-                }}
-              >
-                {/* Not "All Threads": Ritual threads are left out on purpose (generalThreads) and live in their own room. */}
-                <span>All Discussion</span>
-                <span className="font-mono text-xs">{generalThreads.length}</span>
-              </li>
-              {allCategories.map(c => {
-                const count = c.id === 'rituals'
-                  ? totalRitualCount
-                  : threads.filter(t => t.category_id === c.id).length
-                const isSelected = c.id === activeCat
-                return (
-                  <li
-                    key={c.id}
-                    className={`flex justify-between items-center py-1.5 px-2 cursor-pointer transition-colors ${isSelected ? 'bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-bold' : 'hover:text-[var(--color-ember)] text-[var(--color-text-secondary)]'}`}
-                    onClick={() => {
-                      setActiveCat(c.id)
-                      setActivePromptId('all')
-                    }}
-                  >
-                    <span className="flex items-center gap-1.5">
-                                            {categorySidebarLabel(c)}
-                    </span>
-                    <span className="font-mono text-xs">{count.toLocaleString()}</span>
-                  </li>
-                )
-              })}
-            </ul>
+      <div className="min-w-0 md:col-start-2 md:row-start-1 md:row-span-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-12 empty:hidden">
+          {threads.length > 0 && (
+            <input
+              placeholder="Search threads, authors, tags…"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              aria-label="Search forum threads"
+              className="field flex-1 min-w-0"
+            />
+          )}
+          {session && canPostInActiveCat ? (
+            <a href={newThreadHref} className="btn btn-primary shrink-0 self-start sm:self-auto">New thread</a>
+          ) : null}
+        </div>
+
+        <div className="mb-8">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-4xl sm:text-5xl">{activeCategoryMeta ? activeCategoryMeta.badgeLabel : 'All discussion'}</h2>
+            <span className="shrink-0 text-[var(--color-ash)]">{visible.length} {visible.length === 1 ? 'thread' : 'threads'}</span>
           </div>
 
-          {/* Guidelines Block */}
-          <div className="vintage-card p-4">
-            <h4 className="font-mono text-xs text-[var(--color-text-primary)] mb-2 border-b border-[var(--color-line)] pb-2">House Rules</h4>
-            <p className="text-xs font-serif leading-relaxed text-[var(--color-text-secondary)]">
-              Read before posting. Critique is a gift; cruelty is not. Spoilers warned. No promo without a story attached.
-            </p>
-          </div>
-
-          {/* Users Online */}
-          <div className="vintage-card p-4">
-            <h4 className="font-mono text-xs text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ember)]"></span>
-              Writers Online ({writersOnline.length})
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {writersOnline.map((u) => (
-                <div
-                  key={u.id}
-                  title={`@${u.handle}`}
-                  className="w-8 h-8 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-line)] flex items-center justify-center font-mono text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-ember)] transition-colors"
-                >
-                  {initials(u.handle)}
-                </div>
-              ))}
-              {writersOnline.length === 0 && (
-                <span className="font-serif italic text-xs text-[var(--color-text-secondary)] py-2">
-                  No one else is here right now.
-                </span>
-              )}
-            </div>
-            {readersOnline > 0 && (
-              <p className="font-mono text-xs text-[var(--color-text-secondary)] mt-2">+ {readersOnline} reading</p>
-            )}
-          </div>
-        </aside>
-
-        {/* Main Content Area */}
-        <div className="md:col-span-3">
-          {/* Midnight Ritual Sub-Categories Selector */}
           {activeCat === 'rituals' && (
-            <div className="mb-6">
-              <div className="flex flex-wrap items-center gap-1.5 mb-4 border-b border-[var(--color-line)] pb-3">
-                <span className="font-mono text-xs text-[var(--color-text-secondary)] mr-2">
-                  Prompts:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActivePromptId('all')}
-                  className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
-                    activePromptId === 'all'
-                      ? 'bg-[var(--color-accent-crimson)] text-[var(--color-bone)] border-[var(--color-accent-crimson)] font-bold'
-                      : 'border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-[var(--color-ember)]'
-                  }`}
-                >
-                  All Prompts ({totalRitualCount})
+            <>
+              <p className="mt-4 max-w-2xl text-[var(--color-ash)]">
+                Five weekly rotating prompts live here for 5 weeks. Select a prompt to filter submissions, or read and critique community pieces below.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-6" role="group" aria-label="Prompts">
+                <button type="button" onClick={() => setActivePromptId('all')} aria-pressed={activePromptId === 'all'} className="chip">
+                  All prompts
+                  <span className="ml-2 font-semibold">{totalRitualCount}</span>
                 </button>
                 {promptSubcategories.map((sub) => {
                   const count = promptEntryCount(sub.promptId)
-                  const isSelected = activePromptId === sub.id
                   return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => setActivePromptId(sub.id)}
-                      className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-[var(--color-upside)] text-[var(--color-void)] border-[var(--color-upside)] font-black'
-                          : 'border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-[var(--color-ember)]'
-                      }`}
-                    >
-                      {sub.shortLabel} {count > 0 ? `(${count})` : ''}
+                    <button key={sub.id} type="button" onClick={() => setActivePromptId(sub.id)} aria-pressed={activePromptId === sub.id} className="chip">
+                      {sub.shortLabel}
+                      {count > 0 && <span className="ml-2 font-semibold">{count}</span>}
                     </button>
                   )
                 })}
               </div>
-
-              {/* Highlighted Prompt Card */}
-              {activePromptId !== 'all' ? (() => {
-                const cur = promptSubcategories.find(s => s.id === activePromptId)
-                if (!cur) return null
-                const count = promptEntryCount(cur.promptId)
-                return (
-                  <div className="vintage-card p-5 border-l-4 border-l-[var(--color-upside)] mb-6 bg-[var(--color-void)]">
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <span className="font-mono text-xs text-[var(--color-upside)] font-bold">
-                        {cur.slotLabel}
-                      </span>
-                      <span className="font-mono text-xs text-[var(--color-text-secondary)]">
-                        {count} {count === 1 ? 'submission' : 'submissions'} · critiques open
-                      </span>
-                    </div>
-                    <blockquote className="font-serif italic text-sm md:text-base text-[var(--color-text-primary)] leading-relaxed mb-4">
-                      &ldquo;{cur.body}&rdquo;
-                    </blockquote>
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[var(--color-line)] text-xs font-mono">
-                      <span className="text-[var(--color-text-secondary)]">Member submissions for critique below</span>
-                      <a href={cur.promptId ? `/?prompt=${encodeURIComponent(cur.promptId)}#midnight-ritual` : `/#midnight-ritual`} className="text-[var(--color-upside)] hover:underline flex items-center gap-1 font-bold">
-                        Write to this prompt →
-                      </a>
-                    </div>
-                  </div>
-                )
-              })() : (
-                <div className="vintage-card p-4 border-l-4 border-l-[var(--color-upside)] mb-6 bg-[var(--color-void)]">
-                  <span className="font-mono text-xs text-[var(--color-upside)] font-bold block mb-1">
-                    Midnight Rituals
-                  </span>
-                  <p className="font-serif italic text-xs text-[var(--color-text-secondary)]">
-                    Five weekly rotating prompts live here for 5 weeks. Select any prompt sub-category above to filter submissions, or read and critique community pieces below.
+              {selectedPrompt && (
+                <div className="mt-10">
+                  <p className="flex flex-wrap gap-x-5 text-[var(--color-ash)]">
+                    <span>{selectedPrompt.slotLabel}</span>
+                    <span>{promptEntryCount(selectedPrompt.promptId)} {promptEntryCount(selectedPrompt.promptId) === 1 ? 'submission' : 'submissions'}, critiques open</span>
                   </p>
+                  <blockquote className="text-2xl lg:text-[1.75rem] italic leading-[1.4] max-w-[38ch] mt-3 mb-6">
+                    &ldquo;{selectedPrompt.body}&rdquo;
+                  </blockquote>
+                  <a href={selectedPrompt.promptId ? `/?prompt=${encodeURIComponent(selectedPrompt.promptId)}#midnight-ritual` : `/#midnight-ritual`} className="btn">
+                    Write to this prompt
+                  </a>
                 </div>
               )}
-            </div>
+            </>
           )}
 
-          {/* Purposeful Room Banner for Non-Ritual Categories */}
           {activeCat !== 'all' && activeCat !== 'rituals' && activeCategoryMeta?.mission && (
-            <div className="vintage-card p-5 border-l-4 border-l-[var(--color-accent-crimson)] mb-6 bg-[var(--color-void)]" data-testid="category-purpose-banner">
-              <span className="font-mono text-xs text-[var(--color-ember)] font-bold block mb-1">
-                {activeCategoryMeta.fullTitle}
-              </span>
-              <p className="font-serif text-sm text-[var(--color-text-primary)] leading-relaxed">
-                {activeCategoryMeta.mission}
-              </p>
+            <div className="mt-4 max-w-2xl" data-testid="category-purpose-banner">
+              <p>{activeCategoryMeta.mission}</p>
               {activeCategoryMeta.starterPrompt && (
-                <p className="font-mono text-xs text-[var(--color-text-secondary)] mt-3 pt-3 border-t border-[var(--color-line)]">
-                  Prompt idea: {activeCategoryMeta.starterPrompt}
-                </p>
+                <p className="mt-2 text-[var(--color-ash)]">{activeCategoryMeta.starterPrompt}</p>
               )}
             </div>
           )}
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div className={`flex-1 min-w-0 ${threads.length === 0 ? 'hidden' : ''}`}>
-              <input
-                placeholder="Search threads, authors, tags…"
-                value={query}
-                onChange={e => setQuery(e.target.value)}
-                aria-label="Search forum threads"
-                className="w-full bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-4 py-2 text-xs font-mono focus:outline-none focus:border-[var(--color-accent-crimson)]"
-              />
-            </div>
-            {session && canPostInActiveCat ? (
-              <a href={newThreadHref} className="shrink-0 text-center bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 hover:bg-[var(--color-blood-hi)] transition-colors">
-                New Thread
-              </a>
-            ) : null}
-          </div>
-
-          {visible.length === 0 && (
-            <div className="vintage-card text-center py-16">
-              <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-6">
-                {activeCat !== 'all' && activeCategoryMeta?.starterPrompt
-                  ? activeCategoryMeta.starterPrompt
-                  : 'Nothing here yet.'}
-              </p>
-              {session ? (
-                canPostInActiveCat ? (
-                  <a href={activeCat === 'rituals' ? '/#midnight-ritual' : newThreadHref} className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors">
-                    {activeCat === 'rituals' ? 'Write the first entry' : 'Start the first thread'}
-                  </a>
-                ) : (
-                  <span className="font-mono text-xs text-[var(--color-text-secondary)]">
-                    Official dispatches from the Keeper appear here
-                  </span>
-                )
-              ) : (
-                <span className="font-mono text-xs border border-[var(--color-line)] text-[var(--color-text-secondary)] px-3 py-1.5">Sign in to post</span>
-              )}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-4">
-            {visible.map((t) => {
-              const handle = t.profiles?.handle || 'unknown'
-              const isRitual = t.category_id === 'rituals'
-              const ritualEntries = isRitual && t.prompt_id && entryCounts[t.prompt_id] !== undefined
-                ? entryCounts[t.prompt_id]
-                : null
-              const rowCount = ritualEntries !== null ? ritualEntries : (t.replies_count || 0)
-              const rowUnit = ritualEntries !== null
-                ? (rowCount === 1 ? 'entry' : 'entries')
-                : (rowCount === 1 ? 'reply' : 'replies')
-              return (
-                <a 
-                  key={t.id}
-                  href={`/forum/thread/${t.id}/`}
-                  className={`vintage-card flex items-center justify-between gap-4 hover:border-[var(--color-accent-crimson)] transition-colors p-4 ${
-                    isRitual ? 'border-l-2 border-l-[var(--color-upside)]' : ''
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-line)] flex items-center justify-center font-mono text-xs text-[var(--color-text-secondary)] shrink-0">
-                      {initials(handle)}
-                    </div>
-                    <div>
-                      <h4 className="font-serif font-bold text-sm text-[var(--color-text-primary)] flex items-center gap-2 mb-1">
-                        {t.pinned && <span className="text-xs" title="Pinned">📌</span>}
-                        {isRitual && <span className="font-mono text-xs text-[var(--color-upside)] font-bold">Ritual</span>}
-                        {isTombstone(t) ? TOMBSTONE_TEXT : t.title}
-                      </h4>
-                      <div className="font-mono text-xs text-[var(--color-text-secondary)]">
-                        <span className="text-[var(--color-text-primary)] font-bold mr-1">{authorLabel(t.profiles)}</span>
-                        · {catLabels[t.category_id] || getCategoryMeta(t.category_id).badgeLabel} · {timeAgo(t.updated_at)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="block font-mono text-sm font-bold text-[var(--color-text-primary)]">{rowCount}</span>
-                    <span className="block font-mono text-xs text-[var(--color-text-secondary)]">{rowUnit}</span>
-                  </div>
-                </a>
-              )
-            })}
-          </div>
         </div>
+
+        {visible.length === 0 && (
+          <div className="border-t border-[var(--color-line)] pt-8">
+            <p className="text-xl mb-6">Nothing here yet.</p>
+            {session ? (
+              canPostInActiveCat ? (
+                <a href={activeCat === 'rituals' ? '/#midnight-ritual' : newThreadHref} className="btn">
+                  {activeCat === 'rituals' ? 'Write the first entry' : 'Start the first thread'}
+                </a>
+              ) : (
+                <p className="text-[var(--color-ash)]">Official dispatches from the Keeper appear here</p>
+              )
+            ) : (
+              <p className="text-[var(--color-ash)]">Sign in to post</p>
+            )}
+          </div>
+        )}
+
+        <ul>
+          {visible.map((t) => {
+            const isRitual = t.category_id === 'rituals'
+            const ritualEntries = isRitual && t.prompt_id && entryCounts[t.prompt_id] !== undefined
+              ? entryCounts[t.prompt_id]
+              : null
+            const rowCount = ritualEntries !== null ? ritualEntries : (t.replies_count || 0)
+            const rowUnit = ritualEntries !== null
+              ? (rowCount === 1 ? 'entry' : 'entries')
+              : (rowCount === 1 ? 'reply' : 'replies')
+            return (
+              <li key={t.id} className="border-t border-[var(--color-line)]">
+                <a href={`/forum/thread/${t.id}/`} className="group grid sm:grid-cols-[minmax(0,1fr)_5rem] gap-x-8 gap-y-1 py-6">
+                  <div className="min-w-0">
+                    <h3 className="text-[1.375rem] sm:text-2xl leading-snug text-pretty break-words group-hover:text-[var(--color-ember)] transition-colors">
+                      {isTombstone(t) ? TOMBSTONE_TEXT : t.title}
+                    </h3>
+                    <p className="mt-2 flex flex-wrap gap-x-5 text-[var(--color-ash)]">
+                      {t.pinned && <span className="text-[var(--color-ember)]">Pinned</span>}
+                      {/* The site opens Ritual threads, so they have no author to name. */}
+                      {!(isRitual && !t.profiles) && <span className="text-[var(--color-bone)]">{authorLabel(t.profiles)}</span>}
+                      {activeCat === 'all' && <span>{catLabels[t.category_id] || getCategoryMeta(t.category_id).badgeLabel}</span>}
+                      <span>{timeAgo(t.updated_at)}</span>
+                    </p>
+                  </div>
+                  <p className={`flex sm:flex-col sm:items-end items-baseline gap-x-1.5 sm:pt-0.5 ${rowCount === 0 ? 'text-[var(--color-upside)]' : 'text-[var(--color-ash)]'}`}>
+                    <span className={`sm:text-2xl sm:leading-snug tabular-nums ${rowCount === 0 ? '' : 'text-[var(--color-bone)]'}`}>{rowCount}</span>
+                    <span>{rowUnit}</span>
+                  </p>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
       </div>
+
+      <aside className="flex flex-col gap-8 text-sm">
+        <div>
+          <h3 className="text-lg mb-1">House rules</h3>
+          <p className="text-[var(--color-ash)]">
+            Read before posting. Critique is a gift; cruelty is not. Spoilers warned. No promo without a story attached.
+          </p>
+        </div>
+        <div>
+          <h3 className="text-lg mb-1">Writers online ({writersOnline.length})</h3>
+          {writersOnline.length === 0 ? (
+            <p className="text-[var(--color-ash)]">No one else is here right now.</p>
+          ) : (
+            <ul className="flex flex-wrap gap-x-4 text-[var(--color-upside)]">
+              {writersOnline.map((u) => <li key={u.id}>@{u.handle}</li>)}
+            </ul>
+          )}
+          {readersOnline > 0 && <p className="mt-1 text-[var(--color-ash)]">+ {readersOnline} reading</p>}
+        </div>
+      </aside>
     </div>
   )
 }

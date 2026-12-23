@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { loadSealModules } from '../lib/sealLoader'
 import { keepRitualEntry } from '../lib/ritualKeep'
 
-const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
-const SMALL_BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
-const COPY_FAILED = 'Copy failed — select the code and copy it'
+const COPY_FAILED = 'Copy failed. Select the code and copy it.'
 
 /**
  * "Keep it" from the delete dialog: shows a fresh recovery code, makes the writer tick that
@@ -67,13 +65,13 @@ export default function KeepRitualEntry({ entry, critiqueCount = 0, code, onCode
 
   if (kept) {
     return (
-      <div role="status" className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-        <p className="font-serif text-sm text-[var(--color-text-primary)]">
+      <div role="status" className="flex flex-col gap-4 rounded-md bg-[var(--color-surface)] p-5 sm:p-8">
+        <p>
           Kept. Your entry is locked away and has left the thread. Restore it any time from{' '}
-          <a href="/profile/#kept-entries" className="underline">your profile</a> with your recovery code.
+          <a href="/profile/#kept-entries" className="link">your profile</a> with your recovery code.
         </p>
         <div>
-          <button type="button" onClick={() => onKept?.(kept)} className="btn cursor-pointer">Done</button>
+          <button type="button" onClick={() => onKept?.(kept)} className="btn btn-primary">Done</button>
         </div>
       </div>
     )
@@ -84,47 +82,47 @@ export default function KeepRitualEntry({ entry, critiqueCount = 0, code, onCode
     : 'This entry leaves'
 
   return (
-    <div role="alertdialog" aria-label="Keep this entry" className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-      <p className="font-serif text-sm text-[var(--color-text-primary)]">
+    <div role="alertdialog" aria-label="Keep this entry" className="flex flex-col gap-4 rounded-md bg-[var(--color-surface)] p-5 sm:p-8">
+      <p>
         {what} the thread{critiqueCount === 0 ? ' and is' : ', along with any replies, and are'} locked with the recovery code below.
         Nobody can open {critiqueCount === 0 ? 'it' : 'them'} without it, including us. Restore any time and
         {critiqueCount === 0
           ? ' it returns to its place.'
           : ' it all returns to its place, except anything by members who have since left, and replies to their critiques.'}
       </p>
-      <p className="font-serif text-sm font-bold text-[var(--color-ember)]">
+      <p className="font-semibold text-[var(--color-ember)]">
         Lose this code and the piece is gone for good. We can&rsquo;t reset it.
       </p>
       {code ? (
-        <code aria-label="Your recovery code" className="block bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm break-all font-mono text-[var(--color-text-primary)]">
+        <code aria-label="Your recovery code" className="block rounded-md bg-[var(--color-void)] px-4 py-3 text-lg break-all">
           {code}
         </code>
       ) : (
-        !error && <p role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">Preparing your code…</p>
+        !error && <p role="status" className="text-[var(--color-ash)]">Preparing your code…</p>
       )}
       {code && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={busy} onClick={copyCode} className={SMALL_BTN}>Copy</button>
-          <button type="button" disabled={busy} onClick={downloadCode} className={SMALL_BTN}>Download</button>
-          {copyStatus && <span role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">{copyStatus}</span>}
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" disabled={busy} onClick={copyCode} className="btn">Copy</button>
+          <button type="button" disabled={busy} onClick={downloadCode} className="btn">Download</button>
+          {copyStatus && <span role="status" className="text-[var(--color-ash)]">{copyStatus}</span>}
         </div>
       )}
-      <label className="flex items-start gap-2 font-serif text-sm text-[var(--color-text-primary)] cursor-pointer">
+      <label className="flex items-start gap-3 py-2 cursor-pointer">
         <input
           type="checkbox"
           checked={saved}
           disabled={!code || busy}
           onChange={(e) => setSaved(e.target.checked)}
-          className="mt-1 h-4 w-4 accent-[var(--color-upside)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-ember)]"
         />
         <span>I&rsquo;ve saved my recovery code. Without it, this entry can&rsquo;t be brought back.</span>
       </label>
-      {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
-      <div className="flex items-center gap-2">
-        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn disabled:opacity-40 cursor-pointer">
+      {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+      <div className="flex items-center gap-3">
+        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn btn-primary">
           {busy ? 'Locking it away…' : 'Lock it away'}
         </button>
-        <button type="button" disabled={busy} onClick={onBack} className={LINK}>Back</button>
+        <button type="button" disabled={busy} onClick={onBack} className="btn">Back</button>
       </div>
     </div>
   )

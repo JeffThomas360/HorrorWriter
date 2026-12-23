@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 
-// Authored writing prompts, not user submissions. Labelled SEED in the UI, the same way
-// the public-domain classics are labelled ARCHIVE SAMPLE.
+// Authored writing prompts, not user submissions, so the UI labels each one a seed.
 const SEED_WHISPERS = [
   {
     id: 'seed-1',
@@ -93,99 +92,65 @@ export default function VoidWhispers() {
   }
 
   return (
-    <section id="void-whispers" className="vintage-card p-6 sm:p-10 mb-20 relative overflow-hidden border-[var(--color-line)]">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--color-line)] pb-4 mb-8">
-        <div>
-          <span className="block font-mono text-xs text-[var(--color-upside)] mb-1">
-            Story seeds · short ideas to start from
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-serif font-black">
-            Whispers in <em className="italic text-[var(--color-ember)] font-serif">the Void</em>
-          </h2>
-          <p className="text-sm text-[var(--color-text-secondary)] font-serif mt-2 max-w-2xl leading-relaxed">
-            Each card is a one-paragraph horror premise. Tap "Copy seed" to copy it, then paste it into a story or a Ritual to build from. Seeds you add stay on this device only; no one else sees them.
-          </p>
-        </div>
-
+    <section id="void-whispers">
+      <h2 className="text-5xl md:text-6xl mb-4">Whispers in the Void</h2>
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6 mb-12">
+        <p className="max-w-2xl text-[var(--color-ash)]">
+          Each seed is a one-paragraph horror premise. Tap "Copy seed" to copy it, then paste it into a story or a Ritual to build from. Seeds you add stay on this device only; no one else sees them.
+        </p>
         <button
+          type="button"
           onClick={() => {
             setIsWhispering(!isWhispering)
           }}
-          className="font-mono text-xs px-4 py-2.5 border border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-[var(--color-bone)] transition-colors cursor-pointer self-start sm:self-auto"
+          className="btn"
         >
-          {isWhispering ? 'Close' : '+ Add your own seed'}
+          {isWhispering ? 'Close' : 'Add your own seed'}
         </button>
       </div>
 
-      {/* Whisper Input Drawer */}
       {isWhispering && (
-        <form onSubmit={handleRelease} className="mb-8 p-6 bg-[#0e060c] border border-[var(--color-line)] relative">
-          <label className="block font-mono text-xs text-[var(--color-text-primary)] mb-2">
+        <form onSubmit={handleRelease} className="mb-12 p-5 sm:p-8 rounded-md bg-[var(--color-surface)]">
+          <label htmlFor="seed-text" className="block mb-2">
             Write a seed (kept on this device only):
           </label>
           <textarea
+            id="seed-text"
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             placeholder="e.g. I live alone, but sometimes my footsteps on the hardwood have an echo that hesitates..."
-            className={`w-full bg-[#050204] border border-[var(--color-line)] p-4 font-serif text-sm text-[var(--color-text-primary)] focus:border-[var(--color-ember)] focus:outline-none min-h-[100px] transition-opacity duration-500 ${
-              dissolving ? 'opacity-20 animate-pulse' : 'opacity-100'
-            }`}
+            className={`field min-h-[7rem] transition-opacity duration-500 ${dissolving ? 'opacity-20' : ''}`}
             maxLength={280}
             required
           />
-          <div className="flex justify-between items-center mt-3">
-            <span className="font-mono text-xs text-[var(--color-text-secondary)]">
-              {280 - inputVal.length} characters left
-            </span>
-            <button
-              type="submit"
-              disabled={dissolving || !inputVal.trim()}
-              className="font-mono text-xs px-5 py-2.5 bg-[var(--color-accent-crimson)] text-[var(--color-bone)] hover:bg-[var(--color-blood-hi)] disabled:opacity-50 transition-colors cursor-pointer"
-            >
+          <div className="flex flex-wrap justify-between items-center gap-3 mt-3">
+            <span className="text-[var(--color-ash)]">{280 - inputVal.length} characters left</span>
+            <button type="submit" disabled={dissolving || !inputVal.trim()} className="btn btn-primary">
               {dissolving ? 'Saving…' : 'Save seed'}
             </button>
           </div>
         </form>
       )}
 
-      {/* Stream of Whispers */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <ul className="grid md:grid-cols-2 gap-x-14 gap-y-12">
         {whispers.map((item) => (
-          <div
-            key={item.id}
-            className="p-5 border border-[var(--color-line)] bg-[#070306] flex flex-col justify-between group hover:border-[var(--color-upside)] transition-colors"
-          >
-            <div>
-              <div className="flex justify-between items-center mb-3">
-                <span className="font-mono text-xs text-[var(--color-upside)]">
-                  {item.category}
-                </span>
-                <span className="font-mono text-xs text-[var(--color-text-secondary)]">
-                  {item.seed ? 'Seed' : 'Yours · this device'}
-                </span>
-              </div>
-              <p className="font-serif italic text-base text-[var(--color-text-primary)] leading-relaxed mb-4">
-                "{item.text}"
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--color-line)]/50">
-              <a
-                href={`/library/publish/?seed=${encodeURIComponent(item.text)}`}
-                className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] transition-colors py-2 px-1 min-h-[44px] inline-flex items-center"
-              >
-                Write story from seed →
+          <li key={item.id} className="flex flex-col items-start">
+            <p className="text-xl italic leading-relaxed">&ldquo;{item.text}&rdquo;</p>
+            <p className="mt-3 flex flex-wrap gap-x-5 text-[var(--color-ash)]">
+              <span className="text-[var(--color-upside)]">{item.category}</span>
+              <span>{item.seed ? 'Seed' : 'Yours, this device'}</span>
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-6">
+              <a href={`/library/publish/?seed=${encodeURIComponent(item.text)}`} className="link py-2">
+                Write story from seed
               </a>
-              <button
-                onClick={() => handleClaimSeed(item)}
-                className="font-mono text-xs text-[var(--color-upside)] hover:text-[var(--color-bone)] transition-colors cursor-pointer py-2 px-1 min-h-[44px]"
-              >
-                {claimedId === item.id ? '✓ Copied. Paste it into your story' : 'Copy seed'}
+              <button type="button" onClick={() => handleClaimSeed(item)} className="link py-2 cursor-pointer">
+                {claimedId === item.id ? 'Copied. Paste it into your story' : 'Copy seed'}
               </button>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }

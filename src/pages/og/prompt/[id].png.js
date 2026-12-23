@@ -51,12 +51,12 @@ export async function GET({ params }) {
 
   const body = prompt.body.trim()
   const html = `
-    <div style="display: flex; flex-direction: column; justify-content: center; width: 1200px; height: 630px; background: #08090C; padding: 80px; font-family: sans-serif;">
-      <div style="display: flex; font-size: 24px; letter-spacing: 6px; color: #19A5B8; margin-bottom: 36px;">MIDNIGHT RITUAL · HORROR WRITING PROMPT</div>
-      <div style="display: flex; font-size: ${promptFontSize(body.length)}px; color: #E5E1D8; line-height: 1.3; max-height: 390px; overflow: hidden;">${escapeHtml(body)}</div>
+    <div style="display: flex; flex-direction: column; justify-content: center; width: 1200px; height: 630px; background: #2A0711; padding: 80px; font-family: sans-serif;">
+      <div style="display: flex; font-size: 24px; color: #FFB677; margin-bottom: 36px;">The Midnight Ritual, a weekly horror writing prompt</div>
+      <div style="display: flex; font-size: ${promptFontSize(body.length)}px; color: #F7E6D4; line-height: 1.3; max-height: 390px; overflow: hidden;">${escapeHtml(body)}</div>
       <div style="display: flex; align-items: center; margin-top: 40px;">
-        <div style="display: flex; width: 60px; height: 6px; background: #C8102E; margin-right: 24px;"></div>
-        <div style="display: flex; font-size: 28px; color: #A3A39C;">horrorwriter.org</div>
+        <div style="display: flex; width: 60px; height: 6px; background: #FFB677; margin-right: 24px;"></div>
+        <div style="display: flex; font-size: 28px; color: #DBB3A6;">horrorwriter.org</div>
       </div>
     </div>
   `

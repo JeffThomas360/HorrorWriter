@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 /**
  * Shared confirmation / reason-capture modal for the moderation Terminal.
  * Replaces window.prompt()/window.confirm() everywhere in this directory —
- * those block the render thread, can't be styled, and don't match the VHS
- * chrome. This is the one dialog every destructive mod action should route
+ * those block the render thread and can't be styled. This is the one dialog every destructive mod action should route
  * through.
  *
  * Usage:
@@ -57,13 +57,11 @@ export default function ConfirmDialog({
 
   const canConfirm = !busy && (!requireReason || reason.trim().length > 0)
 
-  const confirmBtn = danger
-    ? 'btn disabled:opacity-40 disabled:cursor-not-allowed'
-    : 'border border-[var(--color-upside)] text-[var(--color-upside)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] font-mono text-xs px-4 py-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--color-upside)]'
-
-  return (
+  // Drawn on the body: inside a sticky case file it would sit under the site header,
+  // and inside the reader it would pick up the page theme's colours.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/75 p-4"
       role="presentation"
       onClick={(e) => { if (e.target === e.currentTarget && !busy) onCancel?.() }}
     >
@@ -73,17 +71,17 @@ export default function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="mod-confirm-title"
         tabIndex={-1}
-        className="card-raised w-full max-w-md p-5 outline-none"
+        className="w-full max-w-lg max-h-full overflow-y-auto rounded-lg bg-[var(--color-raised)] p-6 text-left sm:p-8 outline-none"
       >
-        <h3 id="mod-confirm-title" className="font-serif font-bold text-base text-[var(--color-bone)] mb-2">
+        <h3 id="mod-confirm-title" className="text-2xl leading-tight text-balance">
           {title}
         </h3>
         {description && (
-          <p className="text-sm text-[var(--color-ash)] mb-4">{description}</p>
+          <div className="mt-3 text-sm text-[var(--color-ash)]">{description}</div>
         )}
         {showReasonField && (
-          <div className="mb-4">
-            <label className="block font-mono text-xs text-[var(--color-ash)] mb-1">
+          <div className="mt-5">
+            <label className="block text-sm text-[var(--color-bone)] mb-2">
               {reasonLabel}
             </label>
             <textarea
@@ -92,16 +90,16 @@ export default function ConfirmDialog({
               onChange={(e) => setReason(e.target.value)}
               placeholder={reasonPlaceholder}
               rows={3}
-              className="w-full bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none font-mono"
+              className="field"
             />
           </div>
         )}
-        <div className="flex gap-3 justify-end">
+        <div className="mt-7 flex flex-wrap gap-3 justify-end">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="border border-[var(--color-line-hi)] px-4 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50"
+            className="btn"
           >
             {cancelLabel}
           </button>
@@ -109,12 +107,13 @@ export default function ConfirmDialog({
             type="button"
             onClick={() => onConfirm?.(showReasonField ? reason.trim() : undefined)}
             disabled={!canConfirm}
-            className={confirmBtn}
+            className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`}
           >
             {busy ? 'Working…' : confirmLabel}
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

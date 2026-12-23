@@ -51,7 +51,7 @@ test.describe('Series Hub Page', () => {
     await expect(shell(page).locator('h1')).toContainText(SERIES.title);
     await expect(shell(page).getByText(`A series by @${SERIES.profiles.handle}`)).toBeVisible();
     await expect(shell(page).getByText(SERIES.description)).toBeVisible();
-    await expect(shell(page).getByText(`${MOCK_SERIES_PARTS.length} Stories`)).toBeVisible();
+    await expect(shell(page).getByText(`${MOCK_SERIES_PARTS.length} stories`)).toBeVisible();
   });
 
   test('lists every part, in sort_order', async ({ page }) => {
@@ -64,7 +64,7 @@ test.describe('Series Hub Page', () => {
     }
 
     // Order matters — the hub is a reading order, not a list.
-    const rendered = await shell(page).locator('h2').allTextContents();
+    const rendered = await shell(page).locator('h3').allTextContents();
     expect(rendered).toEqual(titles);
   });
 
@@ -73,9 +73,9 @@ test.describe('Series Hub Page', () => {
 
     // sort_order is zero-based in the data; the UI must show 1-based positions.
     for (let i = 0; i < MOCK_SERIES_PARTS.length; i++) {
-      await expect(shell(page).getByText(`▶ ${i + 1}`, { exact: true })).toBeVisible();
+      await expect(shell(page).getByText(`Vol ${i + 1}`, { exact: true })).toBeVisible();
     }
-    await expect(shell(page).getByText('▶ 0', { exact: true })).toHaveCount(0);
+    await expect(shell(page).getByText('Vol 0', { exact: true })).toHaveCount(0);
   });
 
   test('shows each part teaser', async ({ page }) => {
@@ -86,10 +86,15 @@ test.describe('Series Hub Page', () => {
     }
   });
 
-  test('every START READING link points at its own story', async ({ page }) => {
+  test('"Start reading" opens part one, and every book opens its own story', async ({ page }) => {
     await page.goto(seriesUrl);
 
-    const links = shell(page).getByRole('link', { name: /START READING/i });
+    await expect(shell(page).getByRole('link', { name: 'Start reading' })).toHaveAttribute(
+      'href',
+      `/library/read/${MOCK_SERIES_PARTS[0].book_id}/`
+    );
+
+    const links = shell(page).locator('a.book');
     await expect(links).toHaveCount(MOCK_SERIES_PARTS.length);
 
     for (let i = 0; i < MOCK_SERIES_PARTS.length; i++) {
@@ -104,17 +109,17 @@ test.describe('Series Hub Page', () => {
     await page.goto(seriesUrl);
 
     // Part 2 specifically: starting anywhere in the series is the point of the hub.
-    await shell(page).getByRole('link', { name: /START READING/i }).nth(1).click();
+    await shell(page).locator('a.book').nth(1).click();
 
     await page.waitForURL(`**/library/read/${MOCK_SERIES_PARTS[1].book_id}/`);
     expect(page.url()).toContain(`/library/read/${MOCK_SERIES_PARTS[1].book_id}`);
   });
 
-  test('a series with a single part reads "1 Story", not "1 Stories"', async ({ page }) => {
+  test('a series with a single part reads "1 story", not "1 stories"', async ({ page }) => {
     await setupSeriesPartsMock(page, [MOCK_SERIES_PARTS[0]]);
     await page.goto(seriesUrl);
 
-    await expect(shell(page).getByText('1 Story', { exact: true })).toBeVisible();
+    await expect(shell(page).getByText('1 story', { exact: true })).toBeVisible();
   });
 
   test('an unknown series id renders "Series not found", not a crash', async ({ page }) => {
@@ -184,13 +189,13 @@ test.describe('In-Story Series Navigation', () => {
       await expect(page.locator('aside').getByText(PART_3.books.title)).toBeVisible();
     });
 
-    test('marks the current part, earlier parts as completed, later parts as unread', async ({ page }) => {
+    test('marks the current part, earlier parts, and later parts', async ({ page }) => {
       await page.goto(`/library/read/${PART_2.book_id}`);
 
       const sidebar = page.locator('aside');
-      await expect(sidebar.getByText('(You are here)')).toBeVisible();
-      await expect(sidebar.getByText('(Completed)')).toBeVisible();
-      await expect(sidebar.getByText('(Not yet read)')).toBeVisible();
+      await expect(sidebar.getByText('You are here')).toBeVisible();
+      await expect(sidebar.getByText('Earlier part').first()).toBeVisible();
+      await expect(sidebar.getByText('Later part')).toBeVisible();
     });
 
     test('first part has no Prev link', async ({ page }) => {
@@ -239,7 +244,7 @@ test.describe('In-Story Series Navigation', () => {
     test('sidebar starts closed and opens via "expand series"', async ({ page }) => {
       await page.goto(`/library/read/${PART_2.book_id}`);
 
-      // The sidebar's own entry ("1. Title"), not the "← Part 1: Title" link under the
+      // The sidebar's own entry ("1. Title"), not the previous-part link under the
       // story, which carries the same title and is on the page whether or not the
       // sidebar is open.
       const sidebarEntry = page.getByRole('link', { name: `1. ${PART_1.books.title}` });
@@ -248,27 +253,27 @@ test.describe('In-Story Series Navigation', () => {
       await page.getByRole('button', { name: /expand series/i }).click();
 
       await expect(sidebarEntry).toBeVisible();
-      await expect(page.getByText('(You are here)')).toBeVisible();
+      await expect(page.getByText('You are here')).toBeVisible();
     });
 
-    test('closes via the × button', async ({ page }) => {
+    test('closes via the close button', async ({ page }) => {
       await page.goto(`/library/read/${PART_2.book_id}`);
       await page.getByRole('button', { name: /expand series/i }).click();
-      await expect(page.getByText('(You are here)')).toBeVisible();
+      await expect(page.getByText('You are here')).toBeVisible();
 
-      await page.getByRole('button', { name: '✕' }).click();
+      await page.getByRole('button', { name: 'Close the parts list' }).click();
 
-      await expect(page.getByText('(You are here)')).toHaveCount(0);
+      await expect(page.getByText('You are here')).toHaveCount(0);
     });
 
     test('closes on Escape', async ({ page }) => {
       await page.goto(`/library/read/${PART_2.book_id}`);
       await page.getByRole('button', { name: /expand series/i }).click();
-      await expect(page.getByText('(You are here)')).toBeVisible();
+      await expect(page.getByText('You are here')).toBeVisible();
 
       await page.keyboard.press('Escape');
 
-      await expect(page.getByText('(You are here)')).toHaveCount(0);
+      await expect(page.getByText('You are here')).toHaveCount(0);
     });
   });
 });

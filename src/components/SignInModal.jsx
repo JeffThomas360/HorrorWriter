@@ -7,6 +7,7 @@ import Turnstile from './Turnstile'
 import { TURNSTILE_FAILED } from '../lib/turnstile'
 import { markEmailLinkRequested } from '../lib/passkeyPrompt'
 import { noteJoinStep } from '../lib/steps'
+import { ART } from '../lib/coverArt'
 
 // What a stranger is told after asking for a link. It must read the same whether or
 // not the address has an account, so it never says which.
@@ -35,9 +36,8 @@ const saveEmailCookie = (emailToSave) => {
   document.cookie = `hw_last_email=${encodeURIComponent(emailToSave)}; max-age=${60 * 60 * 24 * 365}; path=/; SameSite=Strict`
 }
 
-// The switch between Join and Sign in, and the collapsed email option: full-size
-// tap targets (44px), not small text links.
-const SWITCH_CLASS = 'inline-flex items-center justify-center min-h-11 px-3 underline cursor-pointer bg-transparent'
+// The switch between Join and Sign in: a full-size tap target (44px), not a small text link.
+const SWITCH_CLASS = 'link inline-flex items-center min-h-11 text-left cursor-pointer'
 
 // The Join screen is coming up. A browser that passed the age check before isn't asked
 // again, so it counts as past it. (Google on a browser with no verdict comes this way
@@ -358,195 +358,191 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
     }
   }
 
+  // One button leads each screen: Google where it is on, else the plain way in.
+  const lead = enableGoogle ? 'google' : joining ? 'email' : 'passkey'
+  const buttonClass = (name) => `btn ${lead === name ? 'btn-primary' : ''} w-full min-h-11`
+
   return (
-    <div className="fixed inset-0 z-50 bg-[#000]/80 flex items-center justify-center p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="modal-content w-full max-w-md bg-[var(--color-bg-surface)] border border-[var(--color-line)] p-8 relative vintage-border" onClick={e => e.stopPropagation()}>
-        <button className="absolute top-4 right-4 text-2xl text-[var(--color-text-secondary)] hover:text-[var(--color-bone)] cursor-pointer" onClick={onClose} aria-label="Close modal">×</button>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[var(--color-void)]/85 backdrop-blur-sm" onClick={onClose}>
+      <div className="flex min-h-full items-center justify-center p-4">
+        <div className="modal-content relative grid w-full max-w-md overflow-hidden rounded-lg bg-[var(--color-surface)] shadow-2xl md:max-w-4xl md:grid-cols-2" onClick={e => e.stopPropagation()}>
+          <button className="absolute top-3 right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full hover:text-[var(--color-ember)] cursor-pointer" onClick={onClose} aria-label="Close modal">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+          </button>
 
-        {gate === BLOCKED && (
-          <div className="text-center">
-            <h2 className="text-2xl font-serif mb-3">You can&rsquo;t join <em className="text-[var(--color-ember)] not-italic">yet</em></h2>
-            <p className="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed">
-              You must be at least {MIN_AGE} to join Horror Writer. Come back when the years have caught up.
-            </p>
-            <p className="text-xs font-serif text-[var(--color-text-secondary)] mt-6">
-              The <a href="/rules/" className="underline hover:text-[var(--color-ember)]" onClick={onClose}>House Rules</a> explain why.
-            </p>
+          {/* Lazy, so a phone (where it is not shown) never downloads it. */}
+          <div className="relative hidden min-h-[36rem] bg-[var(--color-void)] md:block">
+            <img src={ART.vampire.src} width={ART.vampire.w} height={ART.vampire.h} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[52%_40%]" />
           </div>
-        )}
 
-        {gate !== BLOCKED && gate !== PASSED && mode === 'signup' && (
-          <div>
-            <div className="mb-6 text-center">
-              <h2 className="text-2xl font-serif mb-2">Before you <em className="text-[var(--color-ember)] not-italic">join</em></h2>
-              <p className="text-xs text-[var(--color-text-secondary)] font-serif">When were you born?</p>
-              {gateError && <div className="text-[var(--color-ember)] text-xs mt-3 font-mono">{gateError}</div>}
-            </div>
+          <div className="flex flex-col justify-center px-6 py-10 sm:px-10">
+            {gate === BLOCKED && (
+              <div>
+                <h2 className="text-5xl mb-4">You can&rsquo;t join yet</h2>
+                <p>You must be at least {MIN_AGE} to join Horror Writer. Come back when the years have caught up.</p>
+                <p className="mt-6 text-xs text-[var(--color-ash)]">
+                  The <a href="/rules/" className="link" onClick={onClose}>House Rules</a> explain why.
+                </p>
+              </div>
+            )}
 
-            <form onSubmit={handleAgeSubmit} className="flex flex-col gap-4">
-              <div className="flex gap-3">
-                <div className="flex flex-col gap-2 flex-1">
-                  <label htmlFor="birth-month" className="text-xs font-mono text-[var(--color-text-secondary)]">Month</label>
-                  <select
-                    id="birth-month"
-                    value={birthMonth}
-                    onChange={e => setBirthMonth(e.target.value)}
-                    className="bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-                  >
-                    <option value="">—</option>
-                    {MONTHS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
-                  </select>
-                </div>
-                <div className="flex flex-col gap-2 flex-1">
-                  <label htmlFor="birth-year" className="text-xs font-mono text-[var(--color-text-secondary)]">Year</label>
-                  <select
-                    id="birth-year"
-                    value={birthYear}
-                    onChange={e => setBirthYear(e.target.value)}
-                    className="bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-                  >
-                    <option value="">—</option>
-                    {selectableYears().map(y => <option key={y} value={y}>{y}</option>)}
-                  </select>
-                </div>
+            {gate !== BLOCKED && gate !== PASSED && mode === 'signup' && (
+              <div>
+                <h2 className="text-5xl mb-3">Before you join</h2>
+                <p className="mb-6 text-[var(--color-ash)]">When were you born?</p>
+                {gateError && <div className="card-error rounded-md px-4 py-3 mb-5">{gateError}</div>}
+
+                <form onSubmit={handleAgeSubmit} className="flex flex-col gap-6">
+                  <div className="flex gap-3">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <label htmlFor="birth-month">Month</label>
+                      <select
+                        id="birth-month"
+                        value={birthMonth}
+                        onChange={e => setBirthMonth(e.target.value)}
+                        className="field"
+                      >
+                        <option value="">—</option>
+                        {MONTHS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
+                      </select>
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <label htmlFor="birth-year">Year</label>
+                      <select
+                        id="birth-year"
+                        value={birthYear}
+                        onChange={e => setBirthYear(e.target.value)}
+                        className="field"
+                      >
+                        <option value="">—</option>
+                        {selectableYears().map(y => <option key={y} value={y}>{y}</option>)}
+                      </select>
+                    </div>
+                  </div>
+
+                  <button type="submit" className="btn btn-primary w-full">
+                    Continue
+                  </button>
+                </form>
+
+                <p className="mt-6 text-xs text-[var(--color-ash)]">
+                  We use this once, to check you are old enough. It is not stored.
+                </p>
+                <button type="button" onClick={() => setMode('signin')} className={`${SWITCH_CLASS} mt-2`}>
+                  Already a member? Sign in
+                </button>
+              </div>
+            )}
+
+            {gate !== BLOCKED && (gate === PASSED || mode === 'signin') && (<>
+            <h2 className="text-5xl mb-3">{joining ? 'Join Horror Writer' : 'Sign in'}</h2>
+            <p className="mb-6 text-[var(--color-ash)]">{joining ? 'Free, and no password needed.' : 'No password needed.'}</p>
+            {error   && <div className="card-error rounded-md px-4 py-3 mb-5">{error}</div>}
+            {message && <div className="rounded-md bg-[var(--color-raised)] px-4 py-3 mb-5">{message}</div>}
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+              <div style={{ position: 'absolute', left: '-5000px' }} aria-hidden="true">
+                <input
+                  type="text"
+                  name="website_url_hp"
+                  value={honeypot}
+                  onChange={e => setHoneypot(e.target.value)}
+                  tabIndex="-1"
+                  autoComplete="off"
+                />
               </div>
 
-              <button
-                type="submit"
-                className="w-full bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] font-mono text-xs py-3 hover:bg-white cursor-pointer"
-              >
-                Continue
-              </button>
+              {enableGoogle && (
+                <button
+                  type="button"
+                  className={buttonClass('google')}
+                  onClick={handleGoogleSignIn}
+                  disabled={anyBusy}
+                >
+                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09zM12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23zM5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63zM12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                  </svg>
+                  {isGoogleSubmitting ? 'Opening Google…' : 'Continue with Google'}
+                </button>
+              )}
+
+              {/* A newcomer has no passkey yet; it is offered after their first sign-in. */}
+              {!joining && (
+                <button
+                  type="button"
+                  onClick={handlePasskey}
+                  disabled={anyBusy}
+                  className={buttonClass('passkey')}
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+                  </svg>
+                  {isPasskeySubmitting ? 'Awaiting your device…' : 'Sign in with passkey'}
+                </button>
+              )}
+
+              {/* Email link: below the main buttons, opened on request. */}
+              {showEmail ? (
+                <div className="mt-3 flex flex-col gap-3">
+                  <label htmlFor="email" className="-mb-1">Email Address</label>
+                  <input
+                    id="email"
+                    type="email"
+                    autoComplete="email webauthn"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    placeholder="writer@thedark.com"
+                    required
+                    autoFocus
+                    className="field"
+                  />
+                  <Turnstile action="email_link" onToken={handleToken} onFail={handleWidgetFail} resetKey={captchaKey} />
+                  <button
+                    type="submit"
+                    className={buttonClass('email')}
+                    disabled={anyBusy || (!captchaToken && !widgetFailed)}
+                  >
+                    {isSubmitting ? 'Sending…' : joining ? 'Email me a link to join' : 'Email me a sign-in link'}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEmail(true)
+                    if (joining) noteJoinStep('method_chosen')
+                  }}
+                  disabled={anyBusy}
+                  className={buttonClass('email')}
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="1" />
+                    <path d="M3 7l9 6 9-6" />
+                  </svg>
+                  {joining ? 'Continue with email' : 'Sign in with email'}
+                </button>
+              )}
             </form>
 
-            <p className="text-center text-xs text-[var(--color-text-secondary)] mt-6 font-serif">
-              We use this once, to check you are old enough. It is not stored.
-            </p>
-            <p className="text-center text-xs font-serif mt-3">
-              <button
-                type="button"
-                onClick={() => setMode('signin')}
-                className={`${SWITCH_CLASS} text-[var(--color-text-secondary)] hover:text-[var(--color-ember)]`}
-              >
-                Already a member? Sign in
-              </button>
-            </p>
-          </div>
-        )}
-
-        {gate !== BLOCKED && (gate === PASSED || mode === 'signin') && (<>
-        <div className="mb-6 text-center">
-          {joining ? (
-            <h2 className="text-2xl font-serif mb-2">Join <em className="text-[var(--color-ember)] not-italic">Horror Writer</em></h2>
-          ) : (
-            <h2 className="text-2xl font-serif mb-2">Sign <em className="text-[var(--color-ember)] not-italic">in</em></h2>
-          )}
-          <p className="text-xs text-[var(--color-text-secondary)] font-serif">{joining ? 'Free, and no password needed.' : 'No password needed.'}</p>
-          {error   && <div className="text-[var(--color-ember)] text-xs mt-3 font-mono">{error}</div>}
-          {message && <div className="text-[var(--color-text-primary)] text-xs mt-3 font-mono">{message}</div>}
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div style={{ position: 'absolute', left: '-5000px' }} aria-hidden="true">
-            <input
-              type="text"
-              name="website_url_hp"
-              value={honeypot}
-              onChange={e => setHoneypot(e.target.value)}
-              tabIndex="-1"
-              autoComplete="off"
-            />
-          </div>
-
-          {enableGoogle && (
-            <button
-              type="button"
-              className="w-full bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 hover:bg-white cursor-pointer"
-              onClick={handleGoogleSignIn}
-              disabled={anyBusy}
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09zM12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23zM5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63zM12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-              </svg>
-              {isGoogleSubmitting ? 'Opening Google…' : 'Continue with Google'}
-            </button>
-          )}
-
-          {/* A newcomer has no passkey yet; it is offered after their first sign-in. */}
-          {!joining && (
-            <button
-              type="button"
-              onClick={handlePasskey}
-              disabled={anyBusy}
-              className="w-full border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 cursor-pointer hover:border-[var(--color-ember)]"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
-                </svg>
-              {isPasskeySubmitting ? 'Awaiting your device…' : 'Sign in with passkey'}
-            </button>
-          )}
-
-          {/* Email link: below the main buttons, opened on request. */}
-          {showEmail ? (
-            <div className="flex flex-col gap-2 border-t border-[var(--color-line)] pt-4">
-              <label htmlFor="email" className="text-xs font-mono text-[var(--color-text-secondary)]">Email Address</label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email webauthn"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="writer@thedark.com"
-                required
-                autoFocus
-                className="bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-              />
-              <Turnstile action="email_link" onToken={handleToken} onFail={handleWidgetFail} resetKey={captchaKey} />
-              <button
-                type="submit"
-                className="w-full border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 cursor-pointer hover:border-[var(--color-ember)] disabled:opacity-40 disabled:cursor-not-allowed"
-                disabled={anyBusy || (!captchaToken && !widgetFailed)}
-              >
-                {isSubmitting ? 'Sending…' : joining ? 'Email me a link to join' : 'Email me a sign-in link'}
-              </button>
-            </div>
-          ) : (
             <button
               type="button"
               onClick={() => {
-                setShowEmail(true)
-                if (joining) noteJoinStep('method_chosen')
+                setMode(joining ? 'signin' : 'signup')
+                if (!joining) noteJoinOpened()
               }}
-              disabled={anyBusy}
-              className="w-full min-h-11 border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 cursor-pointer hover:border-[var(--color-ember)]"
+              className={`${SWITCH_CLASS} mt-4 self-start`}
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="1" />
-                <path d="M3 7l9 6 9-6" />
-              </svg>
-              {joining ? 'Continue with email' : 'Sign in with email'}
+              {joining ? 'Already a member? Sign in' : 'New here? Create an account'}
             </button>
-          )}
-        </form>
 
-        <p className="text-center text-xs font-serif mt-4">
-          <button
-            type="button"
-            onClick={() => {
-              setMode(joining ? 'signin' : 'signup')
-              if (!joining) noteJoinOpened()
-            }}
-            className={`${SWITCH_CLASS} text-[var(--color-text-primary)] hover:text-[var(--color-ember)]`}
-          >
-            {joining ? 'Already a member? Sign in' : 'New here? Create an account'}
-          </button>
-        </p>
-
-        <p className="text-center text-xs text-[var(--color-text-secondary)] mt-6 font-serif">
-          By entering, you agree to the <a href="/rules/" className="underline hover:text-[var(--color-ember)]" onClick={onClose}>House Rules</a>. No algorithms, no ads.
-        </p>
-        </>)}
+            <p className="mt-4 text-xs text-[var(--color-ash)]">
+              By entering, you agree to the <a href="/rules/" className="link" onClick={onClose}>House Rules</a>. No algorithms, no ads.
+            </p>
+            </>)}
+          </div>
+        </div>
       </div>
     </div>
   )

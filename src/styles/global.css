@@ -90,6 +90,12 @@ main.shell {
   font-size: inherit;
 }
 
+.prose ul, .prose ol { margin-bottom: 1.65rem; padding-left: 1.4rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin-bottom: 0.4rem; line-height: 1.7; font-size: 1.125rem; }
+.prose li p { margin-bottom: 0.4rem; }
+
 /* Ensure no trailing margin on final paragraph */
 .prose-book p:last-child,
 .prose p:last-child {
@@ -285,6 +291,10 @@ a:hover {
   white-space: nowrap;
 }
 
+@media (max-width: 359px) {
+  .wordmark { font-size: 1.5rem; }
+}
+
 /* Buttons. .btn is the quiet one; add .btn-primary for the one thing the page
    wants you to do, .btn-danger for a choice that cannot be undone. Unlayered, so
    they beat bg-, text- and border- utilities placed beside them. */
@@ -361,7 +371,8 @@ a:hover {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .chip:hover { background: var(--color-raised); color: var(--color-bone); }
-.chip[aria-pressed='true'] { background: var(--color-bone); color: var(--color-void); }
+.chip[aria-pressed='true'],
+.chip[aria-selected='true'] { background: var(--color-bone); color: var(--color-void); }
 
 /* Form fields share one look: a darker well in the garnet. */
 .field {
@@ -489,7 +500,7 @@ a:hover {
 }
 
 .kindle-theme-sepia {
-  background-color: #F4EFEA !important;
+  background-color: #EBD8B7 !important;
   color: #2B231D !important;
 }
 .kindle-theme-sepia p,
@@ -504,7 +515,7 @@ a:hover {
   color: #5C4E43 !important;
 }
 .kindle-theme-sepia .kindle-hud {
-  background-color: rgba(244, 239, 234, 0.96) !important;
+  background-color: rgba(235, 216, 183, 0.96) !important;
   border-color: rgba(43, 35, 29, 0.12) !important;
   color: #5C4E43 !important;
 }
@@ -554,13 +565,13 @@ a:hover {
 
 /* Kindle Column Widths */
 .kindle-width-narrow {
-  max-width: 36rem !important;
+  max-width: 32rem !important;
 }
 .kindle-width-normal {
-  max-width: 44rem !important;
+  max-width: 38rem !important;
 }
 .kindle-width-wide {
-  max-width: 52rem !important;
+  max-width: 46rem !important;
 }
 
 /* Kindle Line Spacing */
@@ -584,6 +595,18 @@ a:hover {
   overflow-y: auto !important;
   margin: 0 !important;
   padding: 5rem 1.5rem 6rem 1.5rem !important;
+}
+
+.prose-book a,
+.prose a {
+  color: var(--color-ember);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.kindle-theme-sepia .prose-book a,
+.kindle-theme-paper .prose-book a {
+  color: #8E1226;
 }
 
 /* RTF Elements in Prose */

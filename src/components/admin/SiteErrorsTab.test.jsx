@@ -56,24 +56,25 @@ const standard = () => ({
 })
 
 const problemButton = (title) => screen.getByRole('button', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
+const summary = () => screen.findByTestId('errors-summary')
 const titles = () => screen.getAllByTestId('problem-title').map((el) => el.textContent)
 
 test('shows the summary and one line per problem, newest first', async () => {
   h.fetchSiteErrors.mockResolvedValue(standard())
   renderIt()
-  expect(await screen.findByText('3 problems · 2 members affected · 5 occurrences')).toBeInTheDocument()
+  expect(await summary()).toHaveTextContent('3 problems 2 members affected 5 occurrences')
   expect(titles()).toEqual([SERIES, SHOWN, CRASH])
   expect(problemButton(SERIES)).toHaveTextContent('2×')
   expect(problemButton(SERIES)).toHaveAttribute('aria-expanded', 'false')
-  expect(problemButton(SERIES)).toHaveTextContent('1 member · /my-stories/ · Android, Chrome')
-  expect(problemButton(SHOWN)).toHaveTextContent('1 member, 1 signed out · /help/ · iPhone, Safari')
-  expect(problemButton(CRASH)).toHaveTextContent('1 signed out · / · Android, Chrome')
+  expect(problemButton(SERIES)).toHaveTextContent('1 member/my-stories/Android, Chrome')
+  expect(problemButton(SHOWN)).toHaveTextContent('1 member, 1 signed out/help/iPhone, Safari')
+  expect(problemButton(CRASH)).toHaveTextContent('1 signed out/Android, Chrome')
 })
 
 test('singular words when there is one of each', async () => {
   h.fetchSiteErrors.mockResolvedValue({ rows: [row()], handles: { u1: 'writer' }, capped: false })
   renderIt()
-  expect(await screen.findByText('1 problem · 1 member affected · 1 occurrence')).toBeInTheDocument()
+  expect(await summary()).toHaveTextContent('1 problem 1 member affected 1 occurrence')
 })
 
 test('asks for 7 days first, and refetches when the window changes', async () => {
@@ -94,7 +95,7 @@ test('the kind filter narrows without refetching', async () => {
   await screen.findByText(/3 problems/)
   fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'shown' } })
   expect(titles()).toEqual([SHOWN])
-  expect(screen.getByText('1 problem · 1 member affected · 2 occurrences')).toBeInTheDocument()
+  expect(await summary()).toHaveTextContent('1 problem 1 member affected 2 occurrences')
   expect(h.fetchSiteErrors).toHaveBeenCalledTimes(1)
 })
 
@@ -106,7 +107,7 @@ test('the member filter lists the members in the log by handle, and narrows to o
   expect([...select.options].map((o) => o.textContent)).toEqual(['All members', '@reader', '@writer'])
   fireEvent.change(select, { target: { value: 'u2' } })
   expect(titles()).toEqual([SHOWN])
-  expect(screen.getByText('1 problem · 1 member affected · 1 occurrence')).toBeInTheDocument()
+  expect(await summary()).toHaveTextContent('1 problem 1 member affected 1 occurrence')
 })
 
 test('opening a problem shows its pages, devices, raw action, status and code, and its occurrences', async () => {
@@ -167,7 +168,7 @@ test('clicking a member opens their case file, and Back returns with the filters
 test('a member with no readable profile reads "a member" and still opens the case file', async () => {
   h.fetchSiteErrors.mockResolvedValue({ rows: [row({ user_id: 'gone' })], handles: {}, capped: false })
   renderIt()
-  await screen.findByText('1 problem · 1 member affected · 1 occurrence')
+  expect(await summary()).toHaveTextContent('1 problem 1 member affected 1 occurrence')
   expect([...screen.getByLabelText('Member').options].map((o) => o.textContent)).toEqual(['All members', 'a member'])
   fireEvent.click(problemButton(SERIES))
   fireEvent.click(screen.getByRole('button', { name: 'Open case file for a member' }))
@@ -205,14 +206,13 @@ test('a capped fetch says how many entries are shown, right under the summary', 
   h.fetchSiteErrors.mockResolvedValue({ rows: [row(), row()], handles: { u1: 'writer' }, capped: true, total: 2500 })
   renderIt()
   const notice = await screen.findByText('Showing the most recent 2 of 2500 entries in this window; older ones are not counted.')
-  const summary = screen.getByText(/1 problem ·/)
-  expect(summary.nextElementSibling).toBe(notice)
+  expect((await summary()).nextElementSibling).toBe(notice)
 })
 
 test('the cap notice stays when filters leave nothing', async () => {
   h.fetchSiteErrors.mockResolvedValue({ rows: [row()], handles: { u1: 'writer' }, capped: true, total: 2500 })
   renderIt()
-  await screen.findByText(/1 problem ·/)
+  await summary()
   fireEvent.change(screen.getByLabelText('Kind'), { target: { value: 'crash' } })
   expect(screen.getByText('Nothing matches those filters.')).toBeInTheDocument()
   expect(screen.getByText(/most recent 1 of 2500/)).toBeInTheDocument()
@@ -253,7 +253,7 @@ test('rows with no action, status, code, url, user agent or stack render without
   })
   renderIt()
   await screen.findByText(/1 problem/)
-  expect(problemButton('Page crashed: old crash')).toHaveTextContent('1 signed out · unknown page · Unknown device')
+  expect(problemButton('Page crashed: old crash')).toHaveTextContent('1 signed outunknown pageUnknown device')
   fireEvent.click(problemButton('Page crashed: old crash'))
   expect(screen.getByTestId('problem-detail')).toHaveTextContent('unknown page (1)')
   expect(screen.queryByText('Stack trace')).toBeNull()
@@ -293,7 +293,7 @@ test('a member in the URL starts the filter on them and the window on 90 days', 
   window.history.pushState({}, '', '/admin/?tab=errors&member=u2')
   h.fetchSiteErrors.mockResolvedValue(standard())
   renderIt()
-  await screen.findByText(/1 problem ·/)
+  await summary()
   expect(h.fetchSiteErrors.mock.calls[0][0]).toBe(2160)
   expect(screen.getByLabelText('Time window')).toHaveValue('90d')
   expect(screen.getByLabelText('Member')).toHaveValue('u2')

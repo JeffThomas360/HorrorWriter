@@ -17,7 +17,7 @@ export default function LazyMarkdownEditor(props) {
           rows={rows}
           disabled={disabled}
           aria-label={placeholder}
-          className="block w-full resize-y border border-[var(--color-line)] bg-transparent px-4 py-4 text-[var(--color-text-primary)] font-serif text-base leading-relaxed focus:outline-none"
+          className="field block resize-y"
         />
       }
     >

@@ -72,7 +72,7 @@ export default function AuditTab() {
   }, [entries, actionFilter, query])
 
   if (isLoading) {
-    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the log…</p>
+    return <p className="text-[var(--color-ash)] animate-pulse">Reading the log…</p>
   }
 
   if (error) {
@@ -80,7 +80,7 @@ export default function AuditTab() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
         <input
           type="search"
@@ -88,13 +88,13 @@ export default function AuditTab() {
           placeholder="Search actor, reason, target…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="card-surface px-3 py-2 text-sm border border-[var(--color-line-hi)] focus:border-[var(--color-bone)] outline-none flex-1 min-w-[12rem]"
+          className="field flex-1 min-w-[14rem]"
         />
         <select
           aria-label="Filter by action type"
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="card-surface px-3 py-2 text-xs font-mono border border-[var(--color-line-hi)] cursor-pointer"
+          className="field w-auto! max-w-full cursor-pointer"
         >
           <option value="all">All actions</option>
           {actionTypes.map((a) => <option key={a} value={a}>{a.replace(/_/g, ' ')}</option>)}
@@ -102,34 +102,34 @@ export default function AuditTab() {
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-[var(--color-ash)] italic font-serif py-6 text-center">
+        <p className="py-6 text-sm text-[var(--color-ash)]">
           {entries.length === 0 ? 'No recorded actions yet.' : 'Nothing matches that filter.'}
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="divide-y divide-[var(--color-line)]">
           {rows.map((a) => {
             const href = contentHref(a.target_type, a.target_id)
             return (
-              <li key={a.id} className="card-surface flex flex-wrap items-baseline gap-x-2 gap-y-1 px-3 py-2 text-sm">
-                <span className="font-mono text-xs text-[var(--color-ash)]">{new Date(a.created_at).toLocaleString()}</span>
+              <li key={a.id} className="grid gap-x-6 gap-y-1 py-3 text-sm md:grid-cols-[13rem_1fr]">
+                <span className="text-xs leading-relaxed tabular-nums text-[var(--color-ash)]">{new Date(a.created_at).toLocaleString()}</span>
                 <span className="text-[var(--color-bone)]">
                   <span className="text-[var(--color-upside)]">@{a.profiles?.handle || 'system'}</span>{' '}
                   {ACTION_LABEL[a.action] || a.action.replace(/_/g, ' ')}{' '}
                   {a.target_user?.handle ? (
-                    <span className="font-mono text-xs text-[var(--color-bone)]">@{a.target_user.handle}</span>
+                    <span>@{a.target_user.handle}</span>
                   ) : a.target_type ? (
-                    <span className="font-mono text-xs text-[var(--color-ash)]">{a.target_type}</span>
+                    <span className="text-[var(--color-ash)]">{a.target_type}</span>
                   ) : null}
-                  {href && <a href={href} className="underline ml-1 hover:text-[var(--color-ember)]">view</a>}
+                  {href && <a href={href} className="link ml-2">view</a>}
                 </span>
-                {a.reason && <span className="basis-full text-xs text-[var(--color-ash)] italic">— {a.reason}</span>}
+                {a.reason && <span className="md:col-start-2 text-xs text-[var(--color-ash)]">{a.reason}</span>}
               </li>
             )
           })}
         </ul>
       )}
 
-      <p className="text-xs text-[var(--color-ash)] font-mono">
+      <p className="text-xs tabular-nums text-[var(--color-ash)]">
         Showing {rows.length} of {entries.length} most recent{entries.length >= LIMIT ? ` (capped at ${LIMIT})` : ''}.
       </p>
     </div>

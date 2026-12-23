@@ -38,7 +38,7 @@ test.describe('Profile Editor Flows', () => {
     await page.goto('/profile');
 
     // Verify title
-    await expect(page.locator('h2.title')).toContainText('Edit profile');
+    await expect(page.locator('h1.title')).toContainText('Edit profile');
 
     // Verify input fields are pre-populated with mock profile data
     await expect(page.locator('input[value="testwriter"]')).toBeVisible();

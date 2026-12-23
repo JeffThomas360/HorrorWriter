@@ -2,9 +2,6 @@ import { useEffect, useState } from 'react'
 import { loadSealModules } from '../lib/sealLoader'
 import { keepStory, deleteStoryForever } from '../lib/storyKeep'
 
-const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
-const SMALL_BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
-const DANGER_BTN = 'btn btn-danger disabled:opacity-40 cursor-pointer'
 const COPY_FAILED = 'Copy failed — select the code and copy it'
 
 /** Keep it: a fresh recovery code, a "saved it" tick, then the story is locked away. */
@@ -64,44 +61,44 @@ function KeepStory({ book, code, onCode, onBack, onKept }) {
   const what = n > 0 ? `“${book.title}” and its ${n} ${n === 1 ? 'critique leave' : 'critiques leave'}` : `“${book.title}” leaves`
 
   return (
-    <div role="alertdialog" aria-label="Keep this story" className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-      <p className="font-serif text-sm text-[var(--color-text-primary)]">
+    <div role="alertdialog" aria-label="Keep this story" className="flex flex-col gap-4 rounded-md bg-[var(--color-raised)] p-5">
+      <p>
         {what} the Library and {n === 0 ? 'is' : 'are'} locked with the recovery code below.
         Nobody can open {n === 0 ? 'it' : 'them'} without it, including us. Restore any time from your profile and it all returns.
       </p>
-      <p className="font-serif text-sm font-bold text-[var(--color-ember)]">
+      <p className="font-semibold text-[var(--color-ember)]">
         Lose this code and the story is gone for good. We can&rsquo;t reset it.
       </p>
       {code ? (
-        <code aria-label="Your recovery code" className="block bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm break-all font-mono text-[var(--color-text-primary)]">
+        <code aria-label="Your recovery code" className="field block break-all font-['IBM_Plex_Mono',monospace]!">
           {code}
         </code>
       ) : (
-        !error && <p role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">Preparing your code…</p>
+        !error && <p role="status" className="text-[var(--color-ash)]">Preparing your code…</p>
       )}
       {code && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" disabled={busy} onClick={copyCode} className={SMALL_BTN}>Copy</button>
-          <button type="button" disabled={busy} onClick={downloadCode} className={SMALL_BTN}>Download</button>
-          {copyStatus && <span role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">{copyStatus}</span>}
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" disabled={busy} onClick={copyCode} className="btn">Copy</button>
+          <button type="button" disabled={busy} onClick={downloadCode} className="btn">Download</button>
+          {copyStatus && <span role="status" className="text-[var(--color-ash)]">{copyStatus}</span>}
         </div>
       )}
-      <label className="flex items-start gap-2 font-serif text-sm text-[var(--color-text-primary)] cursor-pointer">
+      <label className="flex min-h-10 items-start gap-3 cursor-pointer">
         <input
           type="checkbox"
           checked={saved}
           disabled={!code || busy}
           onChange={(e) => setSaved(e.target.checked)}
-          className="mt-1 h-4 w-4 accent-[var(--color-upside)]"
+          className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-ember)]"
         />
         <span>I&rsquo;ve saved my recovery code. Without it, this story can&rsquo;t be brought back.</span>
       </label>
-      {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
-      <div className="flex items-center gap-2">
-        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn disabled:opacity-40 cursor-pointer">
+      {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn btn-primary">
           {busy ? 'Locking it away…' : 'Lock it away'}
         </button>
-        <button type="button" disabled={busy} onClick={onBack} className={LINK}>Back</button>
+        <button type="button" disabled={busy} onClick={onBack} className="btn">Back</button>
       </div>
     </div>
   )
@@ -131,13 +128,13 @@ export default function StoryRemoveControl({ book, onRemoved, onCancel }) {
 
   if (mode === 'kept') {
     return (
-      <div role="status" className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-        <p className="font-serif text-sm text-[var(--color-text-primary)]">
+      <div role="status" className="flex flex-col gap-4 rounded-md bg-[var(--color-raised)] p-5">
+        <p>
           Kept. &ldquo;{book.title}&rdquo; is locked away and has left the Library. Restore it any time from{' '}
-          <a href="/profile/#kept-stories" className="underline">your profile</a> with your recovery code.
+          <a href="/profile/#kept-stories" className="link">your profile</a> with your recovery code.
         </p>
         <div>
-          <button type="button" onClick={() => onRemoved?.('kept')} className="btn cursor-pointer">Done</button>
+          <button type="button" onClick={() => onRemoved?.('kept')} className="btn">Done</button>
         </div>
       </div>
     )
@@ -149,23 +146,23 @@ export default function StoryRemoveControl({ book, onRemoved, onCancel }) {
 
   const n = book.comments_count || 0
   return (
-    <div role="alertdialog" aria-label={`Remove ${book.title}`} className="flex flex-col gap-3 border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
-      <p className="font-serif text-sm text-[var(--color-text-primary)]">
+    <div role="alertdialog" aria-label={`Remove ${book.title}`} className="flex flex-col gap-4 rounded-md bg-[var(--color-raised)] p-5">
+      <p>
         Remove &ldquo;{book.title}&rdquo;{n > 0 ? ` and its ${n} ${n === 1 ? 'critique' : 'critiques'}` : ''} from the Library?
       </p>
-      <ul className="font-serif text-sm text-[var(--color-text-secondary)] flex flex-col gap-1 list-disc list-inside">
-        <li><strong className="text-[var(--color-text-primary)]">Delete forever</strong>: gone for good. Nobody can bring it back, including us.</li>
-        <li><strong className="text-[var(--color-text-primary)]">Keep it</strong>: locked away with a code only you hold. Bring it back whenever you like.</li>
+      <ul className="flex list-disc flex-col gap-1 pl-5">
+        <li><strong>Delete forever</strong>: gone for good. Nobody can bring it back, including us.</li>
+        <li><strong>Keep it</strong>: locked away with a code only you hold. Bring it back whenever you like.</li>
       </ul>
-      {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy} onClick={removeForever} className={DANGER_BTN}>
+      {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={busy} onClick={removeForever} className="btn btn-danger">
           {busy ? 'Deleting…' : 'Delete forever'}
         </button>
-        <button type="button" disabled={busy} onClick={() => setMode('keep')} className="btn disabled:opacity-40 cursor-pointer">
+        <button type="button" disabled={busy} onClick={() => setMode('keep')} className="btn">
           Keep it
         </button>
-        <button type="button" disabled={busy} onClick={onCancel} className={LINK}>Cancel</button>
+        <button type="button" disabled={busy} onClick={onCancel} className="btn">Cancel</button>
       </div>
     </div>
   )

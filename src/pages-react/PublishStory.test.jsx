@@ -175,7 +175,7 @@ test('a restored draft carries its counts on as a new sitting', async () => {
     savedAt: new Date().toISOString(),
   }))
   render(<PublishStory />)
-  fireEvent.click(await screen.findByRole('button', { name: 'Restore Draft' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore draft' }))
   await screen.findByDisplayValue('The Lighthouse')
 
   publish()

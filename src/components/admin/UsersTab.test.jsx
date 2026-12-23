@@ -57,7 +57,7 @@ test('a member with no submissions reads as zeros, not blanks', async () => {
   expect(counts).toEqual(['0', '0', '0', '0', '0'])
 })
 
-test('a count with something hidden or in screening turns red and says what', async () => {
+test('a count with something hidden or in screening is marked and says what', async () => {
   h.fetchAllUsers.mockResolvedValue([member('writer', {
     story: { total: 3, hidden: 1, screening: 0 },
     critique: { total: 4, hidden: 0, screening: 0 },
@@ -96,7 +96,7 @@ test('a permanent ban reads Banned, not "Suspended" until 2099', async () => {
 test('a timed suspension still shows its end date', async () => {
   h.fetchAllUsers.mockResolvedValue([user('timed', new Date(Date.now() + 86400000).toISOString())])
   renderIt()
-  expect(await screen.findByText(/^Suspended → /)).toBeInTheDocument()
+  expect(await screen.findByText(/^Suspended until /)).toBeInTheDocument()
 })
 
 test('coming back from a case file reloads the directory, so a new sanction shows', async () => {
@@ -111,7 +111,8 @@ test('coming back from a case file reloads the directory, so a new sanction show
 test('shows the roll-up above the directory', async () => {
   h.fetchAllUsers.mockResolvedValue([member('writer', {})])
   renderIt()
-  const line = await screen.findByText('11 members · 3 wrote · 1 got a response · 2 came back')
+  const line = await screen.findByTestId('member-funnel')
+  expect(line).toHaveTextContent('11 members 3 wrote 1 got a response 2 came back')
   const search = screen.getByRole('searchbox', { name: 'Search the user directory' })
   // Above, in document order.
   expect(line.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -122,7 +123,7 @@ test('one member reads "1 member"', async () => {
   h.fetchMemberFunnel.mockResolvedValue({ members: 1, wrote: 1, got_response: 0, came_back: 0 })
   h.fetchAllUsers.mockResolvedValue([member('writer', {})])
   renderIt()
-  expect(await screen.findByText('1 member · 1 wrote · 0 got a response · 0 came back')).toBeInTheDocument()
+  expect(await screen.findByTestId('member-funnel')).toHaveTextContent('1 member 1 wrote 0 got a response 0 came back')
 })
 
 test('a failed roll-up leaves the directory showing, with no error', async () => {
@@ -131,7 +132,7 @@ test('a failed roll-up leaves the directory showing, with no error', async () =>
   renderIt()
   await screen.findByText('@writer')
   await waitFor(() => expect(h.fetchMemberFunnel).toHaveBeenCalled())
-  expect(screen.queryByText(/wrote ·/)).toBeNull()
+  expect(screen.queryByTestId('member-funnel')).toBeNull()
   expect(screen.queryByText(/denied/)).toBeNull()
 })
 

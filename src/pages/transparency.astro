@@ -2,6 +2,7 @@
 export const prerender = false; // Render server-side at request time
 
 import MainLayout from '../layouts/MainLayout.astro';
+import Masthead from '../components/Masthead.astro';
 import { supabase } from '../supabaseClient';
 import { isPlaywrightTest } from '../lib/testMode';
 
@@ -31,54 +32,55 @@ try {
 } catch (e) {
   error = e instanceof Error ? e.message : String(e);
 }
+
+// "hide_content" as a person would write it: "Hide content".
+const plain = (word) => {
+  const text = String(word ?? '').replace(/_/g, ' ').toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 ---
 
 <MainLayout title="Transparency Log | Horror Writer" description="A public, read-only ledger of moderation actions on Horror Writer — what was actioned, why, and by which role.">
-  <div class="prose-book mt-8">
-    <span class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4">
-      Community
-    </span>
-    <h1 class="text-4xl font-serif font-black mb-6">Transparency <em class="italic text-[var(--color-ember)] font-serif">Log</em> — Public Moderation Ledger</h1>
-    <p class="text-sm text-[var(--color-text-secondary)] font-serif leading-relaxed mb-8">
-      A read-only feed of recent moderator actions to ensure accountability. 
+  <Masthead art="prison" title="Transparency Log" lede="A read-only feed of recent moderator actions to ensure accountability." />
+
+  <div class="max-w-3xl pb-12">
+    <p class="mb-10">
       Exact user handles and specific content payloads are redacted to prevent amplifying bad behavior.
       The reasons for bans and suspensions are not published here.
     </p>
 
     {error && (
-      <div class="vintage-card border-[var(--color-blood)] text-[var(--color-ember)] text-xs font-mono mb-6">
+      <div class="card-error rounded-md px-5 py-4 mb-8">
         Error loading logs: {error}
       </div>
     )}
 
     {logs.length === 0 && !error ? (
-      <p class="font-serif italic text-xs text-[var(--color-text-secondary)] text-center py-12">
-        No recent moderation actions recorded.
-      </p>
+      <p class="text-lg text-[var(--color-ash)]">No recent moderation actions recorded.</p>
     ) : (
-      <div class="flex flex-col gap-4">
+      <ul>
         {logs.map((log) => (
-          <div class="vintage-card py-4 px-5 text-xs flex flex-col gap-2 font-mono">
-            <div class="flex justify-between items-center text-xs text-[var(--color-text-secondary)]">
-              <span class="text-[var(--color-text-primary)] font-bold">
-                [{log.actor_role?.toUpperCase() || 'AUTOMOD'}]
-              </span>
-              <span>
-                {new Date(log.created_at).toLocaleString()}
-              </span>
+          <li class="border-t border-[var(--color-line)] py-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6">
+              <p class="text-xl font-semibold">{plain(log.action)}{log.target_type && ` on ${plain(log.target_type).toLowerCase()}`}</p>
+              <span class="text-xs text-[var(--color-ash)]">{new Date(log.created_at).toLocaleString()}</span>
             </div>
-            <div class="text-[var(--color-text-primary)]">
-              <span class="text-[var(--color-text-secondary)] mr-1 font-bold">Action:</span> 
-              {log.action.toUpperCase()} on {log.target_type.toUpperCase()}
-            </div>
-            {log.reason && (
-              <div class="text-[var(--color-text-secondary)] italic border-l border-[var(--color-line)] pl-3 py-0.5 mt-1">
-                Reason: {log.reason}
-              </div>
-            )}
-          </div>
+            <p class="text-[var(--color-ash)]">By {plain(log.actor_role || 'automod')}</p>
+            {log.reason && <p class="mt-2">Reason: {log.reason}</p>}
+          </li>
         ))}
-      </div>
+      </ul>
     )}
   </div>
 </MainLayout>
+
+<style>
+  /* "Transparency" is one long word: on a phone it cannot share a row with the picture,
+     so the picture drops below it. */
+  @media (max-width: 639px) {
+    :global(main .masthead-plate .masthead-inner) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    :global(main .masthead-plate .masthead-text) { padding-bottom: 1.5rem; }
+    :global(main .masthead-plate h1.title) { font-size: min(3.5rem, 15vw); }
+    :global(main .masthead-plate .masthead-arch) { justify-self: end; }
+  }
+</style>

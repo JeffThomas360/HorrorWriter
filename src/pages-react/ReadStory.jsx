@@ -11,7 +11,7 @@ import CritiqueSignalBadge from '../components/CritiqueSignalBadge'
 import { withProviders } from '../components/Providers'
 import InlineModControls from '../components/mod/InlineModControls'
 import MarkdownEditor from '../components/LazyMarkdownEditor'
-import StoryMarkdown from '../components/StoryMarkdown'
+import StoryMarkdown, { dropCapClass } from '../components/StoryMarkdown'
 import KindleReader, { useKindlePrefs } from '../components/KindleReader'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -21,6 +21,7 @@ import { isMissingRow } from '../lib/loadFailure'
 import { fetchStorySeriesContext } from '../lib/series'
 import SeriesContextBar from '../components/SeriesContextBar'
 import SeriesSidebar from '../components/SeriesSidebar'
+import TitlePage from '../components/TitlePage'
 import { readMinutes } from '../lib/readMinutes'
 import { isStoryOwner, copyrightNotice, authorLabel, isTombstone, TOMBSTONE_TEXT, isArchive, storyAuthorLabel, storyKeyColumn, storyUrlKey } from '../lib/storyHelpers'
 import { storyPath } from '../lib/urls'
@@ -28,7 +29,7 @@ import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
 import { noteStep } from '../lib/steps'
 
-const AV_COLORS = ['', 'av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6']
+const QUIET_BTN = 'min-h-10 rounded-full px-3 text-[var(--color-ash)] hover:text-[var(--color-ember)] cursor-pointer disabled:opacity-50'
 
 const CRITIQUE_FOCUS_LABELS = {
   hook: 'First 250 Words / Hook',
@@ -57,7 +58,7 @@ function timeAgo(dateString) {
 function readingTime(text) {
   const mins = readMinutes(text)
   if (mins == null) return null
-  return mins === 1 ? '~1 min read' : `~${mins} min read`
+  return `${mins} min read`
 }
 
 function ReadStory({ id, initialBook }) {
@@ -213,14 +214,14 @@ function ReadStory({ id, initialBook }) {
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center min-h-[40vh]">
-      <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Opening the story…</p>
+      <p className="text-[var(--color-ash)] animate-pulse">Opening the story…</p>
     </div>
   )
   if (notFound) return (
-    <div className="vintage-card text-center py-12 border-[var(--color-blood)]">
-      <p className="font-mono text-xs text-[var(--color-ember)] mb-4">Not found</p>
-      <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">Story not found in the archives.</p>
-      <a href="/library/" className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors">Back to Library</a>
+    <div className="max-w-xl py-16">
+      <h1 className="title mb-5">Not found</h1>
+      <p className="text-xl mb-8">Story not found in the archives.</p>
+      <a href="/library/" className="btn">Back to the Library</a>
     </div>
   )
   if (!book) return (
@@ -240,6 +241,9 @@ function ReadStory({ id, initialBook }) {
   const nextSeriesPart = seriesContext && seriesContext.currentIndex < seriesContext.allBooks.length - 1
     ? seriesContext.allBooks[seriesContext.currentIndex + 1]
     : null
+  const tombstone = isTombstone(book)
+  const title = tombstone ? TOMBSTONE_TEXT : book.title
+  const dropCap = dropCapClass(book.content)
 
   if (isKindleMode) {
     return (
@@ -247,17 +251,17 @@ function ReadStory({ id, initialBook }) {
         prefs={kindle}
         onExit={() => setIsKindleMode(false)}
         onNext={nextSeriesPart ? () => { window.location.href = `/library/read/${nextSeriesPart.id}/` } : undefined}
-        nextLabel={nextSeriesPart ? `Next: Part ${seriesContext.currentIndex + 2} →` : undefined}
-        hudTitle={isTombstone(book) ? TOMBSTONE_TEXT : book?.title}
-        eyebrow={isTombstone(book) ? null : `A story by ${storyAuthorLabel(book)}`}
-        title={isTombstone(book) ? TOMBSTONE_TEXT : book?.title}
-        lede={isTombstone(book) ? null : book?.lede}
-        endNote={isTombstone(book) ? null : <p className="mb-4 not-italic font-mono text-xs">{copyrightNotice(book)}</p>}
-        exitLabel="Exit Focus Mode & Return to Discussions"
+        nextLabel={nextSeriesPart ? `Next: part ${seriesContext.currentIndex + 2}` : undefined}
+        hudTitle={title}
+        eyebrow={tombstone ? null : `A story by ${storyAuthorLabel(book)}`}
+        title={title}
+        lede={tombstone ? null : book?.lede}
+        endNote={tombstone ? null : <p>{copyrightNotice(book)}</p>}
+        exitLabel="Exit focus mode and return to discussions"
         footerLeft={storyAuthorLabel(book)}
         wordCount={book?.content?.trim().split(/\s+/).length || 0}
       >
-        {isTombstone(book) ? null : <StoryMarkdown content={book?.content} />}
+        {tombstone ? null : <div className={dropCap}><StoryMarkdown content={book?.content} /></div>}
       </KindleReader>
     )
   }
@@ -265,283 +269,218 @@ function ReadStory({ id, initialBook }) {
   return (
     <>
       {seriesContext && (
-        <>
-          <SeriesContextBar
-            seriesContext={seriesContext}
-            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-            isMobile={isMobile}
-          />
-          {!isMobile && <SeriesSidebar seriesContext={seriesContext} isOpen={true} onClose={() => {}} isMobile={false} />}
-          {isMobile && <SeriesSidebar seriesContext={seriesContext} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} isMobile={true} />}
-        </>
+        <SeriesContextBar
+          seriesContext={seriesContext}
+          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          isMobile={isMobile}
+        />
       )}
 
-      <div style={{
-        marginTop: seriesContext ? '60px' : '0',
-        marginRight: seriesContext && !isMobile ? '280px' : '0',
-        maxWidth: '100%',
-        boxSizing: 'border-box',
-        paddingLeft: '1rem',
-        paddingRight: '1rem'
-      }}>
-        <div className="mt-8">
-          {isArchive(book) && (
-            <div className="mb-8 p-4 border border-[var(--color-upside)]/50 bg-[var(--color-upside)]/10 font-mono text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
-              <div className="flex items-center gap-2.5 text-[var(--color-upside)]">
-                <div>
-                  <strong>Public Domain Classic</strong>
-                  <p className="text-xs text-[var(--color-text-secondary)] font-serif italic mt-0.5">
-                    A public-domain horror masterwork, not a member submission. Critique it like any other story.
-                  </p>
-                </div>
-              </div>
-              <span className="shrink-0 px-2 py-0.5 border border-[var(--color-upside)] text-xs font-bold text-[var(--color-upside)]">
-                Archive Tape
-              </span>
-            </div>
-          )}
-
-          {/* Title & Author Info */}
-          <div className="border-b border-[var(--color-line)] pb-8 mb-12 text-center">
-        <div className="flex justify-center items-center gap-4 flex-wrap text-xs font-mono text-[var(--color-text-secondary)] mb-4">
+      <TitlePage title={title} book={tombstone ? undefined : book} className={seriesContext ? '' : '-mt-8'}>
+        {!tombstone && book.lede && (
+          <p className="mt-6 max-w-[34rem] text-xl leading-normal lg:text-[1.375rem]">{book.lede}</p>
+        )}
+        <p className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-[var(--color-ash)]">
           <span>
             A story by{' '}
-            {book?.profiles?.handle ? (
-              <a
-                href={`/u/${book.profiles.handle}/`}
-                className="text-[var(--color-text-primary)] hover:text-[var(--color-ember)] underline transition-colors"
-              >
-                {storyAuthorLabel(book)}
-              </a>
+            {book.profiles?.handle ? (
+              <a href={`/u/${book.profiles.handle}/`} className="link">{storyAuthorLabel(book)}</a>
             ) : (
-              storyAuthorLabel(book)
+              <span className="text-[var(--color-bone)]">{storyAuthorLabel(book)}</span>
             )}
           </span>
-          <button 
-            onClick={() => setReportTarget({ type: 'story', id: book.id })} 
-            className="text-xs border border-[var(--color-line)] hover:border-[var(--color-blood)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-ember)] cursor-pointer"
-          >
-            Report
-          </button>
-          {isOwner && (
-            <a 
-              href={`/library/edit/${book.id}/`}
-              className="text-xs border border-[var(--color-line)] hover:border-[var(--color-bone)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-bone)] transition-colors"
+          {rtLabel && <span>{rtLabel}</span>}
+          {!isArchive(book) && (book.badge || book.is_example) && <span>{book.badge || 'Example story'}</span>}
+        </p>
+        {isArchive(book) && (
+          <p className="mt-3 max-w-[34rem] text-[var(--color-upside)]">
+            A public-domain horror masterwork, not a member submission. Critique it like any other story.
+          </p>
+        )}
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          {!tombstone && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsKindleMode(true)
+              }}
+              className="btn"
+              title="Open full distraction-free Focus mode"
             >
-              Edit Story
-            </a>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+              </svg>
+              Focus mode
+            </button>
           )}
-          {book && session?.user?.id && book.author_id && !isOwner && (
+          {isOwner && <a href={`/library/edit/${book.id}/`} className="btn">Edit story</a>}
+          {session?.user?.id && book.author_id && !isOwner && (
             <>
               <FollowButton targetProfileId={book.author_id} />
               <BlockButton targetUserId={book.author_id} targetHandle={book?.profiles?.handle} />
             </>
           )}
+          <button type="button" onClick={() => setReportTarget({ type: 'story', id: book.id })} className={QUIET_BTN}>
+            Report
+          </button>
           {isOwner && book.mod_status !== 'live' && (
             <AppealButton modActionId={book.id} targetType="story" />
           )}
-          {book && <InlineModControls targetType="story" targetId={book.id} currentStatus={book.mod_status} authorId={book.author_id} />}
+          <InlineModControls targetType="story" targetId={book.id} currentStatus={book.mod_status} authorId={book.author_id} />
         </div>
-        <h1 className="title text-3xl md:text-5xl font-serif font-black tracking-tight text-[var(--color-text-primary)] mb-6 max-w-3xl mx-auto leading-tight">
-          {isTombstone(book) ? TOMBSTONE_TEXT : book?.title}
-        </h1>
-        {!isTombstone(book) && book?.lede && (
-          <p className="text-base font-serif italic text-[var(--color-text-secondary)] max-w-xl mx-auto mb-6 leading-relaxed">
-            {book.lede}
-          </p>
-        )}
-        <div className="flex gap-2 justify-center items-center flex-wrap mt-4">
-          {(book?.badge || book?.is_example) && (
-            <span className="font-mono text-xs font-bold bg-[var(--color-ember)] text-[var(--color-bone)] px-2.5 py-1 shadow-sm">
-              {book.badge || 'Example story'}
-            </span>
-          )}
-          {rtLabel && (
-            <span className="font-mono text-xs border border-[var(--color-line)] text-[var(--color-text-secondary)] px-2.5 py-1">
-              {rtLabel}
-            </span>
-          )}
-        </div>
-      </div>
+      </TitlePage>
 
-      {/* Reading Typesetting & Layout Controls */}
-      <div className="max-w-[44rem] mx-auto mb-8 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--color-line)] py-2.5 font-mono text-xs text-[var(--color-text-secondary)] select-none">
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={() => {
-              setIsKindleMode(true)
-            }}
-            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--color-blood)] hover:bg-[var(--color-blood)]/80 text-[var(--color-bone)] font-bold text-xs transition-colors cursor-pointer shadow-sm"
-            title="Open full distraction-free Focus mode"
-          >
-            <span className="text-sm">⛶</span>
-            <span>Focus Mode</span>
-          </button>
-
-          <span className="text-[var(--color-line)] hidden sm:inline">|</span>
-
-          <span className="text-xs text-[var(--color-text-secondary)]">Format:</span>
-          <button
-            type="button"
-            onClick={() => kindle.setFormat('modern')}
-            className={`px-2 py-0.5 border text-xs cursor-pointer transition-colors ${
-              kindle.format === 'modern'
-                ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]'
-                : 'border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)]'
-            }`}
-          >
-            ¶ Modern
-          </button>
-          <button
-            type="button"
-            onClick={() => kindle.setFormat('novel')}
-            className={`px-2 py-0.5 border text-xs cursor-pointer transition-colors ${
-              kindle.format === 'novel'
-                ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]'
-                : 'border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)]'
-            }`}
-          >
-            📖 Novel
-          </button>
-        </div>
-
-        {/* Size Quick Toggle */}
-        <div className="flex items-center gap-1">
-          <span className="text-xs text-[var(--color-text-secondary)] mr-0.5">Size:</span>
-          {[16, 18, 20, 22].map((sz, idx) => {
-            const labels = ['A-', 'A', 'A+', 'A++']
-            return (
-              <button
-                key={sz}
-                type="button"
-                onClick={() => kindle.update('size', sz)}
-                className={`px-1.5 py-0.5 border cursor-pointer font-serif text-xs ${
-                  kindle.size === sz
-                    ? 'border-[var(--color-ember)] text-[var(--color-ember)] font-bold'
-                    : 'border-[var(--color-line)] hover:border-[var(--color-ember)]'
-                }`}
-                title={`${sz}px font size`}
-              >
-                {labels[idx]}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {!isTombstone(book) && (
-        <>
-          {/* Story Content Block */}
-          <article
-            className={`prose-book prose prose-invert font-serif leading-relaxed text-[var(--color-text-primary)] mb-12 kindle-font-${kindle.font} kindle-leading-${kindle.spacing} ${
-              kindle.format === 'novel' ? 'format-novel' : ''
-            }`}
-            style={{ fontSize: `${kindle.size}px` }}
-          >
-            <StoryMarkdown content={book?.content} />
-          </article>
-
-          {/* Inline Series Part Navigation at the end of the story */}
-          {seriesContext && (prevSeriesPart || nextSeriesPart) && (
-            <nav
-              aria-label="Series part navigation"
-              className="max-w-2xl mx-auto mb-10 p-4 border border-[var(--color-line)] bg-[var(--color-surface)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 font-mono text-xs"
-            >
-              {prevSeriesPart ? (
-                <a
-                  href={`/library/read/${prevSeriesPart.id}/`}
-                  className="border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3.5 py-2 text-[var(--color-bone)] transition-colors truncate"
-                >
-                  ← Part {seriesContext.currentIndex}: {prevSeriesPart.title}
-                </a>
-              ) : <span />}
-              {nextSeriesPart && (
-                <a
-                  href={`/library/read/${nextSeriesPart.id}/`}
-                  className="border border-[var(--color-upside)] text-[var(--color-upside)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] px-4 py-2 font-bold transition-colors text-right truncate"
-                >
-                  Next in Series · Part {seriesContext.currentIndex + 2}: {nextSeriesPart.title} →
-                </a>
-              )}
-            </nav>
-          )}
-
-          {/* Authors keep all rights (House Rules, rule 1); archive classics say public domain. */}
-          <p className="max-w-2xl mx-auto mb-8 text-center font-mono text-xs text-[var(--color-text-secondary)]">
-            {copyrightNotice(book)}{' '}
-            {!isArchive(book) && (
-              <a href="/rules/#house-rules" className="underline hover:text-[var(--color-ember)]">Creator ownership</a>
-            )}
-          </p>
-
-          {/* Share Bar */}
-          <div className="max-w-2xl mx-auto border-t border-[var(--color-line)] pt-8">
-            <ShareBar path={storyPath(storyUrlKey(book))} title={`${book.title} by ${storyAuthorLabel(book)}`} />
-          </div>
-        </>
+      {seriesContext && isMobile && (
+        <SeriesSidebar seriesContext={seriesContext} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} isMobile={true} />
       )}
 
-      {/* Critiques Section */}
-      <div className="max-w-2xl mx-auto border-t border-[var(--color-line)] pt-12 mt-16">
-        <h3 className="font-serif font-black text-xl text-[var(--color-text-primary)] mb-8">
-          Critiques &amp; Responses <span className="font-mono text-sm text-[var(--color-text-secondary)] font-normal ml-1">({comments.length})</span>
-        </h3>
+      <div className={seriesContext && !isMobile ? 'grid grid-cols-[minmax(0,1fr)_16rem] items-start gap-12' : ''}>
+        <div className="mx-auto w-full max-w-[38rem]">
+          {!tombstone && (
+            <>
+              <div className="mt-8 mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-xs text-[var(--color-ash)] select-none">
+                <div className="flex items-center gap-2">
+                  <span className="mr-1">Paragraphs</span>
+                  <button type="button" aria-pressed={kindle.format === 'modern'} onClick={() => kindle.setFormat('modern')} className="chip">
+                    Modern
+                  </button>
+                  <button type="button" aria-pressed={kindle.format === 'novel'} onClick={() => kindle.setFormat('novel')} className="chip">
+                    Novel
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="mr-1.5">Text size</span>
+                  {[16, 18, 20, 22].map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      aria-pressed={kindle.size === sz}
+                      aria-label={`${sz}px font size`}
+                      onClick={() => kindle.update('size', sz)}
+                      className="chip w-10 px-0!"
+                      style={{ fontSize: `${sz}px`, lineHeight: 1 }}
+                      title={`${sz}px font size`}
+                    >
+                      A
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-        {book?.critique_focus && (
-          <div
-            data-testid="author-critique-focus"
-            className="mb-6 p-3.5 border border-[var(--color-upside)]/40 bg-[var(--color-upside)]/5 font-mono text-xs flex flex-wrap items-center justify-between gap-2"
-          >
-            <span className="text-[var(--color-upside)]">
-              ✦ Author’s Critique Focus:
-            </span>
-            <span className="text-[var(--color-bone)] font-bold">
-              {CRITIQUE_FOCUS_LABELS[book.critique_focus] || book.critique_focus}
-            </span>
-          </div>
-        )}
+              {/* Paragraphs carry their own font-family in the shared prose styles;
+                  here they take the reader's saved font from the article. */}
+              <article
+                className={`prose-book prose mb-14! [&_p]:[font-family:inherit]! kindle-font-${kindle.font} kindle-leading-${kindle.spacing} ${
+                  kindle.format === 'novel' ? 'format-novel' : ''
+                } ${dropCap}`}
+                style={{ fontSize: `${kindle.size}px` }}
+              >
+                <StoryMarkdown content={book?.content} />
+              </article>
 
-        {commentsLoading ? (
-          <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading critiques…</p>
-        ) : comments.length === 0 ? (
-          <p className="font-serif italic text-xs text-[var(--color-text-secondary)] py-8 border border-dashed border-[var(--color-line)] text-center">
-            The void is quiet. Leave the first critique below.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-6 mb-12">
-            {comments.map((c) => {
-              const handle = c.profiles?.handle || 'unknown'
-              const avColorIndex = (handle.length % 6) + 1
-              return (
-                <article key={c.id} className="vintage-card flex flex-col gap-4">
-                  <div className="flex justify-between items-start border-b border-[var(--color-line)] pb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-line)] flex items-center justify-center font-mono text-xs text-[var(--color-text-secondary)]">
-                        {initials(handle)}
+              {/* Series part navigation at the end of the story */}
+              {seriesContext && (prevSeriesPart || nextSeriesPart) && (
+                <nav aria-label="Series part navigation" className="mb-12 grid gap-4 sm:grid-cols-2">
+                  {prevSeriesPart && (
+                    <PartLink label={`Previous, part ${seriesContext.currentIndex}`} part={prevSeriesPart} />
+                  )}
+                  {nextSeriesPart && (
+                    <PartLink label={`Next in series, part ${seriesContext.currentIndex + 2}`} part={nextSeriesPart} />
+                  )}
+                </nav>
+              )}
+
+              {/* Authors keep all rights (House Rules, rule 1); archive classics say public domain. */}
+              <p className="flex flex-wrap gap-x-4 text-xs text-[var(--color-ash)]">
+                <span>{copyrightNotice(book)}</span>
+                {!isArchive(book) && <a href="/rules/#house-rules" className="link">Creator ownership</a>}
+              </p>
+
+              <ShareBar path={storyPath(storyUrlKey(book))} title={`${book.title} by ${storyAuthorLabel(book)}`} />
+            </>
+          )}
+
+          {/* Critiques Section */}
+          <section className="mt-20">
+            <h2 className="mb-8 flex flex-wrap items-baseline justify-between gap-4 text-4xl sm:text-5xl">
+              Critiques &amp; responses
+              <span className="font-serif text-base font-normal text-[var(--color-ash)]">
+                {comments.length} {comments.length === 1 ? 'critique' : 'critiques'}
+              </span>
+            </h2>
+
+            {book?.critique_focus && (
+              <p data-testid="author-critique-focus" className="mb-8 rounded-md bg-[var(--color-surface)] px-5 py-4">
+                <span className="text-[var(--color-upside)]">Author’s critique focus:</span>{' '}
+                <strong className="font-semibold">{CRITIQUE_FOCUS_LABELS[book.critique_focus] || book.critique_focus}</strong>
+              </p>
+            )}
+
+            {commentsLoading ? (
+              <p className="text-[var(--color-ash)] animate-pulse">Loading critiques…</p>
+            ) : comments.length === 0 ? (
+              <p className="text-lg text-[var(--color-ash)]">The void is quiet. Leave the first critique below.</p>
+            ) : (
+              <div className="mb-12 flex flex-col divide-y divide-[var(--color-line)]">
+                {comments.map((c) => (
+                  <article key={c.id} className="flex flex-col gap-4 py-7 first:pt-0">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <div className="flex items-center gap-3">
+                        <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-raised)] text-xs">
+                          {initials(c.profiles?.handle || 'unknown')}
+                        </div>
+                        <div className="flex flex-col leading-snug">
+                          {c.profiles?.handle ? (
+                            <a href={`/u/${c.profiles.handle}/`} className="font-semibold hover:underline">
+                              {authorLabel(c.profiles)}
+                            </a>
+                          ) : (
+                            <span className="font-semibold">{authorLabel(c.profiles)}</span>
+                          )}
+                          <span className="text-xs text-[var(--color-ash)]">{timeAgo(c.created_at)}</span>
+                        </div>
                       </div>
-                      <div className="flex flex-col">
-                        {c.profiles?.handle ? (
-                          <a
-                            href={`/u/${c.profiles.handle}/`}
-                            className="font-mono text-xs font-bold text-[var(--color-text-primary)] hover:text-[var(--color-ember)] hover:underline"
-                          >
-                            {authorLabel(c.profiles)}
-                          </a>
-                        ) : (
-                          <span className="font-mono text-xs font-bold text-[var(--color-text-primary)]">{authorLabel(c.profiles)}</span>
-                        )}
-                        <span className="font-mono text-xs text-[var(--color-text-secondary)]">{timeAgo(c.created_at)}</span>
-                      </div>
-                    </div>
-                    <div className="flex gap-3 items-center text-xs font-mono flex-wrap">
                       <CritiqueSignalBadge currentBookVersion={book?.version || 1} commentBookVersion={c.book_version || 1} />
+                    </div>
+                    {editingCommentId === c.id ? (
+                      <div className="flex flex-col gap-3">
+                        <textarea
+                          value={editingCommentText}
+                          onChange={(e) => setEditingCommentText(e.target.value)}
+                          rows={4}
+                          aria-label="Edit critique"
+                          className="field"
+                        />
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            disabled={!editingCommentText.trim() || updateCommentMutation.isPending}
+                            onClick={() => updateCommentMutation.mutate({ commentId: c.id, content: editingCommentText })}
+                            className="btn btn-primary"
+                          >
+                            {updateCommentMutation.isPending ? 'Saving…' : 'Save critique'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setEditingCommentId(null); setEditingCommentText('') }}
+                            className="btn"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="prose">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.content}</ReactMarkdown>
+                      </div>
+                    )}
+                    <div className="-ml-3 flex flex-wrap items-center">
                       {session?.user?.id && c.author_id === session.user.id && editingCommentId !== c.id && (
                         <>
                           <button
                             type="button"
                             onClick={() => { setEditingCommentId(c.id); setEditingCommentText(c.content || '') }}
-                            className="text-[var(--color-text-secondary)] hover:text-[var(--color-bone)] cursor-pointer"
+                            className={QUIET_BTN}
                           >
                             Edit
                           </button>
@@ -553,117 +492,86 @@ function ReadStory({ id, initialBook }) {
                               }
                             }}
                             disabled={deleteCommentMutation.isPending}
-                            className="text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer"
+                            className={QUIET_BTN}
                           >
                             Delete
                           </button>
                         </>
                       )}
-                      <button 
-                        onClick={() => setReportTarget({ type: 'critique', id: c.id })} 
-                        className="text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer"
-                      >
+                      <button type="button" onClick={() => setReportTarget({ type: 'critique', id: c.id })} className={QUIET_BTN}>
                         Report
                       </button>
                       <InlineModControls targetType="critique" targetId={c.id} currentStatus={c.mod_status} authorId={c.author_id} />
                     </div>
-                  </div>
-                  {editingCommentId === c.id ? (
-                    <div className="flex flex-col gap-3">
-                      <textarea
-                        value={editingCommentText}
-                        onChange={(e) => setEditingCommentText(e.target.value)}
-                        rows={4}
-                        aria-label="Edit critique"
-                        className="w-full bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] p-3 text-sm font-serif focus:border-[var(--color-blood)] outline-none"
-                      />
-                      <div className="flex items-center gap-2 font-mono text-xs">
-                        <button
-                          type="button"
-                          disabled={!editingCommentText.trim() || updateCommentMutation.isPending}
-                          onClick={() => updateCommentMutation.mutate({ commentId: c.id, content: editingCommentText })}
-                          className="bg-[var(--color-blood)] text-[var(--color-bone)] px-3 py-1.5 hover:bg-[var(--color-blood-hi)] cursor-pointer disabled:opacity-50"
-                        >
-                          {updateCommentMutation.isPending ? 'Saving…' : 'Save Critique'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setEditingCommentId(null); setEditingCommentText('') }}
-                          className="border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1.5 text-[var(--color-ash)] cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="prose prose-invert font-serif text-sm leading-relaxed text-[var(--color-text-primary)]">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.content}</ReactMarkdown>
-                    </div>
-                  )}
-                </article>
-              )
-            })}
-          </div>
-        )}
+                  </article>
+                ))}
+              </div>
+            )}
 
-        {/* Comment Form */}
-        {session ? (
-          <form onSubmit={handleCommentSubmit} className="mt-8 border-t border-[var(--color-line)] pt-8">
-            <h4 className="font-serif font-bold text-sm text-[var(--color-text-primary)] mb-4">
-              Leave a critique
-            </h4>
-            <CommunityGuidelines />
-            {/* The author answering on their own story is not writing a critique. */}
-            {!isOwner && <CritiqueGuide text={commentContent} />}
-            <div className="mb-4">
-              <MarkdownEditor
-                value={commentContent}
-                onChange={(e) => {
-                  setCommentContent(e.target.value)
-                  noteStep(session.user.id, 'critique', 'started')
-                }}
-                placeholder="What worked, what didn’t, and one thing to try…"
-                rows={5}
-                disabled={isSubmitting}
-              />
-            </div>
-            <div className="flex items-center gap-4">
-              <button 
-                type="submit" 
-                className="bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-5 py-3 hover:bg-[var(--color-blood-hi)] transition-colors cursor-pointer"
-                disabled={isSubmitting}
+            {/* Comment Form */}
+            {session ? (
+              <form onSubmit={handleCommentSubmit} className="mt-14">
+                <h3 className="mb-5 text-2xl">Leave a critique</h3>
+                <CommunityGuidelines />
+                {/* The author answering on their own story is not writing a critique. */}
+                {!isOwner && <CritiqueGuide text={commentContent} />}
+                <div className="mb-5">
+                  <MarkdownEditor
+                    value={commentContent}
+                    onChange={(e) => {
+                      setCommentContent(e.target.value)
+                      noteStep(session.user.id, 'critique', 'started')
+                    }}
+                    placeholder="What worked, what didn’t, and one thing to try…"
+                    rows={5}
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                    {isSubmitting ? 'Posting…' : 'Post critique'}
+                  </button>
+                  {commentError && <span className="form-err text-[var(--color-ember)]">{commentError}</span>}
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary mt-8"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
               >
-                {isSubmitting ? 'Posting…' : 'Post Critique'}
+                Sign in to critique
               </button>
-              {commentError && <span className="form-err font-mono text-xs text-[var(--color-ember)]">{commentError}</span>}
-            </div>
-          </form>
-        ) : (
-          <div className="vintage-card text-center py-8">
-            <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-4">Sign in to critique.</p>
-            <button 
-              className="font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-4 py-2 transition-colors cursor-pointer"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
-            >
-              Sign In to Critique
-            </button>
-          </div>
+            )}
+          </section>
+
+          <p className="mt-20">
+            <a href="/library/" className="btn">Return to the Library</a>
+          </p>
+        </div>
+
+        {seriesContext && !isMobile && (
+          <SeriesSidebar seriesContext={seriesContext} isOpen={true} onClose={() => {}} isMobile={false} />
         )}
       </div>
 
-      <div className="text-center border-t border-[var(--color-line)] pt-8 mt-16 max-w-2xl mx-auto">
-        <a href="/library/" className="font-mono text-xs hover:text-[var(--color-ember)] transition-colors">← Return to the Library</a>
-      </div>
-
-          <ReportModal
-            isOpen={!!reportTarget}
-            onClose={() => setReportTarget(null)}
-            targetType={reportTarget?.type}
-            targetId={reportTarget?.id}
-          />
-        </div>
-      </div>
+      <ReportModal
+        isOpen={!!reportTarget}
+        onClose={() => setReportTarget(null)}
+        targetType={reportTarget?.type}
+        targetId={reportTarget?.id}
+      />
     </>
+  )
+}
+
+/** The part before or after this one, at the end of a story in a series. */
+function PartLink({ label, part }) {
+  return (
+    <a href={`/library/read/${part.id}/`} className="flex flex-col gap-2 rounded-md bg-[var(--color-surface)] p-5 transition-colors hover:bg-[var(--color-raised)]">
+      <span className="text-xs text-[var(--color-ash)]">{label}</span>
+      <span className="font-display text-3xl leading-none">{part.title}</span>
+    </a>
   )
 }
 

@@ -2,8 +2,6 @@ import { useRef, useState } from 'react'
 import { savePicture, removePicture } from '../lib/avatar'
 import { toast } from '../lib/notify'
 
-const BUTTON = 'border border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)] font-mono text-xs px-4 py-3 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-default'
-
 /** The add / change / remove controls beside the picture on your own profile page. */
 export default function ProfilePicture({ userId, hasPicture, onChanged }) {
   const input = useRef(null)
@@ -41,7 +39,7 @@ export default function ProfilePicture({ userId, hasPicture, onChanged }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 items-center sm:items-end text-center sm:text-right">
+    <div className="flex flex-col gap-3">
       <input
         ref={input}
         type="file"
@@ -50,21 +48,21 @@ export default function ProfilePicture({ userId, hasPicture, onChanged }) {
         onChange={onPick}
         className="hidden"
       />
-      <div className="flex flex-wrap justify-center sm:justify-end gap-2">
-        <button type="button" className={BUTTON} disabled={!!busy} onClick={() => input.current.click()}>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn" disabled={!!busy} onClick={() => input.current.click()}>
           {busy === 'save' ? 'Saving picture…' : hasPicture ? 'Change picture' : 'Add a picture'}
         </button>
         {hasPicture && (
-          <button type="button" className={BUTTON} disabled={!!busy} onClick={onRemove}>
+          <button type="button" className="btn" disabled={!!busy} onClick={onRemove}>
             {busy === 'remove' ? 'Removing…' : 'Remove picture'}
           </button>
         )}
       </div>
-      <p className="font-serif text-xs text-[var(--color-text-secondary)]">
+      <p className="text-xs text-[var(--color-ash)]">
         Any size photo. We crop it to a square and strip its location.
       </p>
-      <p role="status" className="font-mono text-xs text-[var(--color-text-primary)] empty:hidden">{done}</p>
-      {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)] max-w-xs">{error}</p>}
+      <p role="status" className="text-[var(--color-upside)] empty:hidden">{done}</p>
+      {error && <p role="alert" className="text-[var(--color-ember)] max-w-xs">{error}</p>}
     </div>
   )
 }

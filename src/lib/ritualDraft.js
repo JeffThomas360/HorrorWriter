@@ -138,7 +138,7 @@ export function ritualPublishErrorMessage(error) {
   if (error?.code === 'HW013') return 'A story title must be between 1 and 200 characters.'
   if (error?.code === 'HW014') return 'Your story needs some words before it can be published.'
   if (error?.code === 'HW023') return `A ritual response needs at least ${MIN_WORDS} words to be published.`
-  if (error?.code === 'P0002') return "This channel's prompt isn't live yet, so it can't take entries."
+  if (error?.code === 'P0002') return "This prompt isn't live yet, so it can't take entries."
   if (error?.code === '42501') return 'You do not have permission to publish this story.'
   return error?.message || 'Failed to publish for critique.'
 }

@@ -126,7 +126,7 @@ test('an edited reply and critique show their edit counts', async () => {
   pick('Critiques 1')
   expect(cell(CRITIQUE.excerpt)).toHaveTextContent('1')
   const row = within(screen.getByTestId('submissions-stacked')).getByRole('link', { name: CRITIQUE.excerpt }).closest('li')
-  expect(row).toHaveTextContent('1 edit ·')
+  expect(within(row).getByText('1 edit')).toBeInTheDocument()
 })
 
 test('a hidden story shows its status and its reports', async () => {
@@ -183,9 +183,7 @@ test('the stacked layout uses the singular for one', async () => {
   h.rows = [{ ...STORY, critiques: 1, edits: 1, reports: 1 }]
   await open()
   const row = within(screen.getByTestId('submissions-stacked')).getByRole('link', { name: STORY.title }).closest('li')
-  expect(row).toHaveTextContent('1 critique ·')
-  expect(row).toHaveTextContent('1 edit ·')
-  expect(row).toHaveTextContent('1 report ·')
+  for (const words of ['1 critique', '1 edit', '1 report']) expect(within(row).getByText(words)).toBeInTheDocument()
 })
 
 test('the stacked layout reads naturally for an edit count that is a minimum', async () => {

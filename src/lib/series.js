@@ -27,6 +27,7 @@ export async function fetchSeriesWithBooks(seriesId) {
         id,
         title,
         lede,
+        cover,
         series_teaser,
         content,
         comments_count,

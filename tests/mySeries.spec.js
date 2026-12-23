@@ -18,7 +18,7 @@ test.describe('My Stories', () => {
   test('creates a new series with an initial story', async ({ page }) => {
     await page.goto('/my-stories');
 
-    await page.getByRole('button', { name: '+ New Series' }).click();
+    await page.getByRole('button', { name: 'New series' }).click();
     await page.getByPlaceholder('The Hollow Chronicles').fill('A New Series');
     // book-1 is already assigned to MOCK_SERIES in the fixtures; book-2 ("A Standalone
     // Tale") is the one unassigned book available to seed a new series with.
@@ -38,7 +38,7 @@ test.describe('My Stories', () => {
     // instances (documented CLAUDE.md; see tests/transcribe.spec.js for precedent). The
     // create form only closes on the mutation's onSuccess, so its disappearance is proof
     // the full create-series-plus-initial-story flow completed.
-    await expect(page.getByRole('button', { name: '+ New Series' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New series' })).toBeVisible();
   });
 
   test('assigns an unassigned story to an existing series', async ({ page }) => {

@@ -11,32 +11,37 @@ describe('StoryCardPreview', () => {
     expect(screen.getByText('The Lath')).toBeInTheDocument()
     expect(screen.getByText('Old houses rot.')).toBeInTheDocument()
     expect(screen.getByText('@beetlebub')).toBeInTheDocument()
-    expect(document.querySelector('.tape-cover-bone')).not.toBeNull()
+    expect(document.querySelector('.book-cover.book-bone')).not.toBeNull()
     expect(document.querySelector('a')).toBeNull()
   })
 
-  test('a new standalone story gets the New sticker; a series story gets its Vol', () => {
+  test('a new standalone story gets the New ribbon; a series story gets its Vol', () => {
     render(<StoryCardPreview title="One" handle="w" />)
-    expect(screen.getByText('New')).toBeInTheDocument()
+    expect(document.querySelector('.book-ribbon')).toHaveTextContent(/^New$/)
     cleanup()
 
     // 0-based position 2 = the third story in the series.
     render(<StoryCardPreview title="Three" handle="w" series={{ id: 's1', title: 'The Hollow', position: 2 }} />)
-    expect(screen.getByText('Vol 3')).toBeInTheDocument()
-    expect(screen.getByTestId('tape-band')).toHaveTextContent('The Hollow · Vol 3')
+    expect(document.querySelector('.book-ribbon')).toHaveTextContent(/^Vol 3$/)
+    expect(screen.queryByText('New')).toBeNull()
+    expect(document.querySelector('.book-series')).toHaveTextContent('The Hollow')
   })
 
   test('picking a cover colour reports it and marks it pressed', () => {
     const onCoverChange = vi.fn()
     render(<StoryCardPreview title="T" handle="w" cover="blood" onCoverChange={onCoverChange} />)
-    expect(screen.getByRole('button', { name: 'Blood Cut' })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(screen.getByRole('button', { name: 'Channel 13' }))
+    expect(screen.getByRole('button', { name: 'Blood' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Verdigris' }))
     expect(onCoverChange).toHaveBeenCalledWith('cyan')
   })
 
-  test('there is no sticker picker: the card sets its own sticker', () => {
-    render(<StoryCardPreview title="T" handle="w" />)
-    expect(screen.queryByText(/Rental Sticker/i)).toBeNull()
-    expect(screen.queryByText(/Ex-Rental/i)).toBeNull()
+  // The writer picks a colour and nothing else: the card sets its own ribbon.
+  test('the four cover colours are the only choices, and the saved ids never change', () => {
+    const onCoverChange = vi.fn()
+    render(<StoryCardPreview title="T" handle="w" onCoverChange={onCoverChange} />)
+    const choices = screen.getAllByRole('button')
+    expect(choices.map((b) => b.textContent)).toEqual(['Blood', 'Verdigris', 'Bone', 'Midnight'])
+    choices.forEach((b) => fireEvent.click(b))
+    expect(onCoverChange.mock.calls.flat()).toEqual(['blood', 'cyan', 'bone', 'void'])
   })
 })

@@ -39,7 +39,7 @@ test.describe('Library Flows', () => {
     await page.goto('/library/publish');
 
     // Verify page title
-    await expect(page.locator('h2.title')).toContainText('Publish a story', { ignoreCase: true });
+    await expect(page.locator('h1.title')).toContainText('Publish a story', { ignoreCase: true });
 
     // Set up request listener before clicking submit
     const requestPromise = page.waitForRequest(req => 
@@ -122,7 +122,7 @@ test.describe('Library Flows', () => {
     await page.getByText(MOCK_BOOKS[0].title).first().click();
 
     // Verify comments list is loaded
-    await expect(page.locator('h3', { hasText: 'Critiques & Responses' })).toBeVisible();
+    await expect(page.locator('h2', { hasText: 'Critiques & responses' })).toBeVisible();
     await expect(page.getByText(MOCK_BOOK_COMMENTS[0].content)).toBeVisible();
 
     // Verify submit form is visible for authenticated user

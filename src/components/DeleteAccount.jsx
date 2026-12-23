@@ -316,97 +316,97 @@ export default function DeleteAccount() {
   }
 
   return (
-    <section className="mt-12 border-t border-[var(--color-line)] pt-8 max-w-2xl">
-      <h2 className="font-serif font-bold text-xl mb-3">Delete my account</h2>
+    <section>
+      <h2 className="text-4xl mb-5">Delete my account</h2>
 
       {step === 'closed' && (
         <button type="button" onClick={openChoose}
-          className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 cursor-pointer">
+          className="btn">
           Delete my account
         </button>
       )}
 
       {step !== 'closed' && step !== 'sealed-already' && !fresh && (
-        <p className="font-serif text-sm text-[var(--color-text-secondary)]">
+        <p>
           For your safety, sign in again, then come back here within 10 minutes.{' '}
-          <button type="button" onClick={() => supabase.auth.signOut()} className="underline cursor-pointer">Sign out now</button>
+          <button type="button" onClick={() => supabase.auth.signOut()} className="link min-h-11 cursor-pointer">Sign out now</button>
         </p>
       )}
 
       {step === 'choose' && fresh && (
         <div>
-          <table className="w-full text-xs font-serif mb-6 border-collapse">
+          <table className="w-full text-sm mb-6 border-collapse">
             <thead>
-              <tr className="text-left font-mono">
-                <th className="py-2 pr-3"></th><th className="py-2 pr-3">Erase everything</th><th className="py-2">Seal my writing</th>
+              <tr className="text-left font-semibold">
+                <th className="py-3 pr-4"></th><th className="py-3 pr-4">Erase everything</th><th className="py-3">Seal my writing</th>
               </tr>
             </thead>
             <tbody>
               {ROWS.map(([label, eraseText, sealText]) => (
                 <tr key={label} className="border-t border-[var(--color-line)] align-top">
-                  <th scope="row" className="py-2 pr-3 text-left font-mono">{label}</th>
-                  <td className="py-2 pr-3">{eraseText}</td><td className="py-2">{sealText}</td>
+                  <th scope="row" className="py-3 pr-4 text-left font-normal text-[var(--color-ash)]">{label}</th>
+                  <td className="py-3 pr-4">{eraseText}</td><td className="py-3">{sealText}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap items-center gap-3 mt-2">
             <button type="button" onClick={goErase}
-              className="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs px-4 py-2 cursor-pointer">
+              className="btn">
               Erase everything
             </button>
             <button type="button" onClick={beginSeal} disabled={!emailConfirmed}
-              className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              className="btn">
               Seal my writing
             </button>
-            <button type="button" onClick={() => setStep('closed')} className="font-mono text-xs px-4 py-2 cursor-pointer">
+            <button type="button" onClick={() => setStep('closed')} className="link min-h-11 px-3 cursor-pointer">
               Cancel
             </button>
           </div>
           {!emailConfirmed && (
-            <p className="font-serif text-xs text-[var(--color-text-secondary)] mt-3">
+            <p className="text-xs text-[var(--color-ash)] mt-4">
               Sealing needs a confirmed email address, so you can find your seal again.
             </p>
           )}
-          {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono mt-3">{error}</p>}
+          {error && <p role="alert" className="text-[var(--color-ember)] mt-4">{error}</p>}
         </div>
       )}
 
       {step === 'preparing' && fresh && (
-        <p role="status" className="font-serif text-sm text-[var(--color-text-secondary)]">Preparing…</p>
+        <p role="status" className="text-[var(--color-ash)]">Preparing…</p>
       )}
 
       {step === 'seal' && fresh && (
         <div className="flex flex-col gap-3">
-          <p className="font-serif text-sm">
+          <p>
             Without this code your writing can never be recovered. Not by us, not by anyone.
           </p>
-          <code className="block bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm break-all">{code}</code>
-          <div className="flex gap-3 items-center">
+          <code className="block rounded-md bg-[var(--color-surface)] px-5 py-4 text-lg break-all">{code}</code>
+          <div className="flex flex-wrap gap-3 items-center">
             <button type="button" disabled={busy} onClick={copyCode}
-              className="border border-[var(--color-line)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Copy</button>
+              className="btn">Copy</button>
             <button type="button" disabled={busy} onClick={downloadCode}
-              className="border border-[var(--color-line)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Download</button>
+              className="btn">Download</button>
             <button type="button" disabled={busy} onClick={printCode}
-              className="border border-[var(--color-line)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Print</button>
-            {copyStatus && <span role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">{copyStatus}</span>}
+              className="btn">Print</button>
+            {copyStatus && <span role="status" className="text-xs text-[var(--color-ash)]">{copyStatus}</span>}
           </div>
-          <label htmlFor="seal-last-part" className="font-mono text-xs">Type the last 4 characters of your code (after the final dash)</label>
+          <label htmlFor="seal-last-part" className="mt-2">Type the last 4 characters of your code (after the final dash)</label>
           <input id="seal-last-part" maxLength={4} value={lastPart} onChange={(e) => setLastPart(e.target.value)} autoComplete="off"
             spellCheck={false} autoCapitalize="characters"
-            className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm max-w-xs" />
-          <label htmlFor="confirm-delete-seal" className="font-mono text-xs">Type DELETE to confirm</label>
+            className="field max-w-xs" />
+          <label htmlFor="confirm-delete-seal" className="mt-2">Type DELETE to confirm</label>
           <input id="confirm-delete-seal" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off"
-            className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm max-w-xs" />
-          {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
-          <div className="flex gap-3">
+            className="field max-w-xs" />
+          {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+          <div className="flex flex-wrap items-center gap-3 mt-2">
             <button type="button" disabled={!sealReady || busy} onClick={seal}
-              className="bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
+              className="btn btn-danger">
               {busy ? 'Sealing…' : 'Seal and delete'}
             </button>
             {!lockedMode && (
               <button type="button" disabled={busy} onClick={openChoose}
-                className="font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">Back</button>
+                className="link min-h-11 px-3 disabled:opacity-40 cursor-pointer">Back</button>
             )}
           </div>
         </div>
@@ -414,22 +414,22 @@ export default function DeleteAccount() {
 
       {step === 'seal-exists' && fresh && (
         <div className="flex flex-col gap-3">
-          <p role="alert" className="text-[var(--color-ember)] text-sm font-serif">{SEAL_EXISTS_MESSAGE}</p>
-          <div className="flex gap-3">
-            <button type="button" onClick={openChoose} className="font-mono text-xs px-4 py-2 cursor-pointer">Back</button>
+          <p role="alert" className="text-[var(--color-ember)]">{SEAL_EXISTS_MESSAGE}</p>
+          <div className="flex flex-wrap items-center gap-3 mt-2">
+            <button type="button" onClick={openChoose} className="link min-h-11 px-3 cursor-pointer">Back</button>
           </div>
         </div>
       )}
 
       {step === 'sealed-already' && (
         <div className="flex flex-col gap-3">
-          <p role="status" className="font-serif text-sm">
+          <p role="status">
             Your writing was already sealed on your first attempt. Keep the recovery code from that
             attempt — the code from this attempt won't open it.
           </p>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap items-center gap-3 mt-2">
             <button type="button" onClick={continueAfterAlreadySealed}
-              className="bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 cursor-pointer">
+              className="btn btn-primary">
               Continue
             </button>
           </div>
@@ -438,18 +438,18 @@ export default function DeleteAccount() {
 
       {step === 'erase' && fresh && (
         <div className="flex flex-col gap-3">
-          <p className="font-serif text-sm">This cannot be undone. Your stories, series, critiques, posts and profile will be gone for good.</p>
-          <label htmlFor="confirm-delete" className="font-mono text-xs">Type DELETE to confirm</label>
+          <p>This cannot be undone. Your stories, series, critiques, posts and profile will be gone for good.</p>
+          <label htmlFor="confirm-delete" className="mt-2">Type DELETE to confirm</label>
           <input id="confirm-delete" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off"
-            className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm max-w-xs" />
-          {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
-          <div className="flex gap-3">
+            className="field max-w-xs" />
+          {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+          <div className="flex flex-wrap items-center gap-3 mt-2">
             <button type="button" disabled={typed !== 'DELETE' || busy} onClick={erase}
-              className="bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
+              className="btn btn-danger">
               {busy ? 'Erasing…' : 'Erase my account'}
             </button>
             {!lockedMode && (
-              <button type="button" onClick={openChoose} className="font-mono text-xs px-4 py-2 cursor-pointer">Back</button>
+              <button type="button" onClick={openChoose} className="link min-h-11 px-3 cursor-pointer">Back</button>
             )}
           </div>
         </div>

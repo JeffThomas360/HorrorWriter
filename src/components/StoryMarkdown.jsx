@@ -15,6 +15,27 @@ const storySchema = {
 
 export const storyRehypePlugins = [rehypeRaw, [rehypeSanitize, storySchema]]
 
+// A drop cap needs a plain Latin capital to enlarge and enough prose to wrap
+// round it. A story that opens on a quote mark, a dash, a number, emphasis or a
+// short line opens plain; chapter headings above the first line are skipped.
+const DROP_CAP_OPENING = /^\s*(?:#{1,6}[^\n]*\n+\s*)*(?=\p{Lu})\p{Script=Latin}[^\n]{320,}/u
+const DROP_CAP = [
+  'supports-[(initial-letter:3)_or_(-webkit-initial-letter:3)]:[&>p:first-of-type]:first-letter:font-display',
+  'supports-[(initial-letter:3)_or_(-webkit-initial-letter:3)]:[&>p:first-of-type]:first-letter:font-medium',
+  'supports-[(initial-letter:3)_or_(-webkit-initial-letter:3)]:[&>p:first-of-type]:first-letter:mr-[0.35em]',
+  'supports-[(initial-letter:3)_or_(-webkit-initial-letter:3)]:[&>p:first-of-type]:first-letter:[-webkit-initial-letter:3]',
+  'supports-[(initial-letter:3)_or_(-webkit-initial-letter:3)]:[&>p:first-of-type]:first-letter:[initial-letter:3]',
+].join(' ')
+
+/**
+ * Classes for the element around a story that make its first letter a drop cap,
+ * or '' when the opening does not suit one. Three lines deep at any reader size,
+ * font and line height; browsers without initial-letter show the plain letter.
+ */
+export function dropCapClass(content) {
+  return DROP_CAP_OPENING.test(content || '') ? DROP_CAP : ''
+}
+
 export default function StoryMarkdown({ content }) {
   return (
     <ReactMarkdown remarkPlugins={[remarkGfm, remarkProseParagraphs, remarkBreaks]} rehypePlugins={storyRehypePlugins}>

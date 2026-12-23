@@ -39,9 +39,9 @@ const ROTATING_FALLBACK_PROMPTS = [
 ]
 
 /**
- * The Midnight Ritual home box: 5 weekly rotating prompt frequencies (CH 13.0–13.4).
+ * The Midnight Ritual home box: the five most recent weekly prompts.
  * Each prompt stays active for 5 weeks as new ones unlock weekly.
- * Writers can tune frequencies, autosave drafts locally per channel, save to account,
+ * Writers can switch prompts, autosave drafts locally per channel, save to account,
  * and publish directly to the Forum for community feedback and critique.
  */
 function MidnightRitual() {
@@ -72,7 +72,7 @@ function MidnightRitual() {
         freq,
         name: weekLabel,
         prompt: dbP?.body || ROTATING_FALLBACK_PROMPTS[i],
-        category: i === 0 ? (fresh ? "This week's prompt" : 'Latest prompt') : `Still open · prompt ${i + 1}`,
+        category: i === 0 ? (fresh ? "This week's prompt" : 'Latest prompt') : `Prompt ${i + 1}, still open`,
         // An older date on the newest prompt reads as an abandoned site.
         showLiveSince: isDbPrompt && Boolean(dbP.goes_live_at) && (i > 0 || fresh),
         isDbPrompt,
@@ -233,7 +233,7 @@ function MidnightRitual() {
   const handleStartPublish = () => {
     if (!activeChannel || wordCount === 0 || overLimit || tooShort) return
     if (!activeChannel.isDbPrompt) {
-      setStatus({ kind: 'error', message: "This channel's prompt isn't live yet. Save your draft; you can publish once it airs." })
+      setStatus({ kind: 'error', message: "This prompt isn't live yet. Save your draft; you can publish once it opens." })
       return
     }
     if (!user) {
@@ -269,7 +269,7 @@ function MidnightRitual() {
           })
         }
       } else {
-        throw new Error("This channel's prompt isn't live yet, so it can't take entries.")
+        throw new Error("This prompt isn't live yet, so it can't take entries.")
       }
 
       const entryId = await fetchMyLatestEntryId(threadId, user.id)
@@ -327,7 +327,7 @@ function MidnightRitual() {
                   title={idx === 0 ? ch.category : `Prompt from ${idx} ${idx === 1 ? 'week' : 'weeks'} ago, still open`}
                   className="chip"
                 >
-                  {ch.name}
+                  {ch.name}{' '}
                   {count > 0 && <span aria-hidden="true" className="ml-2 font-semibold">{count}</span>}
                 </button>
               )

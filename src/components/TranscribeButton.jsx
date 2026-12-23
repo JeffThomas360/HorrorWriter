@@ -9,10 +9,10 @@ export default function TranscribeButton({ onTranscribed }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="transcribe-btn inline-flex items-center gap-2 border border-[var(--color-line)] px-4 py-2 font-mono text-xs text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-ember)] cursor-pointer"
+        className="btn"
       >
         <svg
-          viewBox="0 0 24 24" width="15" height="15"
+          viewBox="0 0 24 24" width="18" height="18"
           fill="none" stroke="currentColor" strokeWidth="2"
           strokeLinecap="round" strokeLinejoin="round"
           aria-hidden="true"

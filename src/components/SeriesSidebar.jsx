@@ -1,11 +1,38 @@
 import { useEffect } from 'react'
 import { storyPath } from '../lib/urls'
 
+function PartsList({ allBooks, currentIndex, onClose }) {
+  return (
+    <>
+      <ol className="flex flex-col gap-1">
+        {allBooks.map((book, idx) => {
+          const isCurrentPart = idx === currentIndex
+          return (
+            <li key={book.id} className={`-mx-3 rounded-md px-3 py-2.5 ${isCurrentPart ? 'bg-[var(--color-raised)]' : ''}`}>
+              <a href={storyPath(book.id)} onClick={onClose} className={`block leading-snug ${isCurrentPart ? 'font-semibold' : ''}`}>
+                {idx + 1}. {book.title}
+              </a>
+              <span className="text-xs text-[var(--color-ash)]">
+                {isCurrentPart ? 'You are here' : idx < currentIndex ? 'Earlier part' : 'Later part'}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+
+      <div className="mt-6 flex gap-3">
+        {currentIndex > 0 && (
+          <a href={storyPath(allBooks[currentIndex - 1].id)} onClick={onClose} className="btn flex-1">Previous</a>
+        )}
+        {currentIndex < allBooks.length - 1 && (
+          <a href={storyPath(allBooks[currentIndex + 1].id)} onClick={onClose} className="btn flex-1">Next</a>
+        )}
+      </div>
+    </>
+  )
+}
+
 export default function SeriesSidebar({ seriesContext, isOpen, onClose, isMobile }) {
-  if (!seriesContext) return null
-
-  const { series, allBooks, currentIndex } = seriesContext
-
   useEffect(() => {
     // Close sidebar on escape key
     const handleEscape = (e) => {
@@ -19,274 +46,46 @@ export default function SeriesSidebar({ seriesContext, isOpen, onClose, isMobile
     return () => window.removeEventListener('keydown', handleEscape)
   }, [isOpen, onClose])
 
-  // Desktop: right sidebar
+  if (!seriesContext) return null
+
+  const { series, allBooks, currentIndex } = seriesContext
+
+  // Desktop: beside the text, staying in view while it scrolls
   if (!isMobile) {
     return (
-      <aside
-        style={{
-          position: 'fixed',
-          top: '7.25rem',
-          right: 0,
-          width: '280px',
-          height: 'calc(100vh - 7.25rem)',
-          background: 'var(--color-surface)',
-          borderLeft: '1px solid var(--color-line)',
-          padding: '1.5rem',
-          overflowY: 'auto',
-          color: 'var(--color-bone)',
-          fontFamily: 'Merriweather, Georgia, serif',
-          fontSize: '14px',
-          zIndex: 35
-        }}
-      >
-        <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '16px', fontWeight: 'bold' }}>
-          {series.title}
-        </h3>
+      <aside className="sticky top-24 mt-8 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-md bg-[var(--color-surface)] p-6">
+        <h3 className="text-xl leading-snug">{series.title}</h3>
         {series.profiles?.handle && (
-          <p style={{ margin: '0 0 1.5rem 0', color: 'var(--color-ash)', fontSize: '12px' }}>
-            by @{series.profiles.handle}
-          </p>
+          <p className="text-xs text-[var(--color-ash)]">by @{series.profiles.handle}</p>
         )}
-        <hr style={{ border: 'none', borderTop: '1px solid var(--color-line)', margin: '0 0 1rem 0' }} />
-
-        {/* Parts List */}
-        <ul style={{ listStyle: 'none', padding: '0', margin: '0 0 1.5rem 0' }}>
-          {allBooks.map((book, idx) => {
-            const isCurrentPart = idx === currentIndex
-            const isBeforeCurrent = idx < currentIndex
-            const opacityStyle = isBeforeCurrent ? 0.5 : 1
-
-            return (
-              <li
-                key={book.id}
-                style={{
-                  marginBottom: '1rem',
-                  opacity: opacityStyle,
-                  borderLeft: isBeforeCurrent ? '2px solid var(--color-blood)' : 'none',
-                  paddingLeft: isBeforeCurrent ? '0.5rem' : '0',
-                  background: isCurrentPart ? 'var(--color-line)' : 'transparent',
-                  padding: '0.5rem'
-                }}
-              >
-                <a
-                  href={storyPath(book.id)}
-                  style={{
-                    color: isCurrentPart ? 'var(--color-blood)' : 'var(--color-bone)',
-                    textDecoration: 'none',
-                    cursor: 'pointer',
-                    fontWeight: isCurrentPart ? 'bold' : 'normal',
-                    fontSize: isCurrentPart ? '15px' : '14px'
-                  }}
-                >
-                  {isCurrentPart ? '●' : isBeforeCurrent ? '✓' : '□'} {idx + 1}. {book.title}
-                </a>
-                <div style={{ fontSize: '12px', color: 'var(--color-ash)', marginTop: '0.25rem' }}>
-                  {isCurrentPart && '(You are here)'}
-                  {isBeforeCurrent && '(Completed)'}
-                  {!isCurrentPart && !isBeforeCurrent && '(Not yet read)'}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-
-        {/* Navigation Buttons */}
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          {currentIndex > 0 && (
-            <a
-              href={storyPath(allBooks[currentIndex - 1].id)}
-              style={{
-                flex: 1,
-                padding: '0.5rem',
-                border: '1px solid var(--color-blood)',
-                color: 'var(--color-blood)',
-                textDecoration: 'none',
-                textAlign: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.2s'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = 'var(--color-blood)'
-                e.target.style.color = 'var(--color-bone)'
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = 'transparent'
-                e.target.style.color = 'var(--color-blood)'
-              }}
-            >
-              ← Prev
-            </a>
-          )}
-          {currentIndex < allBooks.length - 1 && (
-            <a
-              href={storyPath(allBooks[currentIndex + 1].id)}
-              style={{
-                flex: 1,
-                padding: '0.5rem',
-                border: '1px solid var(--color-blood)',
-                color: 'var(--color-blood)',
-                textDecoration: 'none',
-                textAlign: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.2s'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = 'var(--color-blood)'
-                e.target.style.color = 'var(--color-bone)'
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = 'transparent'
-                e.target.style.color = 'var(--color-blood)'
-              }}
-            >
-              Next →
-            </a>
-          )}
+        <div className="mt-5">
+          <PartsList allBooks={allBooks} currentIndex={currentIndex} onClose={onClose} />
         </div>
       </aside>
     )
   }
 
-  // Mobile: modal/drawer
+  // Mobile: a sheet from the bottom of the screen
+  if (!isOpen) return null
   return (
     <>
-      {/* Overlay */}
-      {isOpen && (
-        <div
-          onClick={onClose}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'rgba(0, 0, 0, 0.7)',
-            zIndex: 997
-          }}
-        />
-      )}
-
-      {/* Modal */}
-      {isOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            maxHeight: '80vh',
-            background: 'var(--color-surface)',
-            borderTop: '1px solid var(--color-line)',
-            padding: '1.5rem',
-            overflowY: 'auto',
-            color: 'var(--color-bone)',
-            fontFamily: 'Merriweather, Georgia, serif',
-            fontSize: '14px',
-            zIndex: 998
-          }}
-        >
-          {/* Close Button */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 'bold' }}>
-              {series.title}
-            </h3>
-            <button
-              onClick={onClose}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--color-bone)',
-                fontSize: '24px',
-                cursor: 'pointer'
-              }}
-            >
-              ✕
-            </button>
-          </div>
-
-          {/* Parts List (same as desktop) */}
-          <ul style={{ listStyle: 'none', padding: '0', margin: '0 0 1.5rem 0' }}>
-            {allBooks.map((book, idx) => {
-              const isCurrentPart = idx === currentIndex
-              const isBeforeCurrent = idx < currentIndex
-              const opacityStyle = isBeforeCurrent ? 0.5 : 1
-
-              return (
-                <li
-                  key={book.id}
-                  style={{
-                    marginBottom: '1rem',
-                    opacity: opacityStyle,
-                    borderLeft: isBeforeCurrent ? '2px solid var(--color-blood)' : 'none',
-                    paddingLeft: isBeforeCurrent ? '0.5rem' : '0',
-                    background: isCurrentPart ? 'var(--color-line)' : 'transparent',
-                    padding: '0.5rem'
-                  }}
-                >
-                  <a
-                    href={storyPath(book.id)}
-                    onClick={onClose}
-                    style={{
-                      color: isCurrentPart ? 'var(--color-blood)' : 'var(--color-bone)',
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                      fontWeight: isCurrentPart ? 'bold' : 'normal',
-                      fontSize: isCurrentPart ? '15px' : '14px'
-                    }}
-                  >
-                    {isCurrentPart ? '●' : isBeforeCurrent ? '✓' : '□'} {idx + 1}. {book.title}
-                  </a>
-                  <div style={{ fontSize: '12px', color: 'var(--color-ash)', marginTop: '0.25rem' }}>
-                    {isCurrentPart && '(You are here)'}
-                    {isBeforeCurrent && '(Completed)'}
-                    {!isCurrentPart && !isBeforeCurrent && '(Not yet read)'}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Navigation Buttons */}
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            {currentIndex > 0 && (
-              <a
-                href={storyPath(allBooks[currentIndex - 1].id)}
-                onClick={onClose}
-                style={{
-                  flex: 1,
-                  padding: '0.5rem',
-                  border: '1px solid var(--color-blood)',
-                  color: 'var(--color-blood)',
-                  textDecoration: 'none',
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-              >
-                ← Prev
-              </a>
-            )}
-            {currentIndex < allBooks.length - 1 && (
-              <a
-                href={storyPath(allBooks[currentIndex + 1].id)}
-                onClick={onClose}
-                style={{
-                  flex: 1,
-                  padding: '0.5rem',
-                  border: '1px solid var(--color-blood)',
-                  color: 'var(--color-blood)',
-                  textDecoration: 'none',
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
-              >
-                Next →
-              </a>
-            )}
-          </div>
+      <div onClick={onClose} className="fixed inset-0 z-[997] bg-black/70" />
+      <div className="fixed inset-x-0 bottom-0 z-[998] max-h-[80vh] overflow-y-auto rounded-t-2xl bg-[var(--color-surface)] p-6">
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <h3 className="text-xl leading-snug">{series.title}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close the parts list"
+            className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full cursor-pointer hover:bg-[var(--color-raised)]"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
-      )}
+        <PartsList allBooks={allBooks} currentIndex={currentIndex} onClose={onClose} />
+      </div>
     </>
   )
 }

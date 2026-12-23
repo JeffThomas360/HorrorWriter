@@ -1,19 +1,9 @@
 import { useEffect, useState } from 'react'
 import { fetchSeriesWithBooks } from '../lib/series'
-import { readMinutes } from '../lib/readMinutes'
 import { withProviders } from '../components/Providers'
-
-function formatPublishedDate(dateString) {
-  if (!dateString) return 'Published'
-  const d = new Date(dateString)
-  if (Number.isNaN(d.getTime())) return 'Published'
-  return `Published ${d.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })}`
-}
+import BookCover from '../components/BookCover'
+import TitlePage from '../components/TitlePage'
+import { storyPath } from '../lib/urls'
 
 function SeriesHub({ seriesId }) {
   const [series, setSeries] = useState(null)
@@ -42,118 +32,58 @@ function SeriesHub({ seriesId }) {
   }, [seriesId])
 
   if (loading) {
-    return (
-      <div className="py-12 font-mono text-xs text-[var(--color-ash)] animate-pulse">
-        Loading series...
-      </div>
-    )
+    return <p className="py-16 text-[var(--color-ash)] animate-pulse">Loading series…</p>
   }
 
-  if (error) {
+  if (error || !series) {
     return (
-      <div className="vintage-card p-8 border-[var(--color-blood)] text-[var(--color-ember)] font-mono text-sm">
-        Error: {error}
+      <div className="max-w-xl py-16">
+        <h1 className="title mb-8">{error || 'Series not found'}</h1>
+        <a href="/library/" className="btn">Back to the Library</a>
       </div>
     )
-  }
-
-  if (!series) {
-    return <div className="py-12 text-[var(--color-bone)]">Series not found</div>
   }
 
   return (
-    <div className="text-[var(--color-bone)] max-w-3xl mx-auto mt-6">
-      {/* Header Section */}
-      <section className="mb-10 pb-8 border-b border-[var(--color-line)]">
-        <a
-          href="/library/"
-          className="inline-block font-mono text-xs text-[var(--color-ash)] hover:text-[var(--color-ember)] mb-4 transition-colors"
-        >
-          ← Back to the Library
-        </a>
-        <h1 className="font-serif font-black text-3xl sm:text-5xl text-[var(--color-bone)] mb-2 leading-tight">
-          {series.title}
-        </h1>
-        {series.profiles?.handle && (
-          <p className="font-mono text-xs text-[var(--color-ash)] mb-4">
-            A series by{' '}
-            <a href={`/u/${series.profiles.handle}/`} className="text-[var(--color-bone)] hover:text-[var(--color-ember)] underline">
-              @{series.profiles.handle}
-            </a>
-          </p>
-        )}
+    <>
+      <TitlePage title={series.title} book={books[0]} className="-mt-8">
         {series.description && (
-          <p className="font-serif italic text-base text-[var(--color-bone)]/90 mb-4 leading-relaxed">
-            {series.description}
-          </p>
+          <p className="mt-6 max-w-[34rem] text-xl leading-normal lg:text-[1.375rem]">{series.description}</p>
         )}
-        <p className="font-mono text-xs text-[var(--color-upside)]">
-          {books.length} {books.length === 1 ? 'Story' : 'Stories'}
+        <p className="mt-6 flex flex-wrap gap-x-6 text-[var(--color-ash)]">
+          {series.profiles?.handle && (
+            <span>
+              A series by{' '}
+              <a href={`/u/${series.profiles.handle}/`} className="link">@{series.profiles.handle}</a>
+            </span>
+          )}
+          <span>{books.length} {books.length === 1 ? 'story' : 'stories'}</span>
         </p>
-      </section>
+        <div className="mt-8 flex flex-wrap gap-3">
+          {books[0] && <a href={storyPath(books[0].id)} className="btn btn-primary">Start reading</a>}
+          <a href="/library/" className="btn">Back to the Library</a>
+        </div>
+      </TitlePage>
 
-      {/* Books List */}
-      <section className="flex flex-col gap-6">
-        {books.map((book, idx) => {
-          const mins = readMinutes(book.content)
-          const critiques = Number(book.comments_count) || 0
-          return (
-            <div
-              key={book.id}
-              className="vintage-card p-6 border border-[var(--color-line)] bg-[var(--color-surface)] flex flex-col gap-3"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="font-mono text-2xl font-bold text-[var(--color-ember)]">
-                  ▶ {idx + 1}
-                </div>
-                <span className="font-mono text-xs text-[var(--color-upside)] border border-[var(--color-upside)]/40 px-2 py-0.5">
-                  Vol {idx + 1} of {books.length}
-                </span>
-              </div>
-
-              <h2 className="font-serif font-bold text-xl sm:text-2xl text-[var(--color-bone)]">
-                {book.title}
-              </h2>
-
-              <p className="font-serif text-sm sm:text-base text-[var(--color-bone)]/90 leading-relaxed">
-                {book.lede || 'A story in this series.'}
-              </p>
-
-              {book.series_teaser && (
-                <p className="font-serif italic text-sm text-[var(--color-ash)]">
-                  ✦ &ldquo;{book.series_teaser}&rdquo;
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--color-ash)]">
-                <span>{formatPublishedDate(book.created_at)}</span>
-                {mins != null && (
-                  <>
-                    <span>·</span>
-                    <span>~{mins} min read</span>
-                  </>
-                )}
-                {critiques > 0 && (
-                  <>
-                    <span>·</span>
-                    <span>{critiques} {critiques === 1 ? 'critique' : 'critiques'}</span>
-                  </>
-                )}
-              </div>
-
-              <div className="pt-2">
-                <a
-                  href={`/library/read/${book.id}/`}
-                  className="inline-block font-mono text-xs px-4 py-2 border border-[var(--color-blood)] text-[var(--color-ember)] hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] transition-colors"
-                >
-                  START READING →
-                </a>
-              </div>
-            </div>
-          )
-        })}
-      </section>
-    </div>
+      <ol className="mt-16 grid grid-cols-2 gap-x-5 gap-y-12 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-4">
+        {books.map((book, idx) => (
+          <li key={book.id} className="flex flex-col gap-3">
+            {/* Numbered by reading order (1..n), whatever gaps the saved positions
+                have. The series' own title is above, so its line says which part. */}
+            <BookCover
+              story={{
+                ...book,
+                profiles: series.profiles,
+                series_books: [{ sort_order: idx, series: { id: series.id, title: `Part ${idx + 1} of ${books.length}` } }],
+              }}
+            />
+            {book.series_teaser && (
+              <p className="text-[var(--color-ash)]">&ldquo;{book.series_teaser}&rdquo;</p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
   )
 }
 

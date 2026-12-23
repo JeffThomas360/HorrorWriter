@@ -1,145 +1,135 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
+import Masthead from '../components/Masthead.astro';
 ---
 
 <MainLayout title="The Codex — House Rules | Horror Writer" description="Horror Writer's community guidelines and critique code: you own your work, and feedback that is honest but constructive.">
-  <div class="prose-book mt-8">
-    <span class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4">
-      Core principles
-    </span>
-    <h1 class="title text-4xl font-serif font-black mb-6">The <em class="italic text-[var(--color-ember)] font-serif">Codex</em> — House Rules & Critique Code</h1>
-    <p class="text-lg font-serif italic text-[var(--color-text-secondary)] mb-12 leading-relaxed">
-      The ancient law of our circle. Enter freely, write with power, critique with truth, and respect the boundaries of the craft.
-    </p>
+  <Masthead art="horsemen" title="The Codex" lede="House rules and critique code. The ancient law of our circle. Enter freely, write with power, critique with truth, and respect the boundaries of the craft." />
 
-    <div class="flex flex-col gap-12 text-sm leading-relaxed text-[var(--color-text-secondary)] font-serif">
-      
-      <!-- ── HOUSE RULES ── -->
-      <article id="house-rules" class="border-t border-[var(--color-line)] pt-8">
-        <h3 class="font-serif font-bold text-xl text-[var(--color-text-primary)] mb-6 flex items-center gap-3">
-          <span class="text-[var(--color-ember)] font-mono text-sm font-bold">I.</span>
-          House Rules
-        </h3>
-        <ul class="flex flex-col gap-4">
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">1. Absolute Creator Ownership.</strong> 
-            You own 100% of your copyright. By publishing here, you only grant the site a non-exclusive license to format and display your stories to other members.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">2. Thirteen and Over.</strong> 
-            You must be at least 13 to hold an account here, and we check at the door. Stories and critiques explore intense, unsettling and mature themes — this is a horror community, and the feedback is honest enough to sting. Come in knowing that.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">3. Hidden Circle.</strong>
-            Do not advertise this domain aggressively. Let the community grow organically, by word of mouth and whispers in the dark.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">4. Written by You.</strong>
-            Every story here was written by the member who posted it. Spellcheck and dictation are fine. A story a chatbot wrote for you is not, and will be removed.
-          </li>
-        </ul>
-      </article>
+  <div class="flex flex-col gap-20 pb-12">
+    <section id="house-rules" class="codex-section">
+      <h2>I. House Rules</h2>
+      <div>
+        <div class="rule">
+          <h3>1. Absolute Creator Ownership</h3>
+          <p>You own 100% of your copyright. By publishing here, you only grant the site a non-exclusive license to format and display your stories to other members.</p>
+        </div>
+        <div class="rule">
+          <h3>2. Thirteen and Over</h3>
+          <p>You must be at least 13 to hold an account here, and we check at the door. Stories and critiques explore intense, unsettling and mature themes — this is a horror community, and the feedback is honest enough to sting. Come in knowing that.</p>
+        </div>
+        <div class="rule">
+          <h3>3. Hidden Circle</h3>
+          <p>Do not advertise this domain aggressively. Let the community grow organically, by word of mouth and whispers in the dark.</p>
+        </div>
+        <div class="rule">
+          <h3>4. Written by You</h3>
+          <p>Every story here was written by the member who posted it. Spellcheck and dictation are fine. A story a chatbot wrote for you is not, and will be removed.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- ── CRITIQUE CODE ── -->
-      <article id="critique-code" class="border-t border-[var(--color-line)] pt-8">
-        <h3 class="font-serif font-bold text-xl text-[var(--color-text-primary)] mb-6 flex items-center gap-3">
-          <span class="text-[var(--color-ember)] font-mono text-sm font-bold">II.</span>
-          The Critique Code
-        </h3>
-        <p class="mb-4">
-          Praise is warm, but constructive darkness is how we hone our tools. We operate under a single mandate:
-        </p>
-        <blockquote class="border-l-2 border-[var(--color-accent-crimson)] pl-4 italic text-[var(--color-text-primary)] my-6">
-          "Critique the art, respect the author."
-        </blockquote>
-        <ul class="flex flex-col gap-4">
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Uncensored Analysis:</strong> 
-            Critiques can be blunt, direct, and critical of prose, characterization, pacing, or structure. We do not shield text from honest feedback.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">The Red Line:</strong> 
-            Critique is directed at the writing, never the writer. Personal harassment, doxxing, hate speech, defamation, and real-world threats will result in immediate exile (account termination) from the circle.
-          </li>
-        </ul>
-      </article>
+    <section id="critique-code" class="codex-section">
+      <h2>II. The Critique Code</h2>
+      <div>
+        <p class="mb-6">Praise is warm, but constructive darkness is how we hone our tools. We operate under a single mandate:</p>
+        <blockquote class="mandate">"Critique the art, respect the author."</blockquote>
+        <div class="rule">
+          <h3>Uncensored Analysis</h3>
+          <p>Critiques can be blunt, direct, and critical of prose, characterization, pacing, or structure. We do not shield text from honest feedback.</p>
+        </div>
+        <div class="rule">
+          <h3>The Red Line</h3>
+          <p>Critique is directed at the writing, never the writer. Personal harassment, doxxing, hate speech, defamation, and real-world threats will result in immediate exile (account termination) from the circle.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- ── CONTENT WARNINGS ── -->
-      <article id="content-warnings" class="border-t border-[var(--color-line)] pt-8">
-        <h3 class="font-serif font-bold text-xl text-[var(--color-text-primary)] mb-6 flex items-center gap-3">
-          <span class="text-[var(--color-ember)] font-mono text-sm font-bold">III.</span>
-          Content Warnings
-        </h3>
-        <p class="mb-4">
-          We write horror. Fear is our medium. However, respect the reader's right to curate their distress:
-        </p>
-        <ul class="flex flex-col gap-4">
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Mandatory Disclaimers:</strong> 
-            If your story contains heavy graphic elements (extreme violence, self-harm, body horror), please add a brief content warning (CW) at the start of your lede or pitch.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Reader Curation:</strong> 
-            Readers are expected to exercise personal autonomy and curate their own reading list. Enter stories with the understanding that horror is meant to provoke, disturb, and unsettle.
-          </li>
-        </ul>
-      </article>
+    <section id="content-warnings" class="codex-section">
+      <h2>III. Content Warnings</h2>
+      <div>
+        <p class="mb-6">We write horror. Fear is our medium. However, respect the reader's right to curate their distress:</p>
+        <div class="rule">
+          <h3>Mandatory Disclaimers</h3>
+          <p>If your story contains heavy graphic elements (extreme violence, self-harm, body horror), please add a brief content warning (CW) at the start of your lede or pitch.</p>
+        </div>
+        <div class="rule">
+          <h3>Reader Curation</h3>
+          <p>Readers are expected to exercise personal autonomy and curate their own reading list. Enter stories with the understanding that horror is meant to provoke, disturb, and unsettle.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- ── LEGAL & LIABILITY (DMCA / SECTION 230) ── -->
-      <article id="liability-dmca" class="border-t border-[var(--color-line)] pt-8">
-        <h3 class="font-serif font-bold text-xl text-[var(--color-text-primary)] mb-6 flex items-center gap-3">
-          <span class="text-[var(--color-ember)] font-mono text-sm font-bold">IV.</span>
-          Legal & Liability Safe Harbors
-        </h3>
-        <ul class="flex flex-col gap-4">
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Section 230 Shield:</strong> 
-            As a provider of interactive computer services, the platform is not the publisher or speaker of any information provided by other information content providers. All liability for published content lies solely with the individual user who created it.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">DMCA Takedown Agent:</strong> 
-            We respect intellectual property rights. If you believe your copyrighted work has been posted without authorization, please send a formal takedown notice complying with 17 U.S.C. § 512(c)(3) to our designated agent at <a href="mailto:abuse@horrorwriter.org" class="underline hover:text-[var(--color-ember)]">abuse@horrorwriter.org</a>.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Your Content, Your Call:</strong>
-            Delete a post, thread, or story and it's actually gone — not archived, not quietly kept "just in case." The only exceptions: content removed by moderation, a Midnight Ritual entry or Library story you choose to Keep (see below), and where we're legally required to preserve something (a subpoena, DMCA recordkeeping, or reports of illegal content).
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Keeping a Ritual Entry:</strong>
-            When you delete a Midnight Ritual entry you can choose <strong>Keep it</strong> instead of <strong>Delete forever</strong>. The entry, its critiques and their replies, and any private mentor conversation are locked with a recovery code only you hold. Nobody can open them without it, including us. Lose the code and the piece is gone for good. Restore it whenever you like and it returns to its place, marked "Brought back from the dead." Critiques and replies removed by moderation are not kept, along with any replies under them. Writing by members who have since left can't come back, nor can replies to their critiques. A restored entry is checked again when it comes back. You can delete a kept entry from your vault at any time, and deleting your account deletes the vault too.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Keeping a Story:</strong>
-            Remove a story from My Stories and you choose <strong>Delete forever</strong> or <strong>Keep it</strong>. Keep it locks the story, its critiques and its place in a series with a recovery code only you hold; even its title is hidden until you open it. Nobody can open it without the code, including us. Lose the code and the story is gone for good. Restore it from your profile and it returns to the Library and is checked again when it comes back. Critiques removed by moderation are not kept, and critiques from members who have since left can't come back. You can delete a kept story at any time, and deleting your account deletes the vault too.
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Leaving Horror Writer:</strong>
-            When you delete your account you choose: <strong>Erase everything</strong>, and your stories, series, critiques and posts are gone for good; or <strong>Seal my writing</strong>, and your stories and series are locked with a recovery code only you hold, kept for up to seven years, and restored if you return with the same email. Nobody can open a seal without your code, including us. Other members' critiques and replies on your work stay, credited to "a departed member."
-          </li>
-          <li>
-            <strong class="text-[var(--color-text-primary)] block mb-1">Humorous Psychological Waiver:</strong>
-            By signing in, you agree that Horror Writer is not liable for sleep deprivation, nightmares, structural paranoia, or the sudden realization that there is someone standing behind you.
-          </li>
-        </ul>
-      </article>
+    <section id="liability-dmca" class="codex-section">
+      <h2>IV. Legal & Liability Safe Harbors</h2>
+      <div>
+        <div class="rule">
+          <h3>Section 230 Shield</h3>
+          <p>As a provider of interactive computer services, the platform is not the publisher or speaker of any information provided by other information content providers. All liability for published content lies solely with the individual user who created it.</p>
+        </div>
+        <div class="rule">
+          <h3>DMCA Takedown Agent</h3>
+          <p>We respect intellectual property rights. If you believe your copyrighted work has been posted without authorization, please send a formal takedown notice complying with 17 U.S.C. § 512(c)(3) to our designated agent at <a href="mailto:abuse@horrorwriter.org" class="link">abuse@horrorwriter.org</a>.</p>
+        </div>
+        <div class="rule">
+          <h3>Your Content, Your Call</h3>
+          <p>Delete a post, thread, or story and it's actually gone — not archived, not quietly kept "just in case." The only exceptions: content removed by moderation, a Midnight Ritual entry or Library story you choose to Keep (see below), and where we're legally required to preserve something (a subpoena, DMCA recordkeeping, or reports of illegal content).</p>
+        </div>
+        <div class="rule">
+          <h3>Keeping a Ritual Entry</h3>
+          <p>When you delete a Midnight Ritual entry you can choose <strong>Keep it</strong> instead of <strong>Delete forever</strong>. The entry, its critiques and their replies, and any private mentor conversation are locked with a recovery code only you hold. Nobody can open them without it, including us. Lose the code and the piece is gone for good. Restore it whenever you like and it returns to its place, marked "Brought back from the dead." Critiques and replies removed by moderation are not kept, along with any replies under them. Writing by members who have since left can't come back, nor can replies to their critiques. A restored entry is checked again when it comes back. You can delete a kept entry from your vault at any time, and deleting your account deletes the vault too.</p>
+        </div>
+        <div class="rule">
+          <h3>Keeping a Story</h3>
+          <p>Remove a story from My Stories and you choose <strong>Delete forever</strong> or <strong>Keep it</strong>. Keep it locks the story, its critiques and its place in a series with a recovery code only you hold; even its title is hidden until you open it. Nobody can open it without the code, including us. Lose the code and the story is gone for good. Restore it from your profile and it returns to the Library and is checked again when it comes back. Critiques removed by moderation are not kept, and critiques from members who have since left can't come back. You can delete a kept story at any time, and deleting your account deletes the vault too.</p>
+        </div>
+        <div class="rule">
+          <h3>Leaving Horror Writer</h3>
+          <p>When you delete your account you choose: <strong>Erase everything</strong>, and your stories, series, critiques and posts are gone for good; or <strong>Seal my writing</strong>, and your stories and series are locked with a recovery code only you hold, kept for up to seven years, and restored if you return with the same email. Nobody can open a seal without your code, including us. Other members' critiques and replies on your work stay, credited to "a departed member."</p>
+        </div>
+        <div class="rule">
+          <h3>Humorous Psychological Waiver</h3>
+          <p>By signing in, you agree that Horror Writer is not liable for sleep deprivation, nightmares, structural paranoia, or the sudden realization that there is someone standing behind you.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- ── PRIVACY POLICY ── -->
-      <article id="privacy" class="border-t border-[var(--color-line)] pt-8 pb-12">
-        <h3 class="font-serif font-bold text-xl text-[var(--color-text-primary)] mb-6 flex items-center gap-3">
-          <span class="text-[var(--color-ember)] font-mono text-sm font-bold">V.</span>
-          Privacy of the Void
-        </h3>
-        <p>
-          We keep only what this site needs to run and to get better. That means your email address, your settings, and what you post. Signing in records your device type and network address, which the sign-in service uses to keep your account secure. When something fails in your browser, the site records what failed, the page, your browser type, and your account if you are signed in, so it can be fixed; these records are deleted after 90 days. When you join, we note how you found us: the site that linked you here, if any, the page you arrived on, and your own answer if you choose to give one. We note how far you get when joining or posting, never what you write. When you publish a story, we note how the text reached the editor: how much was typed, pasted, dictated or imported, and roughly how long it took. We never record the keystrokes or the pasted text. Staff use it only when a story is suspected of being machine-written. When someone critiques or replies to your writing, we send one short email to tell you; every such email has a link that turns them off, and so does your profile. All of it is created here, stays here, and is used only to fix and improve this site. We use no advertising trackers, no outside analytics, and no cookies beyond the one that keeps you signed in, and we do not record what you read. Your email is never sold, traded, or shared, unless required by legal subpoena.
-        </p>
-        <p class="text-xs text-[var(--color-text-secondary)] mt-4">
-          Recovery codes use the EFF Large Wordlist (CC BY 3.0).
-        </p>
-      </article>
-
-    </div>
+    <section id="privacy" class="codex-section">
+      <h2>V. Privacy of the Void</h2>
+      <div>
+        <div class="flex flex-col gap-5">
+          <p>We keep only what this site needs to run and to get better. That means your email address, your settings, and what you post.</p>
+          <p>Signing in records your device type and network address, which the sign-in service uses to keep your account secure. When something fails in your browser, the site records what failed, the page, your browser type, and your account if you are signed in, so it can be fixed; these records are deleted after 90 days.</p>
+          <p>When you join, we note how you found us: the site that linked you here, if any, the page you arrived on, and your own answer if you choose to give one. We note how far you get when joining or posting, never what you write.</p>
+          <p>When you publish a story, we note how the text reached the editor: how much was typed, pasted, dictated or imported, and roughly how long it took. We never record the keystrokes or the pasted text. Staff use it only when a story is suspected of being machine-written.</p>
+          <p>When someone critiques or replies to your writing, we send one short email to tell you; every such email has a link that turns them off, and so does your profile.</p>
+          <p>All of it is created here, stays here, and is used only to fix and improve this site. We use no advertising trackers, no outside analytics, and no cookies beyond the one that keeps you signed in, and we do not record what you read. Your email is never sold, traded, or shared, unless required by legal subpoena.</p>
+          <p class="fine text-[var(--color-ash)]">
+            Recovery codes use the EFF Large Wordlist (CC BY 3.0).
+          </p>
+        </div>
+      </div>
+    </section>
   </div>
 </MainLayout>
+
+<style>
+  /* The section title stays in view beside its rules on a wide screen. */
+  .codex-section { display: grid; gap: 1.5rem; scroll-margin-top: 6.5rem; }
+  .codex-section > div { max-width: 44rem; }
+  .codex-section h2 { font-size: 2.5rem; }
+  .mandate { font-size: 1.75rem; line-height: 1.25; margin-block: 1.75rem 2rem; }
+  .rule { padding-block: 1.25rem; border-top: 1px solid var(--color-line); }
+  .codex-section p { font-size: 1.0625rem; line-height: 1.65; }
+  .codex-section p.fine { font-size: 0.9375rem; }
+  .rule h3 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+
+  @media (min-width: 1024px) {
+    .codex-section { grid-template-columns: 20rem minmax(0, 1fr); column-gap: 4rem; }
+    .codex-section h2 { position: sticky; top: 6.5rem; align-self: start; }
+    .codex-section > div > .rule:first-child { padding-top: 0; border-top: 0; }
+  }
+</style>
 
 <script>
   // Simple check for hash scrolling on load/change

@@ -9,10 +9,12 @@ import { withProviders } from './Providers'
  * data access is governed by RLS, not by this component.
  */
 
+const STRIP = 'px-6 py-2.5 text-center text-sm'
+
 const SEVERITY_CLASS = {
-  info: 'border-[var(--color-line-hi)] text-[var(--color-bone)]',
-  warning: 'border-[var(--color-ember)] text-[var(--color-ember)]',
-  critical: 'border-[var(--color-blood)] text-[var(--color-ember)]',
+  info: 'bg-[var(--color-surface)] text-[var(--color-bone)]',
+  warning: 'bg-[var(--color-raised)] text-[var(--color-ember)]',
+  critical: 'bg-[var(--color-blood)] text-[var(--color-bone)]',
 }
 
 function SiteBanner() {
@@ -34,7 +36,7 @@ function SiteBanner() {
       {showMaintenance && (
         <div
           role="status"
-          className="border-b bg-[var(--color-surface)] border-[var(--color-blood)] text-[var(--color-ember)] px-6 py-2 text-center font-mono text-xs"
+          className={`${STRIP} ${SEVERITY_CLASS.warning}`}
         >
           {settings.maintenance_message || 'The site is undergoing maintenance.'}
         </div>
@@ -42,7 +44,7 @@ function SiteBanner() {
       {showAnnouncement && (
         <div
           role="status"
-          className={`border-b bg-[var(--color-surface)] px-6 py-2 text-center font-mono text-xs ${SEVERITY_CLASS[settings.announcement_severity] || SEVERITY_CLASS.info}`}
+          className={`${STRIP} ${SEVERITY_CLASS[settings.announcement_severity] || SEVERITY_CLASS.info}`}
         >
           {settings.announcement_text}
         </div>

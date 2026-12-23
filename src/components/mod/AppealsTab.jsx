@@ -41,55 +41,56 @@ export default function AppealsTab() {
     }
   }
 
-  if (isLoading) return <p className="font-mono text-xs text-[var(--color-ash)]">Loading…</p>
-  if (appeals.length === 0) return <p className="font-serif italic text-sm text-[var(--color-ash)]">No open appeals.</p>
+  if (isLoading) return <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
+  if (appeals.length === 0) return <p className="text-sm text-[var(--color-ash)]">No open appeals.</p>
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 items-start">
-      <div className="flex flex-col gap-6 flex-[2] w-full min-w-0">
+      <div className="flex flex-col gap-4 flex-[2] w-full min-w-0">
         {appeals.map((a) => {
           const storyLink = a.target_id ? contentHref('story', a.target_id) : null
           return (
-            <div key={a.id} className="card-raised p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <p className="font-mono text-xs text-[var(--color-ash)]">
-                  Filed by @{a.profiles?.handle || 'unknown'} · {new Date(a.created_at).toLocaleString()}
+            <div key={a.id} className="flex flex-col gap-4 rounded-md bg-[var(--color-surface)] p-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                <p className="flex flex-wrap gap-x-5 text-sm">
+                  <span className="font-medium">Filed by @{a.profiles?.handle || 'unknown'}</span>
+                  <span className="tabular-nums text-[var(--color-ash)]">{new Date(a.created_at).toLocaleString()}</span>
                 </p>
-                <div className="flex items-center gap-2 font-mono text-xs">
+                <div className="flex flex-wrap items-center gap-4 text-sm">
                   {storyLink && (
-                    <a href={storyLink} className="underline text-[var(--color-upside)] hover:text-[var(--color-ember)]">
-                      View Target
+                    <a href={storyLink} className="link">
+                      View target
                     </a>
                   )}
                   {a.reporter_id && (
                     <button
                       type="button"
                       onClick={() => setActiveContextUserId(a.reporter_id)}
-                      className="border border-[var(--color-line-hi)] px-2 py-0.5 text-[var(--color-bone)] hover:border-[var(--color-bone)] cursor-pointer"
+                      className="link cursor-pointer"
                     >
-                      User Case File
+                      User case file
                     </button>
                   )}
                 </div>
               </div>
               {a.target_id && (
-                <p className="font-mono text-xs text-[var(--color-ash)] mb-2">
-                  Target ID: {a.target_id}
+                <p className="text-xs break-all text-[var(--color-ash)]">
+                  Target ID: <span className="font-[IBM_Plex_Mono]">{a.target_id}</span>
                 </p>
               )}
-              <p className="text-sm text-[var(--color-bone)] mb-3 whitespace-pre-line">{a.details}</p>
+              <p className="max-w-3xl text-base whitespace-pre-line">{a.details}</p>
               <textarea
                 value={reasons[a.id] || ''}
                 onChange={(e) => setReasons({ ...reasons, [a.id]: e.target.value })}
                 placeholder="Resolution reasoning (required, published to /transparency)…"
                 rows={2}
-                className="w-full mb-3 bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-ember)] outline-none font-mono"
+                className="field"
               />
               <div className="flex gap-3 justify-end">
                 <button onClick={() => handleResolve(a.id, false)} className="btn">
                   Overturn
                 </button>
-                <button onClick={() => handleResolve(a.id, true)} className="btn opacity-75 hover:opacity-100">
+                <button onClick={() => handleResolve(a.id, true)} className="btn">
                   Uphold
                 </button>
               </div>
@@ -99,7 +100,7 @@ export default function AppealsTab() {
       </div>
 
       {activeContextUserId && (
-        <div className="flex-1 w-full lg:sticky lg:top-6 lg:max-w-sm">
+        <div className="flex-1 w-full rounded-md lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:max-w-md lg:overflow-y-auto">
           <UserModProfile userId={activeContextUserId} onClose={() => setActiveContextUserId(null)} />
         </div>
       )}

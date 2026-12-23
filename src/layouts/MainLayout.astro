@@ -43,7 +43,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/grenze-gotisch-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#2A0711" />
@@ -78,7 +78,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
         <div class="max-w-[74rem] mx-auto px-6 h-18 flex items-center justify-between gap-6">
           <a href="/" class="wordmark hover:text-[var(--color-ember)]">Horror Writer</a>
 
-          <nav class="hidden md:flex items-center gap-8 ml-6 mr-auto text-sm" aria-label="Main navigation">
+          <nav class="hidden md:flex items-center gap-5 lg:gap-8 ml-2 lg:ml-6 mr-auto text-sm" aria-label="Main navigation">
             <a href="/" class="py-2">Home</a>
             <a href="/forum/" class="py-2">Forum</a>
             <a href="/library/" class="py-2">Library</a>

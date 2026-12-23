@@ -145,59 +145,59 @@ export default function TranscribeModal({ onTranscribed, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#000]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Dictate a post"
-        className="vintage-border relative w-full max-w-md bg-[var(--color-bg-surface)] p-8"
+        className="relative w-full max-w-md rounded-md bg-[var(--color-surface)] p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer"
+          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer hover:bg-[var(--color-raised)]"
         >
-          ×
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
 
-        <h2 className="mb-4 font-serif text-xl font-black text-[var(--color-text-primary)]">Dictate a post</h2>
+        <h2 className="mb-4 text-4xl">Dictate a post</h2>
 
         {/* Stepper */}
-        <div className="mb-4 flex items-center gap-2 font-mono text-xs">
+        <ol className="mb-4 flex gap-6">
           {STEPS.map((label, i) => (
-            <span key={label} className="flex items-center gap-2">
-              <span className={i === currentStepIndex ? 'text-[var(--color-ember)]' : 'text-[var(--color-text-secondary)]'}>
-                {label}
-              </span>
-              {i < STEPS.length - 1 && <span className="text-[var(--color-text-secondary)]">→</span>}
-            </span>
+            <li
+              key={label}
+              className={i === currentStepIndex
+                ? 'border-b-2 border-[var(--color-ember)] pb-1'
+                : 'pb-1 text-[var(--color-ash)]'}
+            >
+              {label}
+            </li>
           ))}
-        </div>
+        </ol>
 
-        <p className="mb-5 font-serif text-sm text-[var(--color-text-secondary)]">{HELPER}</p>
+        <p className="mb-6">{HELPER}</p>
 
-        {error && <p className="mb-4 font-mono text-xs text-[var(--color-ember)]">{error}</p>}
+        {error && <p className="mb-4 text-[var(--color-ember)]">{error}</p>}
 
         {/* Record step */}
         {step === 'record' && (
           <div>
             {!recording && (
               <>
-                <button
-                  type="button"
-                  onClick={startRec}
-                  className="flex w-full items-center justify-center gap-2 bg-[var(--color-accent-crimson)] px-5 py-3 font-mono text-xs text-[var(--color-bone)] transition-colors hover:bg-[var(--color-blood-hi)] cursor-pointer"
-                >
-                  🎙 Tap to record
+                <button type="button" onClick={startRec} className="btn btn-primary btn-lg w-full">
+                  Tap to record
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowUpload(v => !v)}
-                  className="mt-4 w-full text-center font-mono text-xs text-[var(--color-text-secondary)] underline hover:text-[var(--color-text-primary)] cursor-pointer"
+                  className="link mx-auto mt-4 block min-h-10 cursor-pointer"
                 >
                   or upload an audio file instead
                 </button>
@@ -206,23 +206,20 @@ export default function TranscribeModal({ onTranscribed, onClose }) {
                     type="file"
                     accept={ACCEPTED}
                     onChange={onFileChange}
-                    className="mt-3 w-full text-[var(--color-text-primary)]"
+                    className="field mt-3"
                   />
                 )}
               </>
             )}
             {recording && (
               <div className="text-center">
-                <p className="mb-1 font-mono text-2xl text-[var(--color-ember)]">
-                  <span className="animate-pulse">●</span> REC · {fmtTime(recSecs)}
+                <p className="mb-1 flex items-center justify-center gap-3 text-3xl tabular-nums">
+                  <span aria-hidden="true" className="h-3 w-3 rounded-full bg-[var(--color-blood)] animate-pulse" />
+                  {fmtTime(recSecs)}
                 </p>
-                <p className="mb-4 font-mono text-xs text-[var(--color-text-secondary)]">listening…</p>
-                <button
-                  type="button"
-                  onClick={stopRec}
-                  className="w-full border border-[var(--color-line)] px-5 py-3 font-mono text-xs text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-ember)] cursor-pointer"
-                >
-                  ■ Stop &amp; review
+                <p className="mb-5 text-[var(--color-ash)]">Listening…</p>
+                <button type="button" onClick={stopRec} className="btn btn-primary btn-lg w-full">
+                  Stop &amp; review
                 </button>
               </div>
             )}
@@ -231,7 +228,7 @@ export default function TranscribeModal({ onTranscribed, onClose }) {
 
         {/* Transcribing step */}
         {step === 'transcribing' && (
-          <p className="py-8 text-center font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">
+          <p className="py-8 text-center text-[var(--color-ash)] animate-pulse">
             Transcribing…
           </p>
         )}
@@ -244,25 +241,19 @@ export default function TranscribeModal({ onTranscribed, onClose }) {
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={6}
-              className="w-full resize-y border border-[var(--color-line)] bg-[var(--color-bg-primary)] p-3 font-serif text-sm text-[var(--color-text-primary)] focus:border-[var(--color-accent-crimson)] focus:outline-none"
+              className="field resize-y"
             />
-            <p className="mb-4 mt-1 font-mono text-xs text-[var(--color-text-secondary)]">
+            <p className="mb-5 mt-1 text-xs text-[var(--color-ash)]">
               ~{wordCount(text)} {wordCount(text) === 1 ? 'word' : 'words'} transcribed
             </p>
-            <button
-              type="button"
-              onClick={addToPost}
-              className="w-full bg-[var(--color-accent-crimson)] px-5 py-3 font-mono text-xs text-[var(--color-bone)] transition-colors hover:bg-[var(--color-blood-hi)] cursor-pointer"
-            >
-              Add to post
-            </button>
-            <button
-              type="button"
-              onClick={reset}
-              className="mt-2 w-full border border-[var(--color-line)] px-5 py-3 font-mono text-xs text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-ember)] cursor-pointer"
-            >
-              {source === 'upload' ? 'Choose another file' : 'Re-record'}
-            </button>
+            <div className="flex flex-col gap-3">
+              <button type="button" onClick={addToPost} className="btn btn-primary">
+                Add to post
+              </button>
+              <button type="button" onClick={reset} className="btn">
+                {source === 'upload' ? 'Choose another file' : 'Re-record'}
+              </button>
+            </div>
           </div>
         )}
       </div>

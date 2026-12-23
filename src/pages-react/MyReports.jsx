@@ -3,6 +3,14 @@ import { supabase } from '../supabaseClient'
 import { useAuth } from '../components/AuthContext'
 import { withProviders } from '../components/Providers'
 import RequireAuth from '../components/RequireAuth'
+import { categoryLabel } from '../lib/reportCategories'
+
+const sentence = (word) => word.charAt(0).toUpperCase() + word.slice(1)
+
+const STATUS_TONE = {
+  open: 'text-[var(--color-upside)]',
+  actioned: 'text-[var(--color-ember)]',
+}
 
 function MyReports() {
   const { user } = useAuth()
@@ -24,44 +32,39 @@ function MyReports() {
   }, [user])
 
   if (loading) return (
-    <div className="flex flex-col items-center justify-center min-h-[40vh] mt-8">
-      <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading reports...</p>
+    <div className="flex items-center min-h-[40vh]">
+      <p className="text-[var(--color-ash)] animate-pulse">Loading reports…</p>
     </div>
   )
 
   return (
-    <div className="mt-8 max-w-2xl mx-auto">
-      <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Transparency</span>
-        <h2 className="text-3xl font-serif font-black">My <em className="italic text-[var(--color-ember)] font-serif">reports</em></h2>
-        <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Track the status of content you have flagged for review.</p>
-      </div>
+    <div className="max-w-3xl pt-6 pb-12">
+      <h1 className="title mb-4">My reports</h1>
+      <p className="mb-10 text-lg">Track the status of content you have flagged for review.</p>
 
       {reports.length === 0 ? (
-        <p className="font-serif italic text-xs text-[var(--color-text-secondary)] py-12 border border-dashed border-[var(--color-line)] text-center">
-          You have not submitted any reports.
-        </p>
+        <p className="text-[var(--color-ash)]">You have not submitted any reports.</p>
       ) : (
-        <div className="flex flex-col gap-6">
+        <ul className="border-b border-[var(--color-line)]">
           {reports.map(r => (
-            <div key={r.id} className="vintage-card flex flex-col gap-3 font-mono text-xs">
-              <div className="flex justify-between items-start border-b border-[var(--color-line)] pb-3 text-xs text-[var(--color-text-secondary)]">
-                <strong className="text-[var(--color-text-primary)]">{r.target_type.toUpperCase()} - {r.category}</strong>
-                <span>{new Date(r.created_at).toLocaleString()}</span>
+            <li key={r.id} className="border-t border-[var(--color-line)] py-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <p className="text-xl font-semibold">{sentence(r.target_type)}: {categoryLabel(r.category)}</p>
+                <p>
+                  <span className="text-[var(--color-ash)]">Status: </span>
+                  <span className={STATUS_TONE[r.status] ?? 'text-[var(--color-ash)]'}>{sentence(r.status)}</span>
+                </p>
               </div>
-              <p className="text-[var(--color-text-primary)]">
-                <span className="text-[var(--color-text-secondary)] mr-1 font-bold">Status:</span> 
-                <span className={r.status === 'open' ? 'text-blue-500 font-bold' : (r.status === 'actioned' ? 'text-[var(--color-ember)] font-bold' : 'text-[var(--color-text-secondary)]')}>{r.status.toUpperCase()}</span>
-              </p>
+              <p className="mt-1 text-xs text-[var(--color-ash)]">{new Date(r.created_at).toLocaleString()}</p>
               {r.status !== 'open' && r.resolution && (
-                <div className="text-[var(--color-text-secondary)] italic border-l border-[var(--color-line)] pl-3 py-1 mt-2">
-                  <span className="block font-bold text-xs text-[var(--color-text-primary)] mb-1 not-italic">Moderator Note</span>
-                  {r.resolution}
+                <div className="mt-4 rounded-lg bg-[var(--color-surface)] px-5 py-4">
+                  <p className="mb-1 font-semibold">Moderator note</p>
+                  <p>{r.resolution}</p>
                 </div>
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )
