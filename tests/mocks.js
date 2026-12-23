@@ -853,7 +853,7 @@ export async function setupSupabaseMocks(page, opts = {}) {
     { id: 'b1', emoji: '🩸', label: 'Founding Member', member_badge_grants: [{ count: 1 }] },
   ]));
   await page.route('**/rest/v1/member_badge_grants*', jsonGet([
-    { granted_at: '2026-12-01T00:00:00Z', member_badges: { id: 'b1', emoji: '🩸', label: 'Founding Member' } },
+    { user_id: 'member-1', granted_at: '2026-12-01T00:00:00Z', member_badges: { id: 'b1', emoji: '🩸', label: 'Founding Member' } },
   ]));
 
   // Staff RPCs that only read. Nobody is sanctioned or tagged, and nobody has given up.

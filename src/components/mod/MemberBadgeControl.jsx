@@ -3,7 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { MEMBER_BADGES_KEY, useMemberBadges, useBadgesHeldBy, setMemberBadge } from '../../lib/memberBadges'
 import { toast } from '../../lib/notify'
 
-/** Give a member a badge, or take it back. Keeper only: the database refuses anyone else. */
+/**
+ * Give a member a badge, or take it back. Keeper only: the database refuses anyone else.
+ * What they have and what they could be given are kept apart: one row of toggles made
+ * every badge look as if they already had it.
+ */
 export default function MemberBadgeControl({ userId, handle }) {
   const all = useMemberBadges()
   const held = useBadgesHeldBy(userId)
@@ -23,6 +27,8 @@ export default function MemberBadgeControl({ userId, handle }) {
     }
   }
 
+  const toGive = all.data?.filter((b) => !held.data?.some((h) => h.id === b.id))
+
   return (
     <section>
       <h4 className="text-base mb-2">Badges</h4>
@@ -35,16 +41,29 @@ export default function MemberBadgeControl({ userId, handle }) {
           There are no member badges yet. <a href="/moderation/?tab=badges" className="link">Add one</a>
         </p>
       ) : (
-        <div role="group" aria-label={`Badges for ${handle}`} className="flex flex-wrap gap-2">
-          {all.data.map((b) => {
-            const has = held.data.some((h) => h.id === b.id)
-            return (
-              <button key={b.id} type="button" className="chip" aria-pressed={has} disabled={busy} onClick={() => toggle(b, !has)}>
-                <span aria-hidden="true">{b.emoji}</span> {b.label}
-              </button>
-            )
-          })}
-        </div>
+        <>
+          {held.data.length === 0 ? (
+            <p className="text-sm text-[var(--color-ash)]">@{handle} has no badges.</p>
+          ) : (
+            <ul aria-label={`Badges @${handle} has`} className="divide-y divide-[var(--color-line)]">
+              {held.data.map((b) => (
+                <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+                  <span className="font-medium"><span aria-hidden="true">{b.emoji}</span> {b.label}</span>
+                  <button type="button" className="btn" disabled={busy} onClick={() => toggle(b, false)} aria-label={`Take back ${b.label}`}>Take back</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {toGive.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {toGive.map((b) => (
+                <button key={b.id} type="button" className="btn" disabled={busy} onClick={() => toggle(b, true)}>
+                  Give <span aria-hidden="true">{b.emoji}</span> {b.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   )

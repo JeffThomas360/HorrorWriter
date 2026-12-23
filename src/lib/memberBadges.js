@@ -45,6 +45,23 @@ export function useBadgesHeldBy(userId) {
   })
 }
 
+/** Everyone's badges at once, as { userId: [badges] }, for a list of members. */
+export function useBadgesByMember() {
+  return useQuery({
+    queryKey: [...MEMBER_BADGES_KEY, 'by-member'],
+    queryFn: async () => {
+      if (!supabase) throw new Error('Supabase not configured')
+      const grants = rows(await supabase
+        .from('member_badge_grants')
+        .select('user_id, granted_at, member_badges(id, emoji, label)')
+        .order('granted_at'))
+      const byMember = {}
+      for (const g of grants) (byMember[g.user_id] ??= []).push(g.member_badges)
+      return byMember
+    },
+  })
+}
+
 async function call(name, args) {
   if (!supabase) throw new Error('Supabase not configured')
   const { error } = await supabase.rpc(name, args)

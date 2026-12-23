@@ -149,19 +149,28 @@ test.each(FAILURES)('after %s each list reports the failure and offers no form t
 })
 
 // ── Giving one, from the case file ───────────────────────
-test('a badge the member has is pressed, and one click gives or takes it back', async () => {
+test('what the member has is listed apart from what they could be given', async () => {
   show(<MemberBadgeControl userId="u1" handle="spooky" />)
-  const has = await screen.findByRole('button', { name: 'Founding Member' })
-  const hasNot = screen.getByRole('button', { name: 'First Critic' })
-  expect(has).toHaveAttribute('aria-pressed', 'true')
-  expect(hasNot).toHaveAttribute('aria-pressed', 'false')
-  fireEvent.click(hasNot)
-  await waitFor(() => expect(has).toBeEnabled())
-  fireEvent.click(has)
+  const has = await screen.findByRole('list', { name: 'Badges @spooky has' })
+  expect(has).toHaveTextContent('Founding Member')
+  expect(has).not.toHaveTextContent('First Critic')
+  const give = screen.getByRole('button', { name: 'Give First Critic' })
+  expect(screen.queryByRole('button', { name: 'Give Founding Member' })).toBeNull()
+  fireEvent.click(give)
+  await waitFor(() => expect(give).toBeEnabled())
+  fireEvent.click(screen.getByRole('button', { name: 'Take back Founding Member' }))
   await waitFor(() => expect(h.rpcs.map((r) => r.args)).toEqual([
     { p_badge: 'b2', p_user: 'u1', p_held: true },
     { p_badge: 'b1', p_user: 'u1', p_held: false },
   ]))
+})
+
+// Every member looked as if they had the only badge, because it was shown with nothing to say otherwise.
+test('a member with no badges is said to have none', async () => {
+  h.held = ok([])
+  show(<MemberBadgeControl userId="u1" handle="spooky" />)
+  expect(await screen.findByText('@spooky has no badges.')).toBeInTheDocument()
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Give 🩸 Founding Member', 'Give 🖋️ First Critic'])
 })
 
 test.each(FAILURES)('after %s the case file does not show the badges as not held', async (_, failure) => {
