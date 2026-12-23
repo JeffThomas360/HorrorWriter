@@ -3,9 +3,11 @@ import react from '@astrojs/react';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { PLAYWRIGHT_ENV } from './src/lib/testMode.js';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { collectBuildInfo } from './src/lib/buildInfo.js';
+import { devEnv } from './src/lib/devEnv.js';
 
 // Which build is live, shown on the admin Overview (src/lib/buildInfo.js).
 const BUILD_INFO = await collectBuildInfo({
@@ -19,10 +21,15 @@ const BUILD_INFO = await collectBuildInfo({
   }).toString().trim(),
 });
 
+// Playwright's webServer sets PLAYWRIGHT_TEST=true.
+const IS_PLAYWRIGHT = process.env.PLAYWRIGHT_TEST === 'true';
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://horrorwriter.org',
   integrations: [
+    // Keeps `npm run dev` on local Supabase; does nothing in a build.
+    devEnv({ mocked: IS_PLAYWRIGHT }),
     react(),
     sitemap({
       // Server-rendered pages aren't discovered at build time; list the public ones.
@@ -55,10 +62,13 @@ export default defineConfig({
     envPrefix: ['PUBLIC_', 'VITE_'],
     define: {
       __BUILD_INFO__: JSON.stringify(BUILD_INFO),
-      // Playwright's webServer sets PLAYWRIGHT_TEST=true. Baked in here because pages
-      // render inside workerd, where the shell's process.env is not visible
-      // (src/lib/testMode.js). Production builds get a literal `false`.
-      __PLAYWRIGHT_TEST__: JSON.stringify(process.env.PLAYWRIGHT_TEST === 'true'),
+      // Baked in here because pages render inside workerd, where the shell's process.env is
+      // not visible (src/lib/testMode.js). Production builds get a literal `false`.
+      __PLAYWRIGHT_TEST__: JSON.stringify(IS_PLAYWRIGHT),
+      // Tests get hosts that do not exist, never the live project. A define outranks every env source.
+      ...(IS_PLAYWRIGHT && Object.fromEntries(
+        Object.entries(PLAYWRIGHT_ENV).map(([key, value]) => [`import.meta.env.${key}`, JSON.stringify(value)]),
+      )),
     },
     plugins: [tailwindcss()],
     resolve: {

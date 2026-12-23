@@ -3,12 +3,14 @@
 // sit on the home page; they moved here so the home page can lead with the Ritual.
 import MainLayout from '../layouts/MainLayout.astro';
 import StructuredData from '../components/StructuredData.astro';
+import Masthead from '../components/Masthead.astro';
+import { ART } from '../lib/coverArt';
 import { buildFAQSchema, buildBreadcrumbSchema } from '../lib/seo';
 
 const faqs = [
   {
     question: "What is Horror Writer?",
-    answer: "Horror Writer (horrorwriter.org) is an independent circle and community for serious dark fiction authors. It offers constructive critique in the Forum, retro VHS cassette publishing in The Library, and sensory flash fiction writing challenges."
+    answer: "Horror Writer (horrorwriter.org) is an independent circle and community for serious dark fiction authors. It offers constructive critique in the Forum, story publishing in The Library, and a weekly flash fiction prompt."
   },
   {
     question: "Who owns the copyright to stories published on Horror Writer?",
@@ -26,21 +28,22 @@ const faqs = [
 
 const WHY = [
   {
-    ic: 'I.',
     label: 'No algorithm',
     body: 'Chronological. Hand-curated. The best work rises because readers say so — not because a feed decided.',
   },
   {
-    ic: 'II.',
     label: 'Real critique',
     body: 'A Critique Code every member agrees to. Praise is cheap; we deal in useful. Cruelty is shown the door.',
   },
   {
-    ic: 'III.',
     label: 'No ads. Ever.',
     body: 'Run by hand, not by advertisers. Your attention is not for sale. Your work is not the product.',
   },
 ];
+
+// Doré's Raven plates share one title and source, so they are credited once.
+const credits = [...new Map(Object.values(ART).map((a) => [a.source, a])).values()]
+  .map((a) => ({ ...a, title: a.title.replace(', plate', ', plates') }));
 
 const faqSchema = buildFAQSchema(faqs);
 const breadcrumbSchema = buildBreadcrumbSchema([
@@ -59,42 +62,48 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
   <StructuredData data={faqSchema} />
   <StructuredData data={breadcrumbSchema} />
 
-  <div class="max-w-3xl mx-auto mt-8">
-    <h1 class="title text-4xl font-serif font-black mb-6">About Horror Writer</h1>
-    <p class="font-serif text-lg text-[var(--color-text-secondary)] leading-relaxed mb-12">
-      A free circle for horror writers. Answer a weekly prompt, post your pages
-      for honest critique, and read what other writers left in the dark.
-    </p>
+  <Masthead art="eye" title="About Horror Writer" lede="A free circle for horror writers. Answer a weekly prompt, post your pages for honest critique, and read what other writers left in the dark." />
 
+  <div class="max-w-3xl">
     <section class="mb-12">
-      <h2 class="text-2xl font-serif font-black mb-6">Why we're different</h2>
+      <h2 class="text-4xl sm:text-5xl mb-6">Why we're different</h2>
       {WHY.map((w) => (
         <div class="border-t border-[var(--color-line)] py-5">
-          <h3 class="text-lg font-serif font-bold text-[var(--color-text-primary)] mb-2">{w.label}</h3>
-          <p class="font-serif text-base text-[var(--color-text-secondary)] leading-relaxed">{w.body}</p>
+          <h3 class="text-xl mb-1">{w.label}</h3>
+          <p>{w.body}</p>
         </div>
       ))}
     </section>
 
     <section class="mb-12">
-      <h2 class="text-2xl font-serif font-black mb-6">Questions, answered</h2>
+      <h2 class="text-4xl sm:text-5xl mb-6">Questions, answered</h2>
       {faqs.map((faq) => (
         <div class="border-t border-[var(--color-line)] py-5">
-          <h3 class="text-lg font-serif font-bold text-[var(--color-text-primary)] mb-2">{faq.question}</h3>
-          <p class="font-serif text-base text-[var(--color-text-secondary)] leading-relaxed">{faq.answer}</p>
+          <h3 class="text-xl mb-1">{faq.question}</h3>
+          <p>{faq.answer}</p>
         </div>
       ))}
     </section>
 
+    <section id="art" class="mb-16 scroll-mt-24">
+      <h2 class="text-4xl sm:text-5xl mb-4">The art</h2>
+      <p class="mb-6">Every picture on this site was made by a person, long before computers, and belongs to everyone now.</p>
+      <ul class="flex flex-col gap-2">
+        {credits.map((a) => (
+          <li><a class="link" href={a.source} rel="noopener">{a.title}</a> by {a.artist}, {a.year}</li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
     <!-- Rendered visible from the server; the inline script hides it for members. -->
-    <section id="about-join" class="border-t border-[var(--color-line)] pt-10 mb-8">
-      <h2 class="text-2xl font-serif font-black mb-3">Pull up a chair. Bring your pages.</h2>
-      <p class="font-serif text-base text-[var(--color-text-secondary)] mb-6">
-        No cost. No algorithm deciding who sees you. Just other writers and a blank page.
-      </p>
-      <button id="cta-join-closing" class="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs px-6 py-3.5 hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-colors cursor-pointer">
-        Join free and start writing
-      </button>
+    <section id="about-join" class="join-band bleed">
+      <img class="join-band-img" src={ART.vampire.src} width={ART.vampire.w} height={ART.vampire.h} alt="" loading="lazy" />
+      <div class="join-band-inner">
+        <h2 class="mb-5">Pull up a chair. Bring your pages.</h2>
+        <p class="text-lg mb-7">No cost. No algorithm deciding who sees you. Just other writers and a blank page.</p>
+        <button id="cta-join-closing" class="btn btn-primary btn-lg">Join free and start writing</button>
+      </div>
     </section>
     <script is:inline define:vars={{ sessionKey }}>
       try {
@@ -105,7 +114,6 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
         // The invitation simply stays.
       }
     </script>
-  </div>
 </MainLayout>
 
 <script>

@@ -4,6 +4,7 @@
 // Entries with no answer are never built, so the page ships before every answer is written.
 import { getCollection } from 'astro:content'
 import MainLayout from '../layouts/MainLayout.astro'
+import Masthead from '../components/Masthead.astro'
 import StructuredData from '../components/StructuredData.astro'
 import OpenTicket from '../components/help/OpenTicket.jsx'
 import { visibleHelp, groupByTopic, toFaqItem } from '../lib/help.js'
@@ -21,19 +22,27 @@ const faqSchema = faq.length > 0 ? buildFAQSchema(faq.map(({ question, html }) =
 
 <MainLayout title="Help | Horror Writer">
   {faqSchema && <StructuredData data={faqSchema} />}
-  <div class="max-w-2xl mx-auto mt-8">
-    <h1 class="title text-4xl font-serif font-black mb-10">Help</h1>
+  <Masthead art="tower" title="Help" />
+
+  <div class="flex flex-col gap-16 pb-12">
     {topics.map((topic) => (
-      <section aria-labelledby={`help-${topic.id}`} class="mb-10">
-        <h2 id={`help-${topic.id}`} class="font-serif font-bold text-2xl text-[var(--color-text-primary)] mb-2">{topic.label}</h2>
-        {groups[topic.id].map((entry) => (
-          <details class="border-t border-[var(--color-line)] py-2">
-            <summary class="cursor-pointer min-h-[44px] flex items-center font-serif font-bold text-lg text-[var(--color-text-primary)] hover:text-[var(--color-ember)]">{entry.data.question}</summary>
-            <div class="prose pb-4" set:html={entry.rendered?.html ?? ''} />
-          </details>
-        ))}
+      <section aria-labelledby={`help-${topic.id}`} class="grid gap-x-16 gap-y-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <h2 id={`help-${topic.id}`} class="text-4xl lg:sticky lg:top-28 lg:self-start">{topic.label}</h2>
+        <div class="max-w-3xl">
+          {groups[topic.id].map((entry) => (
+            <details class="group border-t border-[var(--color-line)]">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-xl font-semibold leading-snug hover:text-[var(--color-ember)] [&::-webkit-details-marker]:hidden">
+                {entry.data.question}
+                <svg class="h-5 w-5 shrink-0 text-[var(--color-ember)] transition-transform group-open:rotate-45 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              </summary>
+              <div class="prose pb-7 [&_a]:text-[var(--color-ember)] [&_a]:underline [&_a]:underline-offset-4 [&_li]:text-base" set:html={entry.rendered?.html ?? ''} />
+            </details>
+          ))}
+        </div>
       </section>
     ))}
-    <OpenTicket client:load faq={faq} />
+    <div class:list={['max-w-3xl', topics.length > 0 && 'lg:ml-96']}>
+      <OpenTicket client:load faq={faq} />
+    </div>
   </div>
 </MainLayout>

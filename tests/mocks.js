@@ -1,3 +1,8 @@
+import { PLAYWRIGHT_ENV } from '../src/lib/testMode';
+
+// The host the app is compiled against in tests. It does not exist, so an unmocked request fails.
+const SUPABASE_HOST = new URL(PLAYWRIGHT_ENV.VITE_SUPABASE_URL).host;
+
 export const MOCK_USER_ID = 'da141b7f-712c-47bc-9173-mockuserid01';
 
 export const MOCK_SESSION = {
@@ -413,13 +418,13 @@ export async function setupTurnstileStub(page, { token = 'tok' } = {}) {
   });
 }
 
-// Tripwire for specs that must never touch the real database (local dev points at
-// production). Call it BEFORE setupSupabaseMocks: routes registered earlier are
-// consulted last, so this only sees the Supabase requests no mock claimed. It aborts
-// them and returns the list, for the spec to assert is empty.
+// Tripwire for specs that want a missing mock to fail the test. (No spec can reach the real
+// database: see PLAYWRIGHT_ENV in src/lib/testMode.js.) Call it BEFORE setupSupabaseMocks:
+// routes registered earlier are consulted last, so this only sees the Supabase requests no
+// mock claimed. It aborts them and returns the list, for the spec to assert is empty.
 export async function trapUnmockedSupabase(page) {
   const leaked = [];
-  await page.route(/^https:\/\/[a-z0-9-]+\.supabase\.co\//, async (route) => {
+  await page.route((url) => url.host === SUPABASE_HOST, async (route) => {
     leaked.push(`${route.request().method()} ${route.request().url()}`);
     route.abort();
   });
@@ -427,11 +432,12 @@ export async function trapUnmockedSupabase(page) {
 }
 
 
-// Helper to inject mock auth session to localStorage
+// Helper to inject mock auth session to localStorage, under the key supabase-js reads:
+// the first label of the host it was given.
 export async function setupMockAuth(page) {
-  await page.addInitScript((session) => {
-    localStorage.setItem('sb-bmvvugrfnuedjlucmlbw-auth-token', JSON.stringify(session));
-  }, MOCK_SESSION);
+  await page.addInitScript(([key, session]) => {
+    localStorage.setItem(key, JSON.stringify(session));
+  }, [`sb-${SUPABASE_HOST.split('.')[0]}-auth-token`, MOCK_SESSION]);
 }
 
 // Intercept REST calls
@@ -841,6 +847,21 @@ export async function setupSupabaseMocks(page, opts = {}) {
   await page.route('**/rest/v1/keeper_tasks*', jsonGet([]));
   await page.route('**/rest/v1/ritual_prompts*', jsonGet([]));
   await page.route('**/rest/v1/ritual_drafts*', jsonGet([]));
+  await page.route('**/rest/v1/client_errors*', jsonGet([]));
+  await page.route('**/rest/v1/mod_notes*', jsonGet([]));
+
+  // Staff RPCs that only read. Nobody is sanctioned or tagged, and nobody has given up.
+  await page.route('**/rest/v1/rpc/mod_active_sanctions', (route) => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/mod_ai_suspected_list', (route) => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/admin_step_funnel', (route) => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/rpc/admin_member_funnel', (route) =>
+    route.fulfill({ json: { members: 3, wrote: 1, got_response: 1, came_back: 0 } }));
+
+  // How a story was typed or pasted, sent once it is published.
+  await page.route('**/rest/v1/rpc/record_compose_signals', (route) => route.fulfill({ status: 204, body: '' }));
+
+  // Realtime (who is online, new replies). The socket opens and stays silent.
+  await page.routeWebSocket(/\/realtime\/v1\/websocket/, () => {});
 
   // Post-publish screening (src/lib/screenContent.js). Never reaches the real
   // function from a test.
@@ -849,8 +870,7 @@ export async function setupSupabaseMocks(page, opts = {}) {
   });
 
   // Signed-in /profile checks for sealed writing waiting to be restored, and lists the
-  // member's kept Ritual entries. Neither exists in a test; without these the requests
-  // go to the real project.
+  // member's kept Ritual entries. Neither exists in a test.
   await page.route('**/functions/v1/sealed-writing*', async (route) => {
     if (route.request().method() !== 'GET') return route.fallback();
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ waiting: false }) });

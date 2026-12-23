@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { setupMockAuth, setupSupabaseMocks, MOCK_PROFILE, MOCK_PASSKEYS } from './mocks';
+import { PLAYWRIGHT_ENV } from '../src/lib/testMode';
 
 // A phone-style photo: 4000x3000, over the 2 MB storage limit, stored sideways (EXIF orientation 6)
 // and carrying a marker where a real one carries its location. The left half is red, so once it is
@@ -38,7 +39,7 @@ test.describe('Profile Editor Flows', () => {
     await page.goto('/profile');
 
     // Verify title
-    await expect(page.locator('h2.title')).toContainText('Edit profile');
+    await expect(page.locator('h1.title')).toContainText('Edit profile');
 
     // Verify input fields are pre-populated with mock profile data
     await expect(page.locator('input[value="testwriter"]')).toBeVisible();
@@ -230,7 +231,9 @@ test.describe('Profile Editor Flows', () => {
 
   test('A large phone photo becomes the profile picture, and can be removed', async ({ page }) => {
     // Dev does not send public/_headers, so apply the live image policy here: it blocks blob: images.
-    const imgSrc = readFileSync('public/_headers', 'utf8').match(/img-src [^;]+/)[0];
+    // Only the project's host is swapped, for the one tests are compiled against.
+    const imgSrc = readFileSync('public/_headers', 'utf8').match(/img-src [^;]+/)[0]
+      .replace(/https:\/\/\S+\.supabase\.co/, PLAYWRIGHT_ENV.VITE_SUPABASE_URL);
     await page.route('**/profile/', async (route) => {
       const response = await route.fetch();
       await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': imgSrc } });

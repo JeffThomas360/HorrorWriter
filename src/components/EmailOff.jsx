@@ -24,27 +24,27 @@ export default function EmailOff() {
   }
 
   const fallback = (
-    <p className="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed">
-      You can also turn these emails off on <a className="underline underline-offset-4 hover:text-[var(--color-ember)]" href="/profile/">your profile</a>, under Email.
+    <p className="text-[var(--color-ash)]">
+      You can also turn these emails off on <a className="link" href="/profile/">your profile</a>, under Email.
     </p>
   )
 
   return (
-    <section className="max-w-xl mx-auto py-16" data-testid="email-off">
-      <h1 className="text-3xl font-serif font-black mb-6">Response emails</h1>
+    <section className="max-w-xl pt-10 pb-24" data-testid="email-off">
+      <h1 className="title mb-6">Response emails</h1>
 
       {state === 'done' ? (
         <>
-          <p className="text-base font-serif leading-relaxed mb-4" role="status">
+          <p className="text-lg mb-4" role="status">
             Done. We won't email you when someone responds to your writing.
           </p>
-          <p className="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed">
-            Changed your mind? Turn them back on from <a className="underline underline-offset-4 hover:text-[var(--color-ember)]" href="/profile/">your profile</a>, under Email.
+          <p className="text-[var(--color-ash)]">
+            Changed your mind? Turn them back on from <a className="link" href="/profile/">your profile</a>, under Email.
           </p>
         </>
       ) : token === null || state === 'failed' ? (
         <>
-          <p className="text-base font-serif leading-relaxed mb-4" role="alert">
+          <p className="text-lg mb-4" role="alert">
             {state === 'failed'
               ? "That didn't work. The link may be old, or the connection dropped."
               : 'This link is missing its code, so we cannot tell whose emails to turn off.'}
@@ -53,14 +53,14 @@ export default function EmailOff() {
         </>
       ) : (
         <>
-          <p className="text-base font-serif leading-relaxed mb-6">
+          <p className="text-lg mb-8">
             We send one short email when someone critiques or replies to your writing. Turn those emails off?
           </p>
           <button
             type="button"
             onClick={turnOff}
             disabled={!token || state === 'working'}
-            className="border border-[var(--color-upside)] text-[var(--color-upside)] font-mono text-xs px-6 py-3.5 hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] transition-colors cursor-pointer disabled:opacity-60"
+            className="btn btn-primary"
           >
             {state === 'working' ? 'Turning off…' : 'Turn these emails off'}
           </button>

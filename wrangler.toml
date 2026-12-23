@@ -9,7 +9,8 @@ compatibility_flags = [ "nodejs_compat" ]
 
 # VITE_* vars are baked into the bundle at build time by Astro. They are set
 # in Workers Builds → Settings → Build → Variables and secrets (not here),
-# but kept here as a reference and for local `npm run dev`. Safe to commit.
+# but kept here as a reference and for local `npm run build`. Safe to commit.
+# `npm run dev` ignores them and uses .env.development (src/lib/devEnv.js).
 # See CLAUDE.md → Infrastructure.
 [vars]
 VITE_SUPABASE_URL = "https://bmvvugrfnuedjlucmlbw.supabase.co"

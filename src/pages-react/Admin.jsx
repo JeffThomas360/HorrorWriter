@@ -11,6 +11,7 @@ import RitualsTab from '../components/admin/RitualsTab'
 import AuditTab from '../components/admin/AuditTab'
 import WorkQueueTab from '../components/admin/WorkQueueTab'
 import SiteErrorsTab from '../components/admin/SiteErrorsTab'
+import { TAB } from '../components/mod/CaseFileTabs'
 
 /**
  * Site administration. Distinct from /moderation by design: the Terminal
@@ -74,8 +75,8 @@ function Admin() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[40vh] mt-8">
-        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
+      <div className="flex items-center justify-center min-h-[40vh]">
+        <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
       </div>
     )
   }
@@ -83,10 +84,10 @@ function Admin() {
   // Disguised 404 — same treatment as /moderation for anyone without access.
   if (!isKeeper && !canReadAudit) {
     return (
-      <div className="vintage-card text-center py-16 border-red-950 mt-8 max-w-2xl mx-auto">
-        <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">▸ 404 — page not found</span>
-        <h2 className="text-xl font-serif mb-2">The page you're looking for doesn't exist.</h2>
-        <p className="text-xs text-[var(--color-ash)] font-serif">Ensure you are logged in to the correct credentials.</p>
+      <div className="py-16">
+        <h1 className="title mb-5">404 — page not found</h1>
+        <p className="text-lg">The page you’re looking for doesn’t exist.</p>
+        <p className="mt-1 text-[var(--color-ash)]">Ensure you are logged in to the correct credentials.</p>
       </div>
     )
   }
@@ -108,17 +109,16 @@ function Admin() {
   }
 
   return (
-    <div className="mt-8 max-w-5xl mx-auto">
-      <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">Keeper Only</span>
-        <h2 className="text-3xl font-serif font-black">Site <em className="italic text-[var(--color-blood)] font-serif">Admin</em></h2>
-        <p className="text-xs text-[var(--color-ash)] font-serif mt-1 font-mono">
-          ▸ Configuration and oversight. Day-to-day moderation lives at{' '}
-          <a href="/moderation/" className="underline hover:text-[var(--color-blood)]">/moderation</a>.
+    <div className="mt-4">
+      <div className="mb-8">
+        <h1 className="title">Site admin</h1>
+        <p className="mt-4 text-sm text-[var(--color-ash)]">
+          Configuration and oversight. Day-to-day moderation lives at{' '}
+          <a href="/moderation/" className="link">/moderation</a>.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-8 border-b border-[var(--color-line)] pb-4" role="tablist" aria-label="Admin sections">
+      <div className="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Admin sections">
         {tabs.map((t, i) => (
           <button
             key={t.id}
@@ -129,7 +129,7 @@ function Admin() {
             aria-controls={`admin-panel-${t.id}`}
             tabIndex={activeId === t.id ? 0 : -1}
             onKeyDown={(e) => onTabKeyDown(e, i)}
-            className={`font-mono text-xs px-4 py-2 border cursor-pointer transition-all ${activeId === t.id ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]' : 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:text-[var(--color-bone)] hover:border-[var(--color-bone)]'}`}
+            className={TAB}
             onClick={() => setTab(t.id)}
           >
             {t.label}
@@ -142,12 +142,13 @@ function Admin() {
         the panel you would use to fix it.
       */}
       <div
-        className="vintage-card min-h-[300px]"
+        className="min-h-[300px]"
         role="tabpanel"
         id={`admin-panel-${activeId}`}
         aria-labelledby={`admin-tab-${activeId}`}
         tabIndex={0}
       >
+        <h2 className="sr-only">{tabs.find((t) => t.id === activeId)?.label}</h2>
         <IslandErrorBoundary key={activeId}>
           {activeId === 'overview' && <AdminOverviewTab profile={profile} onNavigate={setTab} />}
           {activeId === 'queue' && <WorkQueueTab />}

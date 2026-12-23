@@ -9,15 +9,11 @@ export default function LoadError({ title, message, onRetry, error }) {
     if (error) console.error(error)
   }, [error])
   return (
-    <div role="alert" className="vintage-card text-center py-12 border-red-950 mt-8">
-      <p className="font-mono text-xs text-[var(--color-ember)] mb-4">{title}</p>
-      <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">{message}</p>
+    <div role="alert" className="py-10 max-w-2xl">
+      <h2 className="text-4xl sm:text-5xl mb-4">{title}</h2>
+      <p className="text-lg text-[var(--color-ash)]">{message}</p>
       {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors"
-        >
+        <button type="button" onClick={onRetry} className="btn mt-7">
           Try again
         </button>
       )}

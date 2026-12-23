@@ -19,8 +19,6 @@ const CASE_FILE_TABS = [
 // What happened after they joined. Keeper only: the database refuses anyone else.
 const DOSSIER_TAB = { id: 'dossier', label: 'Dossier' }
 
-const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
-
 const SANCTION_OPTIONS = [
   { key: '1d', label: '1 Day', days: 1 },
   { key: '7d', label: '7 Days', days: 7 },
@@ -33,7 +31,7 @@ const SCOPE_OPTIONS = ['all', 'forum', 'library']
 
 // fetchUserCaseFile gives null for a list whose request failed: no count, and not "none on file".
 const countLabel = (list) => (list ? ` (${list.length})` : '')
-const LIST_FAILED = <p className="text-xs text-[var(--color-ember)]">Couldn't load.</p>
+const LIST_FAILED = <p className="text-sm text-[var(--color-ember)]">Couldn't load.</p>
 
 /** How long a logged sanction was for, from the metadata mod_apply_sanction wrote. */
 function sanctionDuration(a) {
@@ -152,36 +150,36 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
   // Only the database saying "no such row" means not found; anything else is a failed read.
   if (!loading && !profile && !isMissingRow(profileError)) {
     return (
-      <div className="card-raised p-6">
+      <div className="rounded-md bg-[var(--color-raised)] p-5">
         <LoadError
           title="Couldn't load this case file"
           message="The request failed, so this member's record can't be shown."
           onRetry={load}
           error={profileError}
         />
-        {onClose && <button onClick={onClose} className={`${GHOST_BTN} mt-3`}>Close</button>}
+        {onClose && <button onClick={onClose} className="btn mt-3">Close</button>}
       </div>
     )
   }
 
   if (loading) {
     return (
-      <div className="card-raised p-6">
-        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading case file…</p>
+      <div className="rounded-md bg-[var(--color-raised)] p-5">
+        <p className="text-[var(--color-ash)] animate-pulse">Loading case file…</p>
       </div>
     )
   }
   if (!profile) {
     return (
-      <div className="card-raised p-6">
-        <p className="text-sm text-[var(--color-blood)]">User not found.</p>
-        {onClose && <button onClick={onClose} className={`${GHOST_BTN} mt-3`}>Close</button>}
+      <div className="rounded-md bg-[var(--color-raised)] p-5">
+        <p className="text-sm text-[var(--color-ember)]">User not found.</p>
+        {onClose && <button onClick={onClose} className="btn mt-3">Close</button>}
       </div>
     )
   }
 
   return (
-    <div className="card-raised flex flex-col gap-6 p-5 max-h-[calc(100vh-6rem)] overflow-y-auto">
+    <div className="flex flex-col gap-6 rounded-md bg-[var(--color-raised)] p-5">
       <ConfirmDialog
         open={!!pendingSanction}
         title={dialogTitle(profile.handle)}
@@ -196,10 +194,10 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
       />
 
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-['Fraunces'] font-bold text-lg text-[var(--color-bone)]">
+        <h3 className="min-w-0 text-2xl leading-tight break-words">
           @{profile.handle}
         </h3>
-        {onClose && <button onClick={onClose} className={GHOST_BTN} aria-label="Close case file">✕</button>}
+        {onClose && <button onClick={onClose} className="btn" aria-label="Close case file">Close</button>}
       </div>
 
       <CaseFileTabs label="Case file sections" idPrefix="case-file" tabs={tabs} active={activeTab} onChange={setTab} />
@@ -210,7 +208,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
         ) : activeTab === 'dossier' ? (
           <UserDossier userId={userId} handle={profile.handle} />
         ) : (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-8">
             {listFailed && (
               <LoadError
                 title="Part of this case file didn't load"
@@ -221,13 +219,13 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <span className="block font-mono text-xs text-[var(--color-ash)]">Joined</span>
-                <span className="text-[var(--color-bone)]">{new Date(profile.created_at).toLocaleDateString()}</span>
+                <span className="block text-xs text-[var(--color-ash)]">Joined</span>
+                <span className="tabular-nums">{new Date(profile.created_at).toLocaleDateString()}</span>
               </div>
               <div>
-                <span className="block font-mono text-xs text-[var(--color-ash)]">Status</span>
+                <span className="block text-xs text-[var(--color-ash)]">Status</span>
                 {isSanctioned ? (
-                  <span className="text-[var(--color-blood)]">
+                  <span className="text-[var(--color-ember)]">
                     {isPermanent ? 'Permanently banned' : `Suspended until ${new Date(profile.banned_until).toLocaleString()}`}
                   </span>
                 ) : (
@@ -237,29 +235,32 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             </div>
 
             {canSanction ? (
-              <div className="flex flex-wrap gap-2">
-                {SANCTION_OPTIONS.map((opt) => (
-                  <button key={opt.key} className={GHOST_BTN} onClick={() => setPendingSanction(opt)}>{opt.label}</button>
-                ))}
-                {isSanctioned && (
-                  <button className={GHOST_BTN} disabled={busy} onClick={() => setPendingSanction({ key: 'revoke', label: revokeLabel })}>{revokeLabel}</button>
-                )}
-              </div>
+              <section>
+                <h4 className="text-base mb-3">Suspend or ban</h4>
+                <div className="flex flex-wrap gap-2">
+                  {SANCTION_OPTIONS.map((opt) => (
+                    <button key={opt.key} className={opt.key === 'perm' ? 'btn btn-danger' : 'btn'} onClick={() => setPendingSanction(opt)}>{opt.label}</button>
+                  ))}
+                  {isSanctioned && (
+                    <button className="btn" disabled={busy} onClick={() => setPendingSanction({ key: 'revoke', label: revokeLabel })}>{revokeLabel}</button>
+                  )}
+                </div>
+              </section>
             ) : (
-              <p className="text-xs text-[var(--color-ash)]">Suspending or banning requires Warden access.</p>
+              <p className="text-sm text-[var(--color-ash)]">Suspending or banning requires Warden access.</p>
             )}
 
             {isKeeper && user?.id !== userId && profile?.mod_role !== 'keeper' && (
               <section>
-                <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+                <h4 className="text-base mb-2">
                   Moderator role
                 </h4>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <select
                     aria-label={`Role for ${profile.handle}`}
                     value={roleDraft}
                     onChange={(e) => setRoleDraft(e.target.value)}
-                    className="bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3 py-1.5 text-xs font-mono focus:border-[var(--color-ember)] outline-none"
+                    className="field w-auto! cursor-pointer"
                   >
                     <option value="">— none —</option>
                     {ROLE_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
@@ -269,14 +270,14 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                       aria-label={`Scope for ${profile.handle}`}
                       value={scopeDraft}
                       onChange={(e) => setScopeDraft(e.target.value)}
-                      className="bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3 py-1.5 text-xs font-mono focus:border-[var(--color-ember)] outline-none"
+                      className="field w-auto! cursor-pointer"
                     >
                       {SCOPE_OPTIONS.map((sc) => <option key={sc} value={sc}>{sc}</option>)}
                     </select>
                   )}
                   <button
                     type="button"
-                    className={GHOST_BTN}
+                    className="btn"
                     disabled={busy}
                     onClick={async () => {
                       setBusy(true)
@@ -292,25 +293,27 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                       }
                     }}
                   >
-                    Save Role
+                    Save role
                   </button>
                 </div>
               </section>
             )}
 
             <section>
-              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="text-base mb-2">
                 Reports against this user{countLabel(caseFile?.reportsAgainst)}
               </h4>
               {!caseFile?.reportsAgainst ? LIST_FAILED : caseFile.reportsAgainst.length === 0 ? (
-                <p className="text-xs text-[var(--color-ash)] italic font-serif">None on file.</p>
+                <p className="text-sm text-[var(--color-ash)]">None on file.</p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className="divide-y divide-[var(--color-line)]">
                   {caseFile.reportsAgainst.map((r) => (
-                    <li key={r.id} className="text-xs text-[var(--color-bone)]">
-                      <span className="font-mono text-[var(--color-ash)]">{new Date(r.created_at).toLocaleDateString()}</span>{' '}
-                      <span className="text-[var(--color-blood)]">{r.category}</span> — {r.details || 'no details'}{' '}
-                      <span className="font-mono text-[var(--color-ash)]">[{r.status}]</span>
+                    <li key={r.id} className="py-2.5 text-sm">
+                      <span className="flex flex-wrap gap-x-4 text-xs text-[var(--color-ash)]">
+                        <span className="tabular-nums">{new Date(r.created_at).toLocaleDateString()}</span>
+                        <span className={r.status === 'open' ? 'text-[var(--color-ember)]' : ''}>{r.status}</span>
+                      </span>
+                      <span className="font-medium">{r.category}</span> — {r.details || 'no details'}
                     </li>
                   ))}
                 </ul>
@@ -318,21 +321,23 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             </section>
 
             <section>
-              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="text-base mb-2">
                 Reports filed by this user{countLabel(caseFile?.reportsFiled)}
               </h4>
               {!caseFile?.reportsFiled ? LIST_FAILED : caseFile.reportsFiled.length === 0 ? (
-                <p className="text-xs text-[var(--color-ash)] italic font-serif">None on file.</p>
+                <p className="text-sm text-[var(--color-ash)]">None on file.</p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className="divide-y divide-[var(--color-line)]">
                   {caseFile.reportsFiled.map((r) => {
                     const href = contentHref(r.target_type, r.target_id)
                     return (
-                      <li key={r.id} className="text-xs text-[var(--color-bone)]">
-                        <span className="font-mono text-[var(--color-ash)]">{new Date(r.created_at).toLocaleDateString()}</span>{' '}
-                        reported a <span>{r.target_type}</span> for <span className="text-[var(--color-blood)]">{r.category}</span>{' '}
-                        <span className="font-mono text-[var(--color-ash)]">[{r.status}]</span>
-                        {href && <a href={href} className="underline ml-1 hover:text-[var(--color-blood)]">view</a>}
+                      <li key={r.id} className="py-2.5 text-sm">
+                        <span className="flex flex-wrap gap-x-4 text-xs text-[var(--color-ash)]">
+                          <span className="tabular-nums">{new Date(r.created_at).toLocaleDateString()}</span>
+                          <span className={r.status === 'open' ? 'text-[var(--color-ember)]' : ''}>{r.status}</span>
+                        </span>
+                        reported a <span>{r.target_type}</span> for <span className="font-medium">{r.category}</span>
+                        {href && <a href={href} className="link ml-2">view</a>}
                       </li>
                     )
                   })}
@@ -341,22 +346,26 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             </section>
 
             <section>
-              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="text-base mb-2">
                 Actions taken against this user
               </h4>
               {!canReadAudit ? (
-                <p className="text-xs text-[var(--color-ash)]">Requires Warden access.</p>
+                <p className="text-sm text-[var(--color-ash)]">Requires Warden access.</p>
               ) : !caseFile?.actionsAgainst ? LIST_FAILED : caseFile.actionsAgainst.length === 0 ? (
-                <p className="text-xs text-[var(--color-ash)] italic font-serif">None on file.</p>
+                <p className="text-sm text-[var(--color-ash)]">None on file.</p>
               ) : (
-                <ul className="flex flex-col gap-2">
+                <ul className="divide-y divide-[var(--color-line)]">
                   {caseFile.actionsAgainst.map((a) => (
-                    <li key={a.id} className="text-xs text-[var(--color-bone)]">
-                      <span className="font-mono text-[var(--color-ash)]">{new Date(a.created_at).toLocaleDateString()}</span>{' '}
-                      <span className="text-[var(--color-blood)]">{a.action.replace(/_/g, ' ')}</span>
-                      {sanctionDuration(a) && <span className="text-[var(--color-ash)]"> · {sanctionDuration(a)}</span>}
-                      {a.reason && <span className="text-[var(--color-ash)] italic"> — {a.reason}</span>}
-                      {a.profiles?.handle && <span className="font-mono text-[var(--color-ash)]"> · by @{a.profiles.handle}</span>}
+                    <li key={a.id} className="py-2.5 text-sm">
+                      <span className="flex flex-wrap gap-x-4 text-xs text-[var(--color-ash)]">
+                        <span className="tabular-nums">{new Date(a.created_at).toLocaleDateString()}</span>
+                        {a.profiles?.handle && <span>by @{a.profiles.handle}</span>}
+                      </span>
+                      <span className="flex flex-wrap gap-x-4">
+                        <span className="font-medium">{a.action.replace(/_/g, ' ')}</span>
+                        {sanctionDuration(a) && <span className="text-[var(--color-ash)]">{sanctionDuration(a)}</span>}
+                      </span>
+                      {a.reason && <span className="block text-[var(--color-ash)]">{a.reason}</span>}
                     </li>
                   ))}
                 </ul>
@@ -364,31 +373,31 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
             </section>
 
             <section>
-              <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
+              <h4 className="text-base mb-2">
                 Mod notes
               </h4>
-              <div className="flex flex-col gap-2 mb-3">
+              <div className="mb-4 divide-y divide-[var(--color-line)]">
                 {!caseFile?.notes ? LIST_FAILED : caseFile.notes.length === 0 ? (
-                  <p className="text-xs text-[var(--color-ash)] italic font-serif">No internal notes on this user.</p>
+                  <p className="text-sm text-[var(--color-ash)]">No internal notes on this user.</p>
                 ) : caseFile.notes.map((n) => (
-                  <div key={n.id} className="card-surface p-3 text-xs">
-                    <div className="flex justify-between mb-1">
-                      <strong className="text-[var(--color-blood)]">{authorLabel(n.profiles)}</strong>
-                      <span className="text-[var(--color-ash)]">{new Date(n.created_at).toLocaleString()}</span>
+                  <div key={n.id} className="py-2.5 text-sm">
+                    <div className="flex flex-wrap gap-x-4 text-xs text-[var(--color-ash)]">
+                      <span>{authorLabel(n.profiles)}</span>
+                      <span className="tabular-nums">{new Date(n.created_at).toLocaleString()}</span>
                     </div>
-                    <div className="text-[var(--color-bone)]">{n.note}</div>
+                    <div className="break-words">{n.note}</div>
                   </div>
                 ))}
               </div>
-              <form onSubmit={handleAddNote} className="flex gap-2">
+              <form onSubmit={handleAddNote} className="flex items-center gap-3">
                 <input
                   type="text"
                   value={newNote}
                   onChange={(e) => setNewNote(e.target.value)}
                   placeholder="Leave a behavioral note…"
-                  className="flex-1 bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-xs text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none"
+                  className="field min-w-0 flex-1"
                 />
-                <button type="submit" className={GHOST_BTN}>Add</button>
+                <button type="submit" className="btn">Add</button>
               </form>
             </section>
           </div>

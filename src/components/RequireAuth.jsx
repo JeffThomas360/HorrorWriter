@@ -18,29 +18,23 @@ export default function RequireAuth({ children }) {
 
   if (isLoading) {
     return (
-      <section className="surface active">
-        <div className="status-panel">
-          <p className="eyebrow">Loading…</p>
-        </div>
+      <section className="flex min-h-[40vh] items-center">
+        <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
       </section>
     )
   }
 
   if (!user) {
     return (
-      <section className="surface active">
-        <div className="status-panel">
-          <p className="eyebrow">Sign in required</p>
-          <p className="status-panel-body">
-            You need to be signed in to view this page.
-          </p>
-          <button
-            className="btn primary cursor-pointer"
-            onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
-          >
-            Sign In
-          </button>
-        </div>
+      <section className="flex min-h-[50vh] flex-col items-start justify-center">
+        <h2 className="text-5xl sm:text-6xl mb-4">Sign in required</h2>
+        <p className="text-lg mb-7">You need to be signed in to view this page.</p>
+        <button
+          className="btn btn-primary btn-lg"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
+        >
+          Sign In
+        </button>
       </section>
     )
   }

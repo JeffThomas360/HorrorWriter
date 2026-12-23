@@ -20,9 +20,6 @@ import { critiqueInviteDue, markCritiqueInvited, noteNothingWaiting, isBusyPath,
  * the early return.
  */
 
-const BUTTON =
-  'inline-flex items-center font-mono text-xs px-4 min-h-[44px] border cursor-pointer'
-
 function CritiqueInvite() {
   const { user, isLoading } = useAuth()
   const userId = user?.id ?? null
@@ -56,30 +53,22 @@ function CritiqueInvite() {
     <section
       role="region"
       aria-labelledby="critique-invite-heading"
-      className="fixed bottom-4 left-4 right-4 z-40 border border-[var(--color-line-hi)] bg-[var(--color-surface)] p-4 shadow-lg sm:right-auto sm:max-w-sm"
+      className="fixed bottom-4 left-4 right-4 z-40 rounded-md bg-[var(--color-raised)] p-6 shadow-2xl sm:right-auto sm:max-w-sm"
     >
-      <h2 id="critique-invite-heading" className="font-serif text-sm font-bold text-[var(--color-bone)]">
+      <h2 id="critique-invite-heading" className="text-3xl">
         Someone is waiting for a first reader
       </h2>
-      <p className="mt-1 font-serif text-sm text-[var(--color-ash)]">
+      <p className="mt-3 text-[var(--color-ash)]">
         Read one story and tell its writer what you thought.
       </p>
-      <p className="mt-2 font-serif text-sm text-[var(--color-bone)]">
+      <p className="mt-2 text-lg">
         “{piece.title}”{piece.handle ? ` by @${piece.handle}` : ''}
       </p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <a
-          href={piece.href}
-          onClick={() => markCritiqueInvited(userId)}
-          className={`${BUTTON} border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-[var(--color-void)]`}
-        >
+      <div className="mt-5 flex flex-wrap gap-3">
+        <a href={piece.href} onClick={() => markCritiqueInvited(userId)} className="btn btn-primary">
           Read it
         </a>
-        <button
-          type="button"
-          onClick={settle}
-          className={`${BUTTON} border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)]`}
-        >
+        <button type="button" onClick={settle} className="btn">
           Not now
         </button>
       </div>

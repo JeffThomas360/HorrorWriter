@@ -61,12 +61,84 @@ export function useKindlePrefs() {
   return { format, theme, font, size, width, spacing, update, setFormat }
 }
 
+// The two light themes re-point the site's colour tokens, so everything drawn
+// inside the reader (bold text, lists, buttons, rules) turns dark-on-light with
+// the page. The dark theme uses the site's own colours.
+const THEMES = {
+  void: { label: 'Dark', ground: '#1C040B' },
+  sepia: {
+    label: 'Sepia',
+    ground: '#EBD8B7',
+    tokens: {
+      colorScheme: 'light',
+      '--color-void': '#EBD8B7', '--color-surface': '#DFC9A3', '--color-raised': '#D2B98E',
+      '--color-line': '#D3C4B4', '--color-line-hi': '#8F7B68',
+      '--color-bone': '#2B231D', '--color-ash': '#5C4E43', '--color-ember': '#8A2B1D', '--color-upside': '#2F5F50',
+    },
+  },
+  paper: {
+    label: 'Light',
+    ground: '#FAF9F6',
+    tokens: {
+      colorScheme: 'light',
+      '--color-void': '#FAF9F6', '--color-surface': '#EFEDE6', '--color-raised': '#E2DFD5',
+      '--color-line': '#D6D2C6', '--color-line-hi': '#827C72',
+      '--color-bone': '#1A1A1A', '--color-ash': '#4A4A4A', '--color-ember': '#9C1B2C', '--color-upside': '#2A5C4C',
+    },
+  },
+}
+
+const FONTS = [
+  { id: 'bookerly', label: 'House serif' },
+  { id: 'literata', label: 'Classic serif' },
+  { id: 'sans', label: 'Clean sans' },
+  { id: 'mono', label: 'Typewriter' },
+]
+const WIDTHS = [
+  { id: 'narrow', label: 'Narrow' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'wide', label: 'Wide' },
+]
+const SPACINGS = [
+  { id: 'compact', label: 'Compact' },
+  { id: 'normal', label: 'Normal' },
+  { id: 'relaxed', label: 'Relaxed' },
+]
+const FORMATS = [
+  { id: 'modern', label: 'Modern' },
+  { id: 'novel', label: 'Novel' },
+]
+
+function Setting({ label, children }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-xs text-[var(--color-ash)]">{label}</legend>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </fieldset>
+  )
+}
+
+// The light themes force dark text on every button in the bars, so a pressed
+// choice has to insist on its own colour.
+function Choice({ pressed, onClick, className = '', children }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`chip inline-flex items-center gap-2 px-3.5! aria-pressed:text-[var(--color-void)]! ${className}`}
+    >
+      {children}
+    </button>
+  )
+}
+
 /**
  * Props:
  *  prefs       from useKindlePrefs()
  *  onExit      leave Focus Mode (also bound to Esc)
  *  hudTitle    centred in the top bar
- *  eyebrow     small line above the title ("A story by …")
+ *  eyebrow     the byline under the title ("A story by …")
  *  title, lede header text; title may be omitted
  *  children    the prose
  *  endNote     optional node under "The end" (e.g. copyright)
@@ -77,7 +149,7 @@ export function useKindlePrefs() {
  */
 export default function KindleReader({
   prefs, onExit, hudTitle, eyebrow, title, lede, children, endNote = null,
-  exitLabel = 'Exit Focus mode', footerLeft, wordCount = 0, onNext, nextLabel,
+  exitLabel = 'Exit focus mode', footerLeft, wordCount = 0, onNext, nextLabel,
 }) {
   const [showSettings, setShowSettings] = useState(false)
   const [scrollPercent, setScrollPercent] = useState(0)
@@ -110,7 +182,7 @@ export default function KindleReader({
     return () => el.removeEventListener('scroll', handleScroll)
   }, [title])
 
-  // Unify with readMinutes() in src/lib/tapeWear.js (~230 words/min) so Focus Mode
+  // Unify with readMinutes() in src/lib/readMinutes.js (~230 words/min) so Focus Mode
   // agrees with the Library card, the story header, and the Publish manuscript bar.
   const totalMins = Math.max(1, Math.round(wordCount / 230))
   const remainingMins = Math.max(0, Math.ceil(totalMins * (1 - scrollPercent / 100)))
@@ -119,330 +191,155 @@ export default function KindleReader({
     <div
       id="kindle-viewport"
       className={`kindle-immersive-mode kindle-theme-${prefs.theme} kindle-font-${prefs.font} kindle-leading-${prefs.spacing}`}
+      style={THEMES[prefs.theme]?.tokens}
     >
-      {/* Kindle Top HUD */}
-      <header className="kindle-hud fixed top-0 inset-x-0 h-14 z-50 flex items-center justify-between px-4 sm:px-8 border-b backdrop-blur-md transition-all">
+      <header className="kindle-hud fixed top-0 inset-x-0 h-16 z-50 flex items-center justify-between gap-4 px-4 sm:px-8 backdrop-blur-md">
         <button
           type="button"
           onClick={() => {
             setShowSettings(false)
             onExit()
           }}
-          className="flex items-center gap-2 px-3 py-1.5 border text-xs font-mono transition-colors cursor-pointer"
-          title="Exit Focus mode (or press Esc)"
+          className="btn"
+          title="Exit focus mode (or press Esc)"
         >
-          <span>←</span>
-          <span>Exit Focus <kbd className="hidden sm:inline opacity-60 text-xs font-sans">[Esc]</kbd></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          Exit focus
         </button>
 
-        <div className="hidden md:block max-w-md truncate text-center font-serif italic text-sm opacity-80">
-          {hudTitle}
-        </div>
+        <div className="hidden md:block max-w-md truncate text-center">{hudTitle}</div>
 
         <div className="relative">
           <button
             type="button"
             onClick={() => setShowSettings(!showSettings)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 border text-xs font-serif font-bold transition-colors cursor-pointer ${
-              showSettings ? 'border-[var(--color-ember)] text-[var(--color-ember)]' : ''
-            }`}
+            className="btn"
             title="Typography & Theme Settings (Aa)"
           >
-            <span className="text-base leading-none">Aa</span>
-            <span className="text-xs font-mono font-normal">Theme & Type</span>
+            Aa
+            <span className="hidden sm:inline">Theme and type</span>
           </button>
 
-          {/* Floating Aa Popover */}
           {showSettings && (
-            <div className="absolute right-0 top-12 w-80 sm:w-96 p-5 rounded-sm border shadow-2xl z-50 kindle-hud bg-[var(--color-surface)] text-[var(--color-text-primary)]">
-              <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-3 mb-4">
-                <h3 className="font-mono text-xs text-[var(--color-ember)]">Reader Settings</h3>
+            <div className="absolute right-0 top-14 z-50 w-[min(25rem,calc(100vw-2rem))] max-h-[calc(100vh-8.5rem)] overflow-y-auto rounded-md border border-[var(--color-line)] bg-[var(--color-void)] p-5 text-[var(--color-bone)] shadow-2xl">
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <h3 className="text-xl">Reader settings</h3>
                 <button
                   type="button"
                   onClick={() => setShowSettings(false)}
-                  className="font-mono text-xs opacity-60 hover:opacity-100 cursor-pointer"
+                  aria-label="Close settings"
+                  className="flex h-10 w-10 items-center justify-center rounded-full cursor-pointer hover:bg-[var(--color-raised)]"
                 >
-                  ✕
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
                 </button>
               </div>
 
-              {/* Theme selection */}
-              <div className="mb-4">
-                <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">
-                  Reading Theme
-                </label>
-                <div className="grid grid-cols-3 gap-2 text-xs font-mono">
-                  <button
-                    type="button"
-                    onClick={() => prefs.update('theme', 'void')}
-                    className={`py-2 px-2 border text-center transition-colors cursor-pointer ${
-                      prefs.theme === 'void'
-                        ? 'border-[var(--color-blood)] bg-black text-white ring-1 ring-[var(--color-blood)]'
-                        : 'border-[var(--color-line)] bg-[#0a0a0c] text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    Dark
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => prefs.update('theme', 'sepia')}
-                    className={`py-2 px-2 border text-center transition-colors cursor-pointer ${
-                      prefs.theme === 'sepia'
-                        ? 'border-[#A33A2D] bg-[#F4EFEA] text-[#2B231D] font-bold ring-1 ring-[#A33A2D]'
-                        : 'border-[var(--color-line)] bg-[#E8DFD8] text-[#5C4E43] hover:text-[#2B231D]'
-                    }`}
-                  >
-                    Sepia
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => prefs.update('theme', 'paper')}
-                    className={`py-2 px-2 border text-center transition-colors cursor-pointer ${
-                      prefs.theme === 'paper'
-                        ? 'border-[#C8102E] bg-[#FAF9F6] text-[#1A1A1A] font-bold ring-1 ring-[#C8102E]'
-                        : 'border-[var(--color-line)] bg-[#ECEBE4] text-[#4A4A4A] hover:text-[#1A1A1A]'
-                    }`}
-                  >
-                    Light
-                  </button>
-                </div>
-              </div>
-
-              {/* Font family selection */}
-              <div className="mb-4">
-                <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">
-                  Font Family
-                </label>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => prefs.update('font', 'bookerly')}
-                    className={`py-1.5 px-3 border text-left font-serif transition-colors cursor-pointer ${
-                      prefs.font === 'bookerly'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-void)] text-[var(--color-ember)] font-bold'
-                        : 'border-[var(--color-line)] opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Bookerly (Classic)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => prefs.update('font', 'literata')}
-                    className={`py-1.5 px-3 border text-left font-serif transition-colors cursor-pointer ${
-                      prefs.font === 'literata'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-void)] text-[var(--color-ember)] font-bold'
-                        : 'border-[var(--color-line)] opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Literata (Editorial)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => prefs.update('font', 'sans')}
-                    className={`py-1.5 px-3 border text-left font-sans transition-colors cursor-pointer ${
-                      prefs.font === 'sans'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-void)] text-[var(--color-ember)] font-bold'
-                        : 'border-[var(--color-line)] opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Clean Sans
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => prefs.update('font', 'mono')}
-                    className={`py-1.5 px-3 border text-left font-mono transition-colors cursor-pointer ${
-                      prefs.font === 'mono'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-void)] text-[var(--color-ember)] font-bold'
-                        : 'border-[var(--color-line)] opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    Typewriter Mono
-                  </button>
-                </div>
-              </div>
-
-              {/* Font size step */}
-              <div className="mb-4">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="font-mono text-xs text-[var(--color-text-secondary)]">Font Size</span>
-                  <span className="font-mono text-xs text-[var(--color-ember)] font-bold">{prefs.size}px</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {[16, 18, 20, 22, 26].map(sz => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => prefs.update('size', sz)}
-                      className={`flex-1 py-1 border text-xs font-mono transition-colors cursor-pointer ${
-                        prefs.size === sz
-                          ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-white font-bold'
-                          : 'border-[var(--color-line)] hover:border-white'
-                      }`}
-                    >
-                      {sz}
-                    </button>
+              <div className="flex flex-col gap-5">
+                <Setting label="Theme">
+                  {Object.entries(THEMES).map(([id, t]) => (
+                    <Choice key={id} pressed={prefs.theme === id} onClick={() => prefs.update('theme', id)}>
+                      <span aria-hidden="true" className="h-5 w-5 rounded-full border border-[var(--color-line-hi)]" style={{ background: t.ground }} />
+                      {t.label}
+                    </Choice>
                   ))}
-                </div>
-              </div>
+                </Setting>
 
-              {/* Margins & Spacing */}
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <div>
-                  <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-1.5">
-                    Column Width
-                  </label>
-                  <div className="flex border border-[var(--color-line)]">
-                    {[
-                      { id: 'narrow', label: 'Narrow' },
-                      { id: 'normal', label: 'Normal' },
-                      { id: 'wide', label: 'Wide' },
-                    ].map(w => (
-                      <button
-                        key={w.id}
-                        type="button"
-                        onClick={() => prefs.update('width', w.id)}
-                        className={`flex-1 py-1 font-mono text-xs transition-colors cursor-pointer ${
-                          prefs.width === w.id
-                            ? 'bg-[var(--color-blood)] text-white font-bold'
-                            : 'hover:text-white'
-                        }`}
-                      >
-                        {w.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <Setting label="Font">
+                  {FONTS.map((f) => (
+                    <Choice key={f.id} pressed={prefs.font === f.id} onClick={() => prefs.update('font', f.id)} className={`kindle-font-${f.id}`}>
+                      {f.label}
+                    </Choice>
+                  ))}
+                </Setting>
 
-                <div>
-                  <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-1.5">
-                    Line Height
-                  </label>
-                  <div className="flex border border-[var(--color-line)]">
-                    {[
-                      { id: 'compact', label: 'Compact' },
-                      { id: 'normal', label: 'Normal' },
-                      { id: 'relaxed', label: 'Relaxed' },
-                    ].map(sp => (
-                      <button
-                        key={sp.id}
-                        type="button"
-                        onClick={() => prefs.update('spacing', sp.id)}
-                        className={`flex-1 py-1 font-mono text-xs transition-colors cursor-pointer ${
-                          prefs.spacing === sp.id
-                            ? 'bg-[var(--color-blood)] text-white font-bold'
-                            : 'hover:text-white'
-                        }`}
-                      >
-                        {sp.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                <Setting label="Text size">
+                  {[16, 18, 20, 22, 26].map((sz) => (
+                    <Choice key={sz} pressed={prefs.size === sz} onClick={() => prefs.update('size', sz)}>{sz}</Choice>
+                  ))}
+                </Setting>
 
-              {/* Paragraph Formatting Mode */}
-              <div>
-                <label className="block font-mono text-xs text-[var(--color-text-secondary)] mb-1.5">
-                  Paragraph Style
-                </label>
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                  <button
-                    type="button"
-                    onClick={() => prefs.setFormat('modern')}
-                    className={`py-1.5 px-2 border transition-colors cursor-pointer ${
-                      prefs.format === 'modern'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-white font-bold'
-                        : 'border-[var(--color-line)] hover:border-white'
-                    }`}
-                  >
-                    ¶ Modern Spacing
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => prefs.setFormat('novel')}
-                    className={`py-1.5 px-2 border transition-colors cursor-pointer ${
-                      prefs.format === 'novel'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-white font-bold'
-                        : 'border-[var(--color-line)] hover:border-white'
-                    }`}
-                  >
-                    📖 Novel Indent
-                  </button>
-                </div>
+                <Setting label="Column width">
+                  {WIDTHS.map((w) => (
+                    <Choice key={w.id} pressed={prefs.width === w.id} onClick={() => prefs.update('width', w.id)}>{w.label}</Choice>
+                  ))}
+                </Setting>
+
+                <Setting label="Line height">
+                  {SPACINGS.map((sp) => (
+                    <Choice key={sp.id} pressed={prefs.spacing === sp.id} onClick={() => prefs.update('spacing', sp.id)}>{sp.label}</Choice>
+                  ))}
+                </Setting>
+
+                <Setting label="Paragraphs">
+                  {FORMATS.map((f) => (
+                    <Choice key={f.id} pressed={prefs.format === f.id} onClick={() => prefs.setFormat(f.id)}>{f.label}</Choice>
+                  ))}
+                </Setting>
               </div>
             </div>
           )}
         </div>
       </header>
 
-      {/* Prose Container */}
       <main
-        className={`kindle-width-${prefs.width} mx-auto pt-16 pb-24`}
+        className={`kindle-width-${prefs.width} mx-auto pt-12 pb-24`}
         style={{ fontSize: `${prefs.size}px` }}
       >
-        <div className="text-center pb-8 mb-10 border-b border-current opacity-70">
-          {eyebrow && (
-            <p className="font-mono text-xs mb-3 opacity-60">{eyebrow}</p>
-          )}
+        <div className="mb-14">
           {title && (
-            <h1 className="text-3xl md:text-5xl font-serif font-black tracking-tight mb-4 leading-tight">{title}</h1>
+            <h1 className={`${title.length > 40 ? 'text-5xl md:text-6xl' : 'text-6xl md:text-8xl'} [overflow-wrap:anywhere]`}>{title}</h1>
           )}
-          {lede && (
-            <p className="font-serif italic text-base md:text-lg opacity-80 max-w-xl mx-auto leading-relaxed">{lede}</p>
-          )}
+          {lede && <p className="mt-6 text-xl">{lede}</p>}
+          {eyebrow && <p className="mt-4 text-base">{eyebrow}</p>}
         </div>
 
         {children && (
-          <article className={`prose-book prose max-w-none ${prefs.format === 'novel' ? 'format-novel' : ''}`}>
+          // Paragraphs carry their own font-family in the shared prose styles;
+          // here they take the reader's choice from the page around them.
+          <article className={`prose-book prose max-w-none! [&_p]:[font-family:inherit]! ${prefs.format === 'novel' ? 'format-novel' : ''}`}>
             {children}
           </article>
         )}
 
-        <div className="mt-16 pt-8 border-t border-current opacity-40 text-center font-serif italic text-sm">
-          <p className="mb-4">The end</p>
+        <div className="mt-20 text-center text-base">
+          <p className="font-display text-4xl mb-5">The end</p>
           {endNote}
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => {
                 setShowSettings(false)
                 onExit()
               }}
-              className="font-mono text-xs px-4 py-2 border border-current hover:opacity-100 transition-opacity cursor-pointer"
+              className="btn"
             >
               {exitLabel}
             </button>
             {onNext && (
-              <button
-                type="button"
-                onClick={onNext}
-                className="font-mono text-xs px-4 py-2 border border-current hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                {nextLabel || 'Next →'}
+              <button type="button" onClick={onNext} className="btn btn-primary">
+                {nextLabel || 'Next'}
               </button>
             )}
           </div>
         </div>
       </main>
 
-      {/* Bottom Sticky Telemetry HUD */}
-      <footer className="kindle-hud fixed bottom-0 inset-x-0 h-10 z-50 flex items-center justify-between px-4 sm:px-8 border-t backdrop-blur-md text-xs font-mono select-none">
-        <div className="flex items-center gap-2 opacity-70 truncate max-w-[40%]">
-          <span>{footerLeft}</span>
-        </div>
+      <footer className="kindle-hud fixed bottom-0 inset-x-0 h-11 z-50 flex items-center justify-between gap-4 px-4 sm:px-8 backdrop-blur-md text-xs select-none">
+        <div className="truncate max-w-[40%]">{footerLeft}</div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:block w-24 sm:w-36 h-1.5 bg-neutral-700/30 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[var(--color-blood)] transition-all duration-150"
-              style={{ width: `${scrollPercent}%` }}
-            />
+          <div className="hidden sm:block w-36 h-1 bg-[var(--color-line)] rounded-full overflow-hidden">
+            <div className="h-full bg-[var(--color-ember)]" style={{ width: `${scrollPercent}%` }} />
           </div>
-          <span className="font-bold">{scrollPercent}%</span>
+          {scrollPercent}%
         </div>
 
-        <div className="opacity-70 text-right">
-          <span>{remainingMins === 0 ? 'Complete' : `~${remainingMins} min left`}</span>
+        <div className="text-right">
+          {remainingMins === 0 ? 'Complete' : `~${remainingMins} min left`}
         </div>
       </footer>
     </div>

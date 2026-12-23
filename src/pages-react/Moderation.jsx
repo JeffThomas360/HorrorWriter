@@ -10,6 +10,7 @@ import SanctionsTab from '../components/mod/SanctionsTab'
 import StormAlertsTab from '../components/mod/StormAlertsTab'
 import SuspectedAiTab from '../components/mod/SuspectedAiTab'
 import AppealsTab from '../components/mod/AppealsTab'
+import { TAB } from '../components/mod/CaseFileTabs'
 import { withProviders } from '../components/Providers'
 import RequireAuth from '../components/RequireAuth'
 
@@ -63,8 +64,8 @@ function Moderation() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[40vh] mt-8">
-        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading terminal…</p>
+      <div className="flex items-center justify-center min-h-[40vh]">
+        <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
       </div>
     )
   }
@@ -72,10 +73,10 @@ function Moderation() {
   // Disguised 404 for anyone without a moderation role
   if (!isMod(profile)) {
     return (
-      <div className="vintage-card text-center py-16 border-red-950 mt-8 max-w-2xl mx-auto">
-        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">▸ 404 — page not found</span>
-        <h2 className="text-xl font-serif mb-2">The page you’re looking for doesn’t exist.</h2>
-        <p className="text-xs text-[var(--color-text-secondary)] font-serif">Ensure you are logged in to the correct credentials.</p>
+      <div className="py-16">
+        <h1 className="title mb-5">404 — page not found</h1>
+        <p className="text-lg">The page you’re looking for doesn’t exist.</p>
+        <p className="mt-1 text-[var(--color-ash)]">Ensure you are logged in to the correct credentials.</p>
       </div>
     )
   }
@@ -97,15 +98,14 @@ function Moderation() {
   }
 
   return (
-    <div className="mt-8 max-w-5xl mx-auto">
-      <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">Keeper Terminal</span>
-        <h2 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-blood)] font-serif">Terminal</em></h2>
-        <p className="text-xs text-[var(--color-ash)] font-serif mt-1 font-mono">▸ System status: online · Access Level: {profile?.mod_role?.toUpperCase()}</p>
+    <div className="mt-4">
+      <div className="mb-8">
+        <h1 className="title">Moderation</h1>
+        <p className="mt-4 text-sm text-[var(--color-ash)]">Access level: <span className="capitalize text-[var(--color-bone)]">{profile?.mod_role}</span></p>
       </div>
 
       {/* Navigation tabs */}
-      <div className="flex flex-wrap gap-2 mb-8 border-b border-[var(--color-line)] pb-4" role="tablist" aria-label="Moderation sections">
+      <div className="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Moderation sections">
         {tabs.map((t, i) => (
           <button
             key={t.id}
@@ -116,7 +116,7 @@ function Moderation() {
             aria-controls={`mod-panel-${t.id}`}
             tabIndex={activeId === t.id ? 0 : -1}
             onKeyDown={(e) => onTabKeyDown(e, i)}
-            className={`font-mono text-xs px-4 py-2 border cursor-pointer transition-all ${activeId === t.id ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]' : 'border-[var(--color-line-hi)] text-[var(--color-ash)] hover:text-[var(--color-bone)] hover:border-[var(--color-bone)]'}`}
+            className={TAB}
             onClick={() => setTab(t.id)}
           >
             {t.label}
@@ -126,12 +126,13 @@ function Moderation() {
 
       {/* Tab panel */}
       <div
-        className="vintage-card min-h-[300px]"
+        className="min-h-[300px]"
         role="tabpanel"
         id={`mod-panel-${activeId}`}
         aria-labelledby={`mod-tab-${activeId}`}
         tabIndex={0}
       >
+        <h2 className="sr-only">{tabs.find((t) => t.id === activeId)?.label}</h2>
         {activeId === 'overview' && <OverviewTab profile={profile} onNavigate={setTab} />}
         {activeId === 'reports' && <ReportsTab />}
         {activeId === 'appeals' && <AppealsTab />}

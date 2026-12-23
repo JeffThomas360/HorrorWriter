@@ -28,19 +28,30 @@ const EXTERNAL_LINKS = [
 ]
 
 function StatTile({ label, value, tone = 'default', onJump }) {
-  const toneClass = tone === 'alert' && value > 0
-    ? 'border-[var(--color-blood)] text-[var(--color-ember)]'
-    : 'border-[var(--color-line-hi)] text-[var(--color-bone)]'
+  const toneClass = tone === 'alert' && value > 0 ? 'text-[var(--color-ember)]' : 'text-[var(--color-bone)]'
   return (
     <button
       type="button"
       onClick={onJump}
       disabled={!onJump}
-      className={`card-surface flex flex-col items-start gap-1 p-4 text-left border ${toneClass} transition-colors ${onJump ? 'hover:border-[var(--color-bone)] cursor-pointer' : 'cursor-default'}`}
+      className={`flex flex-col items-start gap-2 rounded-md bg-[var(--color-surface)] p-4 text-left transition-colors ${onJump ? 'hover:bg-[var(--color-raised)] cursor-pointer' : 'cursor-default'}`}
     >
-      <span className="font-mono text-xs text-[var(--color-ash)]">{label}</span>
-      <span className="font-['Fraunces'] font-black text-3xl leading-none">{value}</span>
+      <span className={`text-sm text-[var(--color-ash)] ${onJump ? 'underline decoration-[var(--color-line-hi)] underline-offset-4' : ''}`}>{label}</span>
+      <span className={`text-4xl font-semibold leading-none tabular-nums ${toneClass}`}>{value}</span>
     </button>
+  )
+}
+
+/** Something that needs the Keeper: what it is, and the one place to deal with it. */
+function Notice({ title, action, onAction, children }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-md bg-[var(--color-raised)] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-lg text-[var(--color-ember)]!">{title}</h3>
+        <div className="text-sm">{children}</div>
+      </div>
+      <button type="button" onClick={onAction} className="btn self-start shrink-0 sm:self-center">{action}</button>
+    </div>
   )
 }
 
@@ -71,71 +82,47 @@ export default function AdminOverviewTab({ onNavigate }) {
   const waiting = queueTasks ? openCount(queueTasks) : 0
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-12">
       {/* Anything currently altering how the site behaves gets surfaced here so
           it can't be silently left on. */}
-      {(settings?.maintenance_mode || settings?.registration_open === false || settings?.announcement_active) && (
-        <div className="card-surface border border-[var(--color-ember)] p-4 flex flex-col gap-1">
-          <span className="font-mono text-xs text-[var(--color-ember)]">▸ Active site overrides</span>
-          <ul className="text-sm text-[var(--color-bone)] font-serif list-disc list-inside">
-            {settings?.maintenance_mode && <li>Maintenance mode is <strong>on</strong> — visitors see a holding notice.</li>}
-            {settings?.registration_open === false && <li>Registration is <strong>closed</strong> — no new signups.</li>}
-            {settings?.announcement_active && <li>An announcement banner is live site-wide.</li>}
-          </ul>
-          <button
-            type="button"
-            onClick={() => onNavigate?.('site')}
-            className="self-start mt-1 font-mono text-xs underline text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
-          >
-            Manage in Site settings
-          </button>
-        </div>
-      )}
+      <div className="flex flex-col gap-3 empty:hidden">
+        {(settings?.maintenance_mode || settings?.registration_open === false || settings?.announcement_active) && (
+          <Notice title="Active site overrides" action="Manage in Site settings" onAction={() => onNavigate?.('site')}>
+            <ul>
+              {settings?.maintenance_mode && <li>Maintenance mode is <strong>on</strong> — visitors see a holding notice.</li>}
+              {settings?.registration_open === false && <li>Registration is <strong>closed</strong> — no new signups.</li>}
+              {settings?.announcement_active && <li>An announcement banner is live site-wide.</li>}
+            </ul>
+          </Notice>
+        )}
 
-      {waiting > 0 && (
-        <div className="card-surface border border-[var(--color-ember)] p-4 flex flex-col gap-1">
-          <span className="font-mono text-xs text-[var(--color-ember)]">▸ Work queue</span>
-          <p className="text-sm text-[var(--color-bone)] font-serif">
-            {waiting} {waiting === 1 ? 'task' : 'tasks'} waiting.
-          </p>
-          <button
-            type="button"
-            onClick={() => onNavigate?.('queue')}
-            className="self-start mt-1 font-mono text-xs underline text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
-          >
-            Open the work queue
-          </button>
-        </div>
-      )}
+        {waiting > 0 && (
+          <Notice title="Work queue" action="Open the work queue" onAction={() => onNavigate?.('queue')}>
+            <p>{waiting} {waiting === 1 ? 'task' : 'tasks'} waiting.</p>
+          </Notice>
+        )}
 
-      {typeof futureRituals === 'number' && futureRituals < 2 && (
-        <div className="card-surface border border-[var(--color-ember)] p-4 flex flex-col gap-1">
-          <span className="font-mono text-xs text-[var(--color-ember)]">▸ Midnight Ritual queue running dry</span>
-          <p className="text-sm text-[var(--color-bone)] font-serif">
-            {futureRituals === 0
-              ? 'No Midnight Ritual prompts are scheduled. Add and approve some in the Rituals tab.'
-              : 'Only 1 Midnight Ritual prompt is scheduled ahead.'}
-          </p>
-          <button
-            type="button"
-            onClick={() => onNavigate?.('rituals')}
-            className="self-start mt-1 font-mono text-xs underline text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
-          >
-            Review rituals
-          </button>
-        </div>
-      )}
+        {typeof futureRituals === 'number' && futureRituals < 2 && (
+          <Notice title="Midnight Ritual queue running dry" action="Review rituals" onAction={() => onNavigate?.('rituals')}>
+            <p>
+              {futureRituals === 0
+                ? 'No Midnight Ritual prompts are scheduled. Add and approve some in the Rituals tab.'
+                : 'Only 1 Midnight Ritual prompt is scheduled ahead.'}
+            </p>
+          </Notice>
+        )}
+      </div>
 
       <PulsePanel />
 
       <div>
-        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Site stats</h3>
+        <h3 className="text-xl mb-4">Site stats</h3>
         {isLoading ? (
-          <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the ledger…</p>
+          <p className="text-[var(--color-ash)] animate-pulse">Reading the ledger…</p>
         ) : statsError || !stats ? ( // no error while offline: the read is only paused
           <div role="alert" className="flex flex-col items-start gap-2">
-            <p className="font-mono text-xs text-[var(--color-ember)]">Couldn't read the site stats{statsError?.message ? `: ${statsError.message}` : '.'}</p>
-            <button type="button" onClick={() => refetchStats()} className="font-mono text-xs underline text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer">Try again</button>
+            <p className="text-sm text-[var(--color-ember)]">Couldn't read the site stats{statsError?.message ? `: ${statsError.message}` : '.'}</p>
+            <button type="button" onClick={() => refetchStats()} className="btn">Try again</button>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -155,12 +142,12 @@ export default function AdminOverviewTab({ onNavigate }) {
       <AdminWritingExport />
 
       <div>
-        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Infrastructure</h3>
-        <p data-testid="build-stamp" className="font-mono text-xs text-[var(--color-ash)] mb-3">
-          Live build <span className="text-[var(--color-bone)]">{formatBuildStamp(BUILD)}</span>
-          {BUILD?.branch && BUILD.branch !== 'main' && <> · branch {BUILD.branch}</>}
-          {BUILD?.builtAt && <> · built {new Date(BUILD.builtAt).toLocaleString()}</>}
-          {BUILD && !BUILD.ci && <> · local build</>}
+        <h3 className="text-xl mb-4">Infrastructure</h3>
+        <p data-testid="build-stamp" className="mb-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--color-ash)]">
+          <span>Live build <span className="font-[IBM_Plex_Mono] text-[var(--color-bone)]">{formatBuildStamp(BUILD)}</span></span>
+          {BUILD?.branch && BUILD.branch !== 'main' && <span>branch {BUILD.branch}</span>}
+          {BUILD?.builtAt && <span className="tabular-nums">built {new Date(BUILD.builtAt).toLocaleString()}</span>}
+          {BUILD && !BUILD.ci && <span>local build</span>}
         </p>
         <div className="grid sm:grid-cols-3 gap-3">
           {EXTERNAL_LINKS.map((l) => (
@@ -169,10 +156,10 @@ export default function AdminOverviewTab({ onNavigate }) {
               href={l.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="card-surface p-4 flex flex-col gap-1 border border-[var(--color-line-hi)] hover:border-[var(--color-bone)] transition-colors"
+              className="flex flex-col gap-1 rounded-md bg-[var(--color-surface)] p-4 transition-colors hover:bg-[var(--color-raised)]"
             >
-              <span className="font-mono text-xs text-[var(--color-bone)]">{l.label} ↗</span>
-              <span className="text-xs text-[var(--color-ash)] font-serif">{l.hint}</span>
+              <span className="link self-start text-sm">{l.label}</span>
+              <span className="text-xs text-[var(--color-ash)]">{l.hint}</span>
             </a>
           ))}
         </div>

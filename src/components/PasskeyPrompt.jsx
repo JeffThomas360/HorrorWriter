@@ -20,9 +20,6 @@ import { passkeyPromptFor, clearPasskeyPrompt } from '../lib/passkeyPrompt'
  * left for anyone else (another member on a shared browser) is cleared, never shown.
  */
 
-const BUTTON =
-  'inline-flex items-center font-mono text-xs px-4 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
-
 // WebAuthn's InvalidStateError: this authenticator already holds a credential for the
 // account (excludeCredentials). registerPasskey() turns it into its own sentence.
 function alreadyRegistered(err) {
@@ -89,24 +86,24 @@ function PasskeyPrompt() {
     <section
       role="region"
       aria-labelledby="passkey-prompt-text"
-      className="fixed bottom-4 left-4 right-4 z-40 border border-[var(--color-line-hi)] bg-[var(--color-surface)] p-4 shadow-lg sm:right-auto sm:max-w-sm"
+      className="fixed bottom-4 left-4 right-4 z-40 rounded-lg bg-[var(--color-raised)] p-6 shadow-2xl sm:right-auto sm:max-w-sm"
     >
-      <p id="passkey-prompt-text" className="font-serif text-sm text-[var(--color-bone)]">
+      <p id="passkey-prompt-text" className="text-lg leading-snug">
         Add a passkey so you won't need an email link next time.
       </p>
-      <div className="mt-3 flex flex-wrap gap-3">
+      <div className="mt-5 flex flex-wrap gap-3">
         <button
           type="button"
           onClick={add}
           disabled={busy}
-          className={`${BUTTON} border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-[var(--color-void)]`}
+          className="btn btn-primary"
         >
           Add passkey
         </button>
         <button
           type="button"
           onClick={notNow}
-          className={`${BUTTON} border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)]`}
+          className="btn"
         >
           Not now
         </button>

@@ -48,28 +48,31 @@ function NotificationsBell() {
   if (!user) return null;
 
   return (
-    <div className="relative" ref={ref}>
+    // The negative margin lets the bell's own padding stand in for the header gap on phones.
+    <div className="relative max-sm:static -ml-3 sm:ml-0" ref={ref}>
       <button
-        className="relative text-xs font-mono border border-[var(--color-line)] px-2.5 py-1.5 hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+        className="relative flex w-10 h-11 sm:w-11 items-center justify-center rounded-full hover:text-[var(--color-ember)] cursor-pointer"
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        🔔
+        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15L6 17zM10 21h4M12 5V3" />
+        </svg>
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent-crimson)] text-white text-xs leading-[18px] text-center font-mono">
+          <span className="absolute top-0 right-0 min-w-5 h-5 px-1 rounded-full bg-[var(--color-blood)] text-[var(--color-bone)] text-xs leading-5 font-semibold text-center">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto bg-[var(--color-bg-surface)] border border-[var(--color-line)] shadow-lg z-50">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--color-line)]">
-            <span className="text-xs font-mono text-text-secondary">Notifications</span>
+        <div className="absolute z-50 top-full inset-x-4 sm:left-auto sm:right-0 sm:w-96 sm:mt-2 max-h-[min(32rem,75vh)] overflow-y-auto rounded-lg bg-[var(--color-raised)] shadow-2xl">
+          <div className="flex items-center justify-between gap-4 px-5 pt-4 pb-1">
+            <span className="text-lg font-semibold">Notifications</span>
             {unreadCount > 0 && (
               <button
-                className="text-xs font-mono text-text-secondary hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                className="link min-h-10 text-xs cursor-pointer"
                 onClick={() => markAllRead.mutate()}
               >
                 Mark all read
@@ -78,45 +81,45 @@ function NotificationsBell() {
           </div>
 
           {notifications.length === 0 ? (
-            <p className="px-3 py-6 text-center text-xs text-text-secondary font-mono">No notifications yet.</p>
+            <p className="px-5 pt-3 pb-6 text-[var(--color-ash)]">No notifications yet.</p>
           ) : (
-            <ul>
+            <ul className="px-5 pb-2">
               {notifications.map((n) => {
                 const safeHref = typeof n.href === 'string' && n.href.startsWith('/') ? n.href : null;
                 return (
                   <li
                     key={n.id}
-                    className={`px-3 py-2.5 border-b border-[var(--color-line)] last:border-b-0 text-sm ${
-                      n.read_at ? 'opacity-60' : 'cursor-pointer hover:bg-black/20'
+                    className={`py-4 border-t border-[var(--color-line-hi)]/50 first:border-t-0 text-sm ${
+                      n.read_at ? 'text-[var(--color-ash)]' : 'cursor-pointer'
                     }`}
                     onClick={() => !n.read_at && markRead.mutate(n.id)}
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-3">
                       {safeHref ? (
                         <a
                           href={safeHref}
                           onClick={() => !n.read_at && markRead.mutate(n.id)}
-                          className="font-medium hover:text-[var(--color-ember)] underline transition-colors"
+                          className={`hover:underline underline-offset-4 ${n.read_at ? '' : 'font-semibold'}`}
                         >
                           {n.title}
                         </a>
                       ) : (
-                        <p className="font-medium">{n.title}</p>
+                        <p className={n.read_at ? '' : 'font-semibold'}>{n.title}</p>
                       )}
                       {!n.read_at && (
-                        <span className="mt-1 w-1.5 h-1.5 rounded-full bg-[var(--color-accent-crimson)] shrink-0" />
+                        <span className="mt-2 w-2 h-2 rounded-full bg-[var(--color-ember)] shrink-0" />
                       )}
                     </div>
-                    {n.body && <p className="text-xs text-text-secondary mt-0.5">{n.body}</p>}
-                    <div className="flex items-center justify-between gap-2 mt-1">
-                      <p className="text-xs text-text-secondary font-mono">{timeAgo(n.created_at)}</p>
+                    {n.body && <p className="mt-1">{n.body}</p>}
+                    <div className="flex items-center justify-between gap-3 mt-1 text-xs">
+                      <p className="text-[var(--color-ash)]">{timeAgo(n.created_at)}</p>
                       {safeHref && (
                         <a
                           href={safeHref}
                           onClick={() => !n.read_at && markRead.mutate(n.id)}
-                          className="text-xs font-mono text-[var(--color-upside)] hover:text-[var(--color-ember)]"
+                          className="link py-2"
                         >
-                          Open →
+                          Open
                         </a>
                       )}
                     </div>

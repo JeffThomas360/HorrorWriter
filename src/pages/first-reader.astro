@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import MainLayout from '../layouts/MainLayout.astro';
+import Masthead from '../components/Masthead.astro';
 import FirstReader from '../pages-react/FirstReader.jsx';
 import { fetchWaiting } from '../lib/firstReader';
 import { isPlaywrightTest } from '../lib/testMode';
@@ -20,15 +21,9 @@ try {
   title="Needs a First Reader | Horror Writer"
   description="Stories, threads and Midnight Ritual entries nobody has answered yet. Be the first to read them and leave a critique."
 >
-  <div class="mt-8 max-w-3xl mx-auto">
-    <div class="border-b border-[var(--color-line)] pb-6 mb-8">
-      <span class="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forum · the Library · the Ritual</span>
-      <h1 class="text-3xl font-serif font-black mb-3">Needs a <em class="italic text-[var(--color-ember)] font-serif">first reader</em></h1>
-      <p class="font-serif text-[var(--color-text-secondary)] leading-relaxed">
-        Everything here was posted in the last 30 days and hasn't heard back yet, longest wait first.
-        A first reply is the one writers remember. Critique the art, respect the author.
-      </p>
-    </div>
+  <Masthead art="ghost" title="Needs a first reader" lede="Everything here was posted in the last 30 days and hasn't heard back yet, longest wait first." />
+  <div class="max-w-3xl">
+    <p class="text-lg mb-8">A first reply is the one writers remember. Critique the art, respect the author.</p>
     <FirstReader client:load initialItems={initialItems} />
   </div>
 </MainLayout>

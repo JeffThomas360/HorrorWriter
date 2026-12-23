@@ -47,26 +47,26 @@ const others = entry ? pages.filter((p) => p.id !== entry.id) : []
   <MainLayout title={`${entry.data.title} | Horror Writer`} description={entry.data.description} noindex={entry.data.draft}>
     <StructuredData data={article} />
     <StructuredData data={crumbs} />
-    <article class="prose-book mt-8">
+    <article class="prose-book pt-6">
       {entry.data.draft && (
-        <p class="font-mono text-xs text-[var(--color-ember)] mb-4">Draft: only visible in npm run dev</p>
+        <p class="text-[var(--color-ember)] mb-4">Draft: only visible in npm run dev</p>
       )}
-      <a href="/craft/" class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4 hover:text-[var(--color-ember)]">Craft</a>
-      <h1 class="title text-4xl font-serif font-black mb-4">{entry.data.title}</h1>
-      <p class="font-mono text-xs text-[var(--color-text-secondary)] mb-10">
-        By <a href={`/u/${entry.data.author}/`} class="hover:text-[var(--color-ember)]">{entry.data.author}</a>
-        {entry.data.published && <> · <time datetime={isoDate(entry.data.published)}>{longDate(entry.data.published)}</time></>}
-        {entry.data.updated && <> · updated <time datetime={isoDate(entry.data.updated)}>{longDate(entry.data.updated)}</time></>}
-      </p>
+      <a href="/craft/" class="link inline-block py-2 mb-4 text-base">Craft</a>
+      <h1 class="title craft-title">{entry.data.title}</h1>
+      <div class="flex flex-wrap gap-x-6 text-base text-[var(--color-ash)] mt-4 mb-10">
+        <span>By <a href={`/u/${entry.data.author}/`} class="link">{entry.data.author}</a></span>
+        {entry.data.published && <time datetime={isoDate(entry.data.published)}>{longDate(entry.data.published)}</time>}
+        {entry.data.updated && <span>Updated <time datetime={isoDate(entry.data.updated)}>{longDate(entry.data.updated)}</time></span>}
+      </div>
       <Content />
       <aside class="border-t border-[var(--color-line)] mt-12 pt-8">
-        <p class="font-serif mb-4">
-          Ready to try it? <a href="/library/" class="text-[var(--color-ember)]">Pick a story in the Library</a> and leave a critique,
-          or <a href="/library/publish/" class="text-[var(--color-ember)]">post your own</a>. The <a href="/rules/#critique-code" class="text-[var(--color-ember)]">Critique Code</a> has the house rules.
+        <p>
+          Ready to try it? <a href="/library/" class="link">Pick a story in the Library</a> and leave a critique,
+          or <a href="/library/publish/" class="link">post your own</a>. The <a href="/rules/#critique-code" class="link">Critique Code</a> has the house rules.
         </p>
         {others.length > 0 && (
-          <ul class="font-serif flex flex-col gap-2">
-            {others.map((p) => <li><a href={`/craft/${p.id}/`} class="hover:text-[var(--color-ember)]">{p.data.title}</a></li>)}
+          <ul class="craft-more">
+            {others.map((p) => <li><a href={`/craft/${p.id}/`} class="link">{p.data.title}</a></li>)}
           </ul>
         )}
       </aside>
@@ -74,21 +74,29 @@ const others = entry ? pages.filter((p) => p.id !== entry.id) : []
   </MainLayout>
 ) : (
   <MainLayout title="Craft — Critique and Horror Writing Guides | Horror Writer" description="Guides on giving and taking critique and on the craft of horror, written by the people who run and write for Horror Writer.">
-    <div class="prose-book mt-8">
-      <span class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4">Craft</span>
-      <h1 class="title text-4xl font-serif font-black mb-6">Craft</h1>
-      <p class="text-lg font-serif italic text-[var(--color-text-secondary)] mb-12 leading-relaxed">
+    <div class="max-w-3xl pt-6 pb-12">
+      <h1 class="title mb-5">Craft</h1>
+      <p class="text-xl mb-12">
         How to give a critique worth reading, how to take one, and how horror works on the page.
       </p>
-      <ul class="flex flex-col gap-8">
+      <ul>
         {pages.map((p) => (
-          <li class="border-t border-[var(--color-line)] pt-6">
-            <a href={`/craft/${p.id}/`} class="font-serif font-bold text-xl text-[var(--color-text-primary)] hover:text-[var(--color-ember)]">{p.data.title}</a>
-            {p.data.draft && <span class="font-mono text-xs text-[var(--color-ember)] ml-2">DRAFT</span>}
-            <p class="font-serif text-sm text-[var(--color-text-secondary)] mt-2">{p.data.description}</p>
+          <li class="border-t border-[var(--color-line)] py-6">
+            <h2 class="text-3xl"><a href={`/craft/${p.id}/`}>{p.data.title}</a></h2>
+            {p.data.draft && <span class="text-[var(--color-ember)]">Draft</span>}
+            <p class="mt-2 text-[var(--color-ash)]">{p.data.description}</p>
           </li>
         ))}
       </ul>
     </div>
   </MainLayout>
 )}
+
+<style>
+  /* .prose-book sizes its own headings, lists and paragraphs; the page title and the
+     list of other guides sit inside it but are not part of the text. Links in a guide come
+     from plain markdown, with no class to style them by. */
+  .prose-book h1.craft-title { font-family: var(--font-display); font-size: clamp(2.75rem, 6vw, 4.75rem); line-height: 0.95; margin: 0; }
+  .prose-book :global(a:not([class])) { color: var(--color-ember); text-decoration: underline; text-underline-offset: 0.25em; }
+  .prose-book .craft-more { list-style: none; padding-left: 0; }
+</style>

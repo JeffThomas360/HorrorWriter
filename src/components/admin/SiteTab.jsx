@@ -19,17 +19,17 @@ const SEVERITIES = [
 const PREVIEW_SEVERITY_CLASS = {
   info: 'border-[var(--color-line-hi)] text-[var(--color-bone)]',
   warning: 'border-[var(--color-ember)] text-[var(--color-ember)]',
-  critical: 'border-[var(--color-blood)] text-[var(--color-blood)]',
+  critical: 'border-[var(--color-blood)] text-[var(--color-ember)]',
 }
 
 function Toggle({ id, label, description, checked, onChange, danger }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3 border-b border-[var(--color-line)] last:border-0">
+    <div className="flex items-start justify-between gap-6 py-4 border-b border-[var(--color-line)] last:border-0">
       <div className="flex flex-col gap-0.5">
-        <label htmlFor={id} className="font-mono text-xs text-[var(--color-bone)] cursor-pointer">
+        <label htmlFor={id} className="text-base font-medium cursor-pointer">
           {label}
         </label>
-        <span className="text-xs text-[var(--color-ash)] font-serif">{description}</span>
+        <span className="text-sm text-[var(--color-ash)]">{description}</span>
       </div>
       <button
         id={id}
@@ -38,18 +38,21 @@ function Toggle({ id, label, description, checked, onChange, danger }) {
         aria-checked={checked}
         aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`shrink-0 w-14 h-7 border relative transition-colors cursor-pointer ${
-          checked
-            ? danger
-              ? 'bg-[var(--color-blood)] border-[var(--color-blood)]'
-              : 'bg-[var(--color-upside)] border-[var(--color-upside)]'
-            : 'bg-[var(--color-surface)] border-[var(--color-line-hi)]'
-        }`}
+        className="flex min-h-11 shrink-0 items-center gap-3 cursor-pointer"
       >
+        <span className="w-7 text-right text-sm" aria-hidden="true">{checked ? 'On' : 'Off'}</span>
         <span
-          className={`absolute top-0.5 w-5 h-5 bg-[var(--color-bone)] transition-all ${checked ? 'left-8' : 'left-0.5'}`}
+          className={`relative h-7 w-13 rounded-full border transition-colors ${
+            checked
+              ? danger
+                ? 'bg-[var(--color-blood)] border-[var(--color-blood)]'
+                : 'bg-[var(--color-upside)] border-[var(--color-upside)]'
+              : 'bg-[var(--color-surface)] border-[var(--color-line-hi)]'
+          }`}
           aria-hidden="true"
-        />
+        >
+          <span className={`absolute top-[3px] size-5 rounded-full transition-all ${checked ? 'left-[27px]' : 'left-[3px]'} ${checked && !danger ? 'bg-[var(--color-void)]' : 'bg-[var(--color-bone)]'}`} />
+        </span>
       </button>
     </div>
   )
@@ -83,16 +86,16 @@ export default function SiteTab() {
   })
 
   if (isLoading) {
-    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading settings…</p>
+    return <p className="text-[var(--color-ash)] animate-pulse">Reading settings…</p>
   }
 
   const s = settings ?? {}
   const save = (patch) => mutation.mutate(patch)
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex max-w-3xl flex-col gap-12">
       <section>
-        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-1">Access</h3>
+        <h3 className="text-xl mb-1">Access</h3>
         <Toggle
           id="setting-registration"
           label="Registration open"
@@ -110,7 +113,7 @@ export default function SiteTab() {
         />
         {s.maintenance_mode && (
           <div className="flex flex-col gap-2 pt-3">
-            <label htmlFor="maintenance-message" className="font-mono text-xs text-[var(--color-ash)]">
+            <label htmlFor="maintenance-message" className="text-sm">
               Maintenance message
             </label>
             <textarea
@@ -119,13 +122,13 @@ export default function SiteTab() {
               value={maintenanceMsg}
               onChange={(e) => setMaintenanceMsg(e.target.value)}
               placeholder="Back shortly — doing some work on the site."
-              className="card-surface p-3 text-sm border border-[var(--color-line-hi)] focus:border-[var(--color-bone)] outline-none"
+              className="field"
             />
             <button
               type="button"
               onClick={() => save({ maintenance_message: maintenanceMsg })}
               disabled={mutation.isPending}
-              className="btn-vhs self-start text-xs"
+              className="btn self-start mt-1"
             >
               Save message
             </button>
@@ -134,7 +137,7 @@ export default function SiteTab() {
       </section>
 
       <section>
-        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-1">Announcement banner</h3>
+        <h3 className="text-xl mb-1">Announcement banner</h3>
         <Toggle
           id="setting-announcement"
           label="Show announcement"
@@ -143,7 +146,7 @@ export default function SiteTab() {
           onChange={(v) => save({ announcement_active: v })}
         />
         <div className="flex flex-col gap-2 pt-3">
-          <label htmlFor="announcement-text" className="font-mono text-xs text-[var(--color-ash)]">
+          <label htmlFor="announcement-text" className="text-sm">
             Banner text
           </label>
           <textarea
@@ -152,14 +155,14 @@ export default function SiteTab() {
             value={announcement}
             onChange={(e) => setAnnouncement(e.target.value)}
             placeholder="New story collection is live in the Library."
-            className="card-surface p-3 text-sm border border-[var(--color-line-hi)] focus:border-[var(--color-bone)] outline-none"
+            className="field"
           />
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="mt-1 flex flex-wrap items-center gap-3">
             <select
               aria-label="Announcement severity"
               value={s.announcement_severity ?? 'info'}
               onChange={(e) => save({ announcement_severity: e.target.value })}
-              className="card-surface px-3 py-2 text-xs font-mono border border-[var(--color-line-hi)] cursor-pointer"
+              className="field w-auto! cursor-pointer"
             >
               {SEVERITIES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
             </select>
@@ -167,24 +170,24 @@ export default function SiteTab() {
               type="button"
               onClick={() => save({ announcement_text: announcement })}
               disabled={mutation.isPending}
-              className="btn-vhs text-xs"
+              className="btn"
             >
               Save banner text
             </button>
           </div>
           {!s.announcement_active && (s.announcement_text || announcement.trim()) && (
-            <p role="note" className="font-mono text-xs text-[var(--color-ember)] mt-1">
-              ▸ Banner text is saved, but &ldquo;Show announcement&rdquo; is off — visitors won&rsquo;t see this until you turn the toggle on.
+            <p role="note" className="mt-1 text-sm text-[var(--color-ember)]">
+              Banner text is saved, but &ldquo;Show announcement&rdquo; is off — visitors won&rsquo;t see this until you turn the toggle on.
             </p>
           )}
           {announcement.trim() && (
             <div className="mt-2">
-              <span className="block font-mono text-xs text-[var(--color-ash)] mb-1">
+              <span className="block text-sm text-[var(--color-ash)] mb-2">
                 Live banner preview
               </span>
               <div
                 data-testid="announcement-live-preview"
-                className={`border bg-[var(--color-surface)] px-6 py-2 text-center font-mono text-xs ${PREVIEW_SEVERITY_CLASS[s.announcement_severity] || PREVIEW_SEVERITY_CLASS.info}`}
+                className={`border bg-[var(--color-surface)] px-6 py-2 text-center text-xs ${PREVIEW_SEVERITY_CLASS[s.announcement_severity] || PREVIEW_SEVERITY_CLASS.info}`}
               >
                 {announcement}
               </div>
@@ -193,7 +196,7 @@ export default function SiteTab() {
         </div>
       </section>
 
-      <p className="text-xs text-[var(--color-ash)] font-serif italic border-t border-[var(--color-line)] pt-4">
+      <p className="text-sm text-[var(--color-ash)]">
         Maintenance mode renders client-side, so it is a clear notice to visitors rather than an
         enforcement boundary — someone with JavaScript disabled would still reach the pages beneath
         it. Data stays protected by RLS regardless. If a hard lockout is ever needed, that belongs in

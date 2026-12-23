@@ -23,7 +23,7 @@ describe('MarkdownEditor Component', () => {
 
     // Check mode buttons
     expect(screen.getByRole('button', { name: 'Write' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Split View' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Split view' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Preview' })).toBeInTheDocument()
 
     // Textarea should be visible in write mode
@@ -62,8 +62,8 @@ describe('MarkdownEditor Component', () => {
     const content = '— *“Who goes there?”* asked Elisa.'
     render(<MarkdownEditor value={content} onChange={() => {}} />)
 
-    // Click Split View
-    const splitTab = screen.getByRole('button', { name: 'Split View' })
+    // Click Split view
+    const splitTab = screen.getByRole('button', { name: 'Split view' })
     fireEvent.click(splitTab)
 
     // Both textarea and preview element are present

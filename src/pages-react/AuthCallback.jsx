@@ -128,14 +128,14 @@ function AuthCallback() {
   }, [])
 
   return (
-    <section className="surface active" style={{ textAlign: 'center', paddingTop: 120 }}>
+    <section className="max-w-2xl text-center">
       {error ? (
         <>
-          <p className="eyebrow" style={{ color: 'var(--blood)' }}>Sign-in failed</p>
-          <p style={{ color: 'var(--bone-dim)', marginTop: 12 }}>{error}</p>
+          <h1 className="title mb-5">Sign-in failed</h1>
+          <p className="text-lg">{error}</p>
         </>
       ) : (
-        <p className="eyebrow">Signing you in…</p>
+        <h1 className="title animate-pulse">Signing you in…</h1>
       )}
     </section>
   )

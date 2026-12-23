@@ -16,11 +16,9 @@ import { toast } from '../lib/notify'
 import { withProviders } from '../components/Providers'
 import RequireAuth from '../components/RequireAuth'
 
-
-const PASSKEY_KIND = {
-  'cross-platform': { icon: '🔐', label: 'Synced passkey' },
-  'platform':       { icon: '🔑', label: 'Device-bound passkey' },
-  null:             { icon: '🔑', label: 'Passkey' },
+const PASSKEY_LABEL = {
+  'cross-platform': 'Synced passkey',
+  'platform': 'Device-bound passkey',
 }
 
 function Profile() {
@@ -77,8 +75,8 @@ function Profile() {
 
   if (!profile) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[40vh]">
-        <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading profile…</p>
+      <div className="flex items-center min-h-[40vh]">
+        <p className="text-[var(--color-ash)] animate-pulse">Loading profile…</p>
       </div>
     )
   }
@@ -166,200 +164,184 @@ function Profile() {
     : null
 
   return (
-    <div className="mt-8 max-w-2xl mx-auto">
+    <div className="pt-6 pb-12">
+      <h1 className="title mb-10">Edit profile</h1>
       <SealedWritingPrompt />
-      <DownloadMyWriting />
-      <KeptStories />
-      <KeptRitualEntries />
-      <div className="flex justify-between items-center mb-8 border-b border-[var(--color-line)] pb-6">
-        <div>
-          <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Your Account</span>
-          <h2 className="title text-3xl font-serif font-black">Edit <em className="italic text-[var(--color-accent-crimson)] font-serif">profile</em></h2>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          <a href="/my-stories/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-white hover:text-[var(--color-accent-crimson)] transition-colors">
-            My Stories
-          </a>
-          <a href="/my-reports/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-white hover:text-[var(--color-accent-crimson)] transition-colors">
-            View My Reports
-          </a>
-          <a href="/my-tickets/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-white hover:text-[var(--color-accent-crimson)] transition-colors">
-            My tickets
-          </a>
-        </div>
-      </div>
 
-      <div className="vintage-card p-6 mb-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-        <ProfileHead profile={profile} />
-        <div className="text-right flex flex-col gap-2 items-center sm:items-end">
-          {joinedFmt && <p className="font-mono text-xs text-[var(--color-text-secondary)]">Joined {joinedFmt}</p>}
+      <div className="grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <aside className="flex flex-col items-start gap-7 lg:order-last lg:sticky lg:top-28 lg:self-start">
+          <ProfileHead profile={profile} as="h2">
+            {joinedFmt && <p className="mt-0.5 text-xs text-[var(--color-ash)]">Joined {joinedFmt}</p>}
+          </ProfileHead>
           <ProfilePicture userId={user.id} hasPicture={!!profile.avatar_url} onChanged={refreshProfile} />
-        </div>
-      </div>
-
-      <form onSubmit={onSave} className="flex flex-col gap-6">
-        <Field label="Handle" hint="Lowercase, numbers, hyphens, underscores, and dots only. Used in your profile URL.">
-          <input 
-            value={form.handle} 
-            onChange={onChange('handle')} 
-            required 
-            className="w-full bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-          />
-        </Field>
-        <Field label="Display name">
-          <input 
-            value={form.display_name} 
-            onChange={onChange('display_name')} 
-            placeholder="What you'd like to be called" 
-            className="w-full bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-          />
-        </Field>
-        <Field label="Bio">
-          <textarea 
-            value={form.bio} 
-            onChange={onChange('bio')} 
-            rows={4} 
-            placeholder="What you write. What you read. What gets stuck in the bath drain." 
-            className="w-full bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none font-serif"
-          />
-        </Field>
-        <Field label="Location">
-          <input 
-            value={form.location} 
-            onChange={onChange('location')} 
-            placeholder="Ohio" 
-            className="w-full bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-          />
-        </Field>
-        <Field label="Pronouns">
-          <input 
-            value={form.pronouns} 
-            onChange={onChange('pronouns')} 
-            placeholder="she/her, they/them, …" 
-            className="w-full bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-          />
-        </Field>
-        <Field label="Website">
-          <input 
-            value={form.website_url} 
-            onChange={onChange('website_url')} 
-            placeholder="https://…" 
-            type="url" 
-            className="w-full bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-          />
-        </Field>
-
-        <div className="flex items-center gap-4 mt-4 border-t border-[var(--color-line)] pt-6">
-          <button 
-            type="submit" 
-            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
-            disabled={saving}
-          >
-            {saving ? 'Saving…' : 'Save Changes'}
-          </button>
-          {status === 'saved' && <span className="form-ok font-mono text-xs text-green-700">✓ Saved</span>}
-          {status === 'passkey_enrolled' && <span className="form-ok font-mono text-xs text-green-700">✓ Passkey added</span>}
-          {status?.error && <span className="form-err font-mono text-xs text-[var(--color-ember)]">{status.error}</span>}
-        </div>
-      </form>
-
-      <EmailPrefSwitch />
-
-      {/* ── Passkeys ── */}
-      <div className="mt-16 border-t border-[var(--color-line)] pt-12">
-        <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Security</span>
-        <h3 className="text-xl font-serif font-black mb-4">Fast <em className="italic text-[var(--color-accent-crimson)] font-serif">sign-in</em></h3>
-        <p className="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed mb-6">
-          Passkeys let you sign in with Face ID, Touch ID, your device PIN — or your Bitwarden vault. No email needed.
-        </p>
-
-        {loadingPasskeys ? (
-          <p className="font-mono text-xs text-[var(--color-text-secondary)]">Loading passkeys…</p>
-        ) : passkeys.length > 0 ? (
-          <ul className="flex flex-col gap-4 mb-6 border-b border-[var(--color-line)] pb-6">
-            {passkeys.map((pk) => {
-              const kind = PASSKEY_KIND[pk.attachment] ?? PASSKEY_KIND.null
-              return (
-                <li key={pk.id} className="flex items-center justify-between border border-[var(--color-line)] p-4 bg-[var(--color-bg-surface)]">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xl">{kind.icon}</span>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-serif text-sm font-bold text-[var(--color-text-primary)]">{kind.label}</span>
-                      <span className="font-mono text-xs text-[var(--color-text-secondary)]">
-                        Added {new Date(pk.created_at).toLocaleDateString()}
-                        {pk.last_used_at && ` · Last used ${new Date(pk.last_used_at).toLocaleDateString()}`}
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="border border-[var(--color-line)] hover:border-[var(--color-accent-crimson)] text-xs font-mono px-3 py-1.5 hover:text-[var(--color-accent-crimson)] cursor-pointer"
-                    disabled={deletingPasskeyId === pk.id}
-                    onClick={() => onDeletePasskey(pk.id)}
-                  >
-                    {deletingPasskeyId === pk.id ? 'Removing…' : '✕ Remove'}
-                  </button>
-                </li>
-              )
-            })}
+          <ul className="flex flex-wrap gap-x-6 lg:flex-col">
+            <li><a href="/my-stories/" className="link inline-block py-2">My stories</a></li>
+            <li><a href="/my-reports/" className="link inline-block py-2">My reports</a></li>
+            <li><a href="/my-tickets/" className="link inline-block py-2">My tickets</a></li>
           </ul>
-        ) : (
-          <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-6">
-            No passkeys set up yet.
-          </p>
-        )}
+        </aside>
 
-        <button
-          type="button"
-          className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 cursor-pointer transition-colors mb-6"
-          disabled={enrollingPasskey}
-          onClick={onAddPasskey}
-        >
-          {enrollingPasskey ? 'Follow your browser prompt…' : '＋ Add a passkey'}
-        </button>
-        <p className="text-xs text-[var(--color-text-secondary)] font-serif leading-relaxed max-w-xl">
-          Your browser will ask where to save it — this device (Windows Hello, Touch ID),
-          your phone, a security key, or a password manager like Bitwarden or 1Password.
-        </p>
+        <div className="flex min-w-0 max-w-3xl flex-col gap-16">
+          <form onSubmit={onSave} className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+            <Field label="Handle" hint="Lowercase, numbers, hyphens, underscores, and dots only. Used in your profile URL.">
+              <input
+                value={form.handle}
+                onChange={onChange('handle')}
+                required
+                className="field"
+              />
+            </Field>
+            <Field label="Display name">
+              <input
+                value={form.display_name}
+                onChange={onChange('display_name')}
+                placeholder="What you'd like to be called"
+                className="field"
+              />
+            </Field>
+            <Field label="Bio" wide>
+              <textarea
+                value={form.bio}
+                onChange={onChange('bio')}
+                rows={4}
+                placeholder="What you write. What you read. What gets stuck in the bath drain."
+                className="field"
+              />
+            </Field>
+            <Field label="Location">
+              <input
+                value={form.location}
+                onChange={onChange('location')}
+                placeholder="Ohio"
+                className="field"
+              />
+            </Field>
+            <Field label="Pronouns">
+              <input
+                value={form.pronouns}
+                onChange={onChange('pronouns')}
+                placeholder="she/her, they/them, …"
+                className="field"
+              />
+            </Field>
+            <Field label="Website" wide>
+              <input
+                value={form.website_url}
+                onChange={onChange('website_url')}
+                placeholder="https://…"
+                type="url"
+                className="field"
+              />
+            </Field>
 
-        <details className="mt-8 border border-[var(--color-line)] bg-neutral-900/10 p-4 font-serif text-xs leading-relaxed max-w-xl">
-          <summary className="font-bold cursor-pointer hover:text-[var(--color-accent-crimson)] font-mono text-xs">Using a password manager?</summary>
-          <div className="mt-4 flex flex-col gap-3 text-[var(--color-text-secondary)]">
-            <p>
-              To save it to a password manager instead of this device:
+            <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? 'Saving…' : 'Save changes'}
+              </button>
+              {status === 'saved' && <span className="form-ok text-[var(--color-upside)]">Saved</span>}
+              {status === 'passkey_enrolled' && <span className="form-ok text-[var(--color-upside)]">Passkey added</span>}
+              {status?.error && <span className="form-err text-[var(--color-ember)]">{status.error}</span>}
+            </div>
+          </form>
+
+          <EmailPrefSwitch />
+
+          <section>
+            <h2 className="text-4xl mb-4">Fast sign-in</h2>
+            <p className="mb-6">
+              Passkeys let you sign in with Face ID, Touch ID, your device PIN — or your Bitwarden vault. No email needed.
             </p>
-            <ol className="list-decimal list-inside flex flex-col gap-2">
-              <li>
-                <strong>Install and unlock</strong> your manager’s browser extension, and turn on <em>“Ask to save and use passkeys”</em> in settings.
-              </li>
-              <li>
-                <strong>Chrome / Edge:</strong> open <code>chrome://settings/passkeys</code> (Edge: <code>edge://settings/passkeys</code>) and enable your manager as provider.
-              </li>
-              <li>
-                <strong>Firefox:</strong> Make sure the extension is allowed to run on all sites under <code>about:addons</code>.
-              </li>
-              <li>
-                Click <strong>Add a passkey</strong> and choose your manager.
-              </li>
-            </ol>
-          </div>
-        </details>
 
-        <DeleteAccount />
+            {loadingPasskeys ? (
+              <p className="mb-6 text-[var(--color-ash)]">Loading passkeys…</p>
+            ) : passkeys.length > 0 ? (
+              <ul className="mb-6">
+                {passkeys.map((pk) => (
+                  <li key={pk.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-[var(--color-line)] py-4">
+                    <svg className="w-6 h-6 shrink-0 text-[var(--color-ember)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                    </svg>
+                    <div className="mr-auto">
+                      <p className="font-semibold">{PASSKEY_LABEL[pk.attachment] ?? 'Passkey'}</p>
+                      <p className="flex flex-wrap gap-x-4 text-xs text-[var(--color-ash)]">
+                        <span>Added {new Date(pk.created_at).toLocaleDateString()}</span>
+                        {pk.last_used_at && <span>Last used {new Date(pk.last_used_at).toLocaleDateString()}</span>}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={deletingPasskeyId === pk.id}
+                      onClick={() => onDeletePasskey(pk.id)}
+                    >
+                      {deletingPasskeyId === pk.id ? 'Removing…' : 'Remove'}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mb-6 text-[var(--color-ash)]">No passkeys set up yet.</p>
+            )}
+
+            <button
+              type="button"
+              className="btn"
+              disabled={enrollingPasskey}
+              onClick={onAddPasskey}
+            >
+              {enrollingPasskey ? 'Follow your browser prompt…' : 'Add a passkey'}
+            </button>
+            <p className="mt-4 text-xs text-[var(--color-ash)]">
+              Your browser will ask where to save it — this device (Windows Hello, Touch ID),
+              your phone, a security key, or a password manager like Bitwarden or 1Password.
+            </p>
+
+            <details className="mt-4">
+              <summary className="cursor-pointer py-2 hover:text-[var(--color-ember)]">Using a password manager?</summary>
+              <div className="mt-2 flex flex-col gap-3">
+                <p>
+                  To save it to a password manager instead of this device:
+                </p>
+                <ol className="list-decimal pl-5 flex flex-col gap-2 [overflow-wrap:anywhere]">
+                  <li>
+                    <strong>Install and unlock</strong> your manager’s browser extension, and turn on <em>“Ask to save and use passkeys”</em> in settings.
+                  </li>
+                  <li>
+                    <strong>Chrome / Edge:</strong> open <code>chrome://settings/passkeys</code> (Edge: <code>edge://settings/passkeys</code>) and enable your manager as provider.
+                  </li>
+                  <li>
+                    <strong>Firefox:</strong> Make sure the extension is allowed to run on all sites under <code>about:addons</code>.
+                  </li>
+                  <li>
+                    Click <strong>Add a passkey</strong> and choose your manager.
+                  </li>
+                </ol>
+              </div>
+            </details>
+          </section>
+
+          <div>
+            <DownloadMyWriting />
+            <KeptStories />
+            <KeptRitualEntries />
+          </div>
+
+          <DeleteAccount />
+        </div>
       </div>
     </div>
   )
 }
 
-function Field({ label, hint, children }) {
+function Field({ label, hint, wide = false, children }) {
   // Associate the label with its control so screen readers (and getByLabel in
   // tests) can resolve the field by its visible name.
   const id = useId()
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-xs font-mono text-[var(--color-text-secondary)]">{label}</label>
+    <div className={`flex flex-col gap-1.5 ${wide ? 'sm:col-span-2' : ''}`}>
+      <label htmlFor={id}>{label}</label>
       {cloneElement(children, { id })}
-      {hint && <span className="font-mono text-xs text-[var(--color-text-secondary)] leading-relaxed mt-1">{hint}</span>}
+      {hint && <span className="text-xs text-[var(--color-ash)]">{hint}</span>}
     </div>
   )
 }

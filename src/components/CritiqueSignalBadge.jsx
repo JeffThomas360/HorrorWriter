@@ -6,15 +6,13 @@ export default function CritiqueSignalBadge({ currentBookVersion = 1, commentBoo
   const delta = Math.max(0, curVer - comVer)
 
   const label = delta === 0 ? 'On the current version' : `On an earlier version (v${comVer})`
-  const colorClass = delta === 0
-    ? 'text-[var(--color-upside)] border-[var(--color-upside)]'
-    : 'text-[var(--color-ash)] border-[var(--color-line-hi)]'
+  const colorClass = delta === 0 ? 'text-[var(--color-upside)]' : 'text-[var(--color-ash)]'
 
   return (
     <span
       data-testid="signal-badge"
       title={`Critique written against v${comVer} (current story is v${curVer})`}
-      className={`inline-flex items-center font-mono text-xs px-2 py-0.5 border ${colorClass}`}
+      className={`text-xs ${colorClass}`}
     >
       {label}
     </span>

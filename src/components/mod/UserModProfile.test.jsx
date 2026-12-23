@@ -237,7 +237,7 @@ test('a Keeper can assign a moderation role directly from the case file', async 
   await openCaseFile()
   fireEvent.change(screen.getByLabelText('Role for spooky'), { target: { value: 'moderator' } })
   fireEvent.change(screen.getByLabelText('Scope for spooky'), { target: { value: 'forum' } })
-  fireEvent.click(screen.getByRole('button', { name: 'Save Role' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save role' }))
   await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Assigned moderator'))
   expect(h.rpcs).toContainEqual({
     name: 'set_mod_role',

@@ -2,28 +2,38 @@
 @import "./fonts.css";
 
 @theme {
-  /* VHS palette */
-  --color-void:     #08090C;
-  --color-surface:  #0F1116;
-  --color-raised:   #161922;
-  --color-line:     #232733;
-  --color-line-hi:  #333A4A;
-  --color-bone:     #E8E4DA;
-  --color-ash:      #8B8F98;
-  --color-blood:    #C8102E;
-  --color-ember:    #FF3B2F;
-  --color-upside:   #19A5B8;
+  /* Garnet, candlelight and verdigris. Names describe the job, not the colour:
+     void = page ground, surface/raised = panels, bone = text, ash = quiet text,
+     blood = fills, borders and large type, ember = links and small accents
+     (candle flame), upside = the cool second accent. */
+  --color-void:     #2A0711;
+  --color-surface:  #3A0D1A;
+  --color-raised:   #4A1424;
+  --color-line:     #63263A;
+  --color-line-hi:  #94475A;
+  --color-bone:     #F7E6D4;
+  --color-ash:      #DBB3A6;
+  --color-blood:    #C4213B;
+  --color-blood-hi: #A81830;
+  --color-ember:    #FFB677;
+  --color-upside:   #9CCDB8;
 
-  /* Readable type floor: nothing meant to be read is under 14px, and running
-     text is 16px. Tailwind's own text-xs and text-sm are 12px and 14px. */
-  --text-xs: 0.875rem;
-  --text-xs--line-height: calc(1.25 / 0.875);
-  --text-sm: 1rem;
-  --text-sm--line-height: calc(1.5 / 1);
+  /* One text family everywhere. font-mono is kept as a name because hundreds of
+     call sites use it for interface text; it is not monospaced any more. */
+  --font-serif: 'Faustina', Georgia, serif;
+  --font-sans:  'Faustina', Georgia, serif;
+  --font-mono:  'Faustina', Georgia, serif;
+  --font-display: 'Grenze Gotisch', 'Faustina', Georgia, serif;
 
-  /* TEMPORARY migration aliases — deleted in Task 8 of this phase.
-     They keep existing Tailwind utilities (bg-primary, text-accent-crimson, …)
-     resolving while call sites migrate. Do not add new usages. */
+  /* Readable type floor: nothing meant to be read is under 15px. */
+  --text-xs: 0.9375rem;
+  --text-xs--line-height: calc(1.35 / 0.9375);
+  --text-sm: 1.0625rem;
+  --text-sm--line-height: calc(1.55 / 1.0625);
+  --text-base: 1.125rem;
+  --text-base--line-height: calc(1.7 / 1.125);
+
+  /* Older names for the same colours. Do not add new usages. */
   --color-bg-primary:     var(--color-void);
   --color-bg-surface:     var(--color-surface);
   --color-text-primary:   var(--color-bone);
@@ -31,18 +41,25 @@
   --color-accent-crimson: var(--color-blood);
 }
 
+html {
+  /* .bleed is 100vw wide, which includes the scrollbar. */
+  overflow-x: clip;
+  color-scheme: dark;
+}
+
 html,
 body {
   background-color: var(--color-void);
   color: var(--color-bone);
-  font-family: 'Merriweather', serif;
-  line-height: 1.7;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 main.shell {
-  max-width: 64rem;
+  max-width: 74rem;
   margin: 0 auto;
   padding: 2rem 1.5rem;
 }
@@ -61,7 +78,7 @@ main.shell {
   margin-bottom: 1.65rem;
   line-height: 1.85;
   color: var(--color-bone);
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: 1.125rem;
   letter-spacing: 0.012em;
   word-break: break-word;
@@ -72,6 +89,12 @@ main.shell {
 .prose-book p {
   font-size: inherit;
 }
+
+.prose ul, .prose ol { margin-bottom: 1.65rem; padding-left: 1.4rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin-bottom: 0.4rem; line-height: 1.7; font-size: 1.125rem; }
+.prose li p { margin-bottom: 0.4rem; }
 
 /* Ensure no trailing margin on final paragraph */
 .prose-book p:last-child,
@@ -99,7 +122,7 @@ main.shell {
   font-size: 2rem;
   margin-top: 2.75rem;
   margin-bottom: 1.25rem;
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: var(--font-serif);
   color: var(--color-bone);
   line-height: 1.25;
 }
@@ -108,7 +131,7 @@ main.shell {
   font-size: 1.6rem;
   margin-top: 2.25rem;
   margin-bottom: 1rem;
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: var(--font-serif);
   color: var(--color-bone);
   line-height: 1.3;
 }
@@ -117,7 +140,7 @@ main.shell {
   font-size: 1.3rem;
   margin-top: 1.75rem;
   margin-bottom: 0.75rem;
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: var(--font-serif);
   color: var(--color-bone);
   line-height: 1.35;
 }
@@ -180,14 +203,37 @@ main.shell {
 }
 
 
+/* Unlayered, so these beat font and weight utilities on the element: a heading
+   looks like a heading wherever it is. Size stays with the utilities. */
 h1,
-h2,
-h3,
-h4 {
-  font-family: 'Fraunces', Georgia, serif;
-  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--color-bone);
-  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+h3,
+h4,
+h5 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-bone);
+}
+
+/* The display face has no italic, and one tinted word is not a headline. */
+h1 em, h2 em, h3 em {
+  font-style: normal;
+  font-family: inherit;
+  color: inherit;
+}
+
+h1.title {
+  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  line-height: 0.95;
 }
 
 .vintage-border {
@@ -196,7 +242,7 @@ h4 {
 
 .vintage-card {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-line);
+  border-radius: 6px;
   padding: 1.5rem;
 }
 
@@ -217,7 +263,7 @@ a:hover {
 /* Card Elevation Tiers */
 .card-surface {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-line);
+  border-radius: 6px;
 }
 
 .card-raised {
@@ -226,48 +272,203 @@ a:hover {
 }
 
 .card-error {
-  background-color: rgba(200, 16, 46, 0.1);
+  background-color: color-mix(in srgb, var(--color-blood) 22%, transparent);
   border: 1px solid var(--color-blood);
   color: var(--color-bone);
 }
 
-/* VHS Chrome & Tactile Utility Classes */
-.vhs-header {
-  background-color: rgba(8, 9, 12, 0.95);
-  border-bottom: 1px solid var(--color-line);
+/* Site header */
+.site-header {
+  background-color: color-mix(in srgb, var(--color-void) 90%, transparent);
+  backdrop-filter: blur(14px);
 }
 
-.btn-vhs {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.875rem;
-  padding: 0.625rem 1rem;
-  min-height: 44px;
-  background: transparent;
-  border: 1px solid var(--color-blood);
-  color: var(--color-ember);
-  transition: all 0.15s ease-in-out;
-  cursor: pointer;
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .wordmark { font-size: 1.5rem; }
+}
+
+/* Buttons. .btn is the quiet one; add .btn-primary for the one thing the page
+   wants you to do, .btn-danger for a choice that cannot be undone. Unlayered, so
+   they beat bg-, text- and border- utilities placed beside them. */
+.btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-}
-
-.btn-vhs:hover {
-  background: var(--color-blood);
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-line-hi);
+  border-radius: 999px;
+  background: transparent;
   color: var(--color-bone);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-/* The permanent choice in a dialog ("Delete forever"): filled, so it can't be mistaken for the
-   outlined choice beside it. It has to be a class here. .btn-vhs is unlayered, so it beats any
-   bg-, text- or border- utility put next to it in className. Bone on blood is 4.6:1. */
-.btn-vhs-danger {
-  background: var(--color-blood);
-  color: var(--color-bone);
+.btn:hover {
+  border-color: var(--color-ember);
+  color: var(--color-ember);
 }
 
-.btn-vhs-danger:hover {
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-ember);
+  border-color: var(--color-ember);
+  color: var(--color-void);
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-bone);
   border-color: var(--color-bone);
+  color: var(--color-void);
 }
+
+.btn-danger {
+  background: var(--color-blood);
+  border-color: var(--color-blood);
+  color: var(--color-bone);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--color-blood-hi);
+  border-color: var(--color-bone);
+  color: var(--color-bone);
+}
+
+.btn-lg {
+  min-height: 54px;
+  padding: 0.75rem 1.9rem;
+  font-size: 1.1875rem;
+}
+
+/* A choice in a row of filters. Pair with aria-pressed. */
+.chip {
+  min-height: 40px;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ash);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.chip:hover { background: var(--color-raised); color: var(--color-bone); }
+.chip[aria-pressed='true'],
+.chip[aria-selected='true'] { background: var(--color-bone); color: var(--color-void); }
+
+/* Form fields share one look: a darker well in the garnet. */
+.field {
+  width: 100%;
+  background: color-mix(in srgb, var(--color-void) 70%, black);
+  border: 1px solid var(--color-line-hi);
+  border-radius: 6px;
+  padding: 0.7rem 0.9rem;
+  color: var(--color-bone);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+}
+.field::placeholder { color: var(--color-ash); opacity: 0.85; }
+.field:focus { outline: 2px solid var(--color-ember); outline-offset: 1px; }
+
+.link {
+  color: var(--color-ember);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.link:hover { color: var(--color-bone); }
+
+/* ==========================================================================
+   Pictures: full-bleed bands, arched frames, page mastheads
+   ========================================================================== */
+.bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+/* A lancet-headed frame. The engraving is tinted by the garnet behind it. */
+.arch {
+  overflow: hidden;
+  border-radius: 999px 999px 4px 4px;
+  background: #E9A08F;
+  isolation: isolate;
+}
+.arch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.masthead {
+  position: relative;
+  margin-top: -2rem;
+  margin-bottom: 3rem;
+  isolation: isolate;
+}
+.masthead-inner {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 2.5rem;
+}
+.masthead h1.title { font-size: clamp(3.5rem, 9vw, 7rem); line-height: 0.88; }
+.masthead-lede {
+  max-width: 34rem;
+  margin-top: 1.1rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.masthead-painting .masthead-inner {
+  min-height: clamp(22rem, 52vh, 34rem);
+  display: flex;
+  align-items: flex-end;
+}
+.masthead-img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 78%;
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+.masthead-painting::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(75deg, color-mix(in srgb, var(--color-void) 88%, transparent) 10%, transparent 62%);
+}
+.masthead-plate { background: var(--color-surface); }
+.masthead-plate .masthead-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: end;
+  padding-bottom: 0;
+}
+.masthead-plate .masthead-text { padding-bottom: 3rem; }
+.masthead-arch { width: clamp(7rem, 24vw, 17rem); aspect-ratio: 3 / 4; border-radius: 999px 999px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
   /* On-air dots and loading labels hold still. */
@@ -282,24 +483,24 @@ a:hover {
 
 /* Kindle Themes */
 .kindle-theme-void {
-  background-color: #090a0f !important;
-  color: #E2E0D8 !important;
+  background-color: #1C040B !important;
+  color: #EFDCCB !important;
 }
 .kindle-theme-void .prose-book p,
 .kindle-theme-void .prose p,
 .kindle-theme-void h1,
 .kindle-theme-void h2,
 .kindle-theme-void h3 {
-  color: #E2E0D8 !important;
+  color: #EFDCCB !important;
 }
 .kindle-theme-void .kindle-hud {
-  background-color: rgba(9, 10, 15, 0.94) !important;
+  background-color: rgba(28, 4, 11, 0.95) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
-  color: #9E9B93 !important;
+  color: #CFA79B !important;
 }
 
 .kindle-theme-sepia {
-  background-color: #F4EFEA !important;
+  background-color: #EBD8B7 !important;
   color: #2B231D !important;
 }
 .kindle-theme-sepia p,
@@ -314,7 +515,7 @@ a:hover {
   color: #5C4E43 !important;
 }
 .kindle-theme-sepia .kindle-hud {
-  background-color: rgba(244, 239, 234, 0.96) !important;
+  background-color: rgba(235, 216, 183, 0.96) !important;
   border-color: rgba(43, 35, 29, 0.12) !important;
   color: #5C4E43 !important;
 }
@@ -350,10 +551,10 @@ a:hover {
 
 /* Kindle Fonts */
 .kindle-font-bookerly {
-  font-family: 'Fraunces', 'Bookerly', Georgia, serif !important;
+  font-family: 'Faustina', Georgia, serif !important;
 }
 .kindle-font-literata {
-  font-family: 'Literata', 'Baskerville', 'Times New Roman', Georgia, serif !important;
+  font-family: 'Baskerville', 'Times New Roman', Georgia, serif !important;
 }
 .kindle-font-sans {
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif !important;
@@ -364,13 +565,13 @@ a:hover {
 
 /* Kindle Column Widths */
 .kindle-width-narrow {
-  max-width: 36rem !important;
+  max-width: 32rem !important;
 }
 .kindle-width-normal {
-  max-width: 44rem !important;
+  max-width: 38rem !important;
 }
 .kindle-width-wide {
-  max-width: 52rem !important;
+  max-width: 46rem !important;
 }
 
 /* Kindle Line Spacing */
@@ -394,6 +595,18 @@ a:hover {
   overflow-y: auto !important;
   margin: 0 !important;
   padding: 5rem 1.5rem 6rem 1.5rem !important;
+}
+
+.prose-book a,
+.prose a {
+  color: var(--color-ember);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.kindle-theme-sepia .prose-book a,
+.kindle-theme-paper .prose-book a {
+  color: #8E1226;
 }
 
 /* RTF Elements in Prose */
@@ -443,162 +656,169 @@ a:hover {
 }
 
 /* ==========================================================================
-   Worn VHS tape cards (Library). Per-story values arrive as CSS custom
-   properties from src/lib/tapeWear.js: --tape-tilt, --tape-wear (0-4).
+   Library books. The writer picks the cover colour; the engraving is chosen by
+   src/lib/coverArt.js and printed over it.
    ========================================================================== */
-.tape {
-  display: block;
-  transform: rotate(var(--tape-tilt, 0deg));
-  transition: transform 160ms ease;
-}
-.tape:hover,
-.tape:focus-visible {
-  transform: rotate(0deg) translateY(-4px);
-}
-.tape:focus-visible {
-  outline: 2px solid var(--color-ember);
-  outline-offset: 4px;
-}
-.tape-case {
-  padding: 7px;
-  background: #050608;
-  border-radius: 5px;
-  box-shadow: inset 0 0 0 1px var(--color-line), inset 0 0 18px rgba(232, 228, 218, 0.05), 0 12px 26px rgba(0, 0, 0, 0.7);
-  position: relative;
-}
-.tape-sleeve {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 11 / 20;
+.book {
   display: flex;
   flex-direction: column;
-  filter: saturate(calc(0.92 - var(--tape-wear, 0) * 0.05)) contrast(1.05);
-  clip-path: polygon(0 0, 100% 0, 100% 97%, 97% 100%, 0 100%, 0 3%, 1% 1.5%);
+  gap: 0.9rem;
+  color: var(--color-bone);
 }
-/* Worn versions of the four cover colours an author picks when publishing. */
-.tape-cover-blood { background: #A8172C; color: var(--color-bone); }
-.tape-cover-cyan  { background: #2B8E9A; color: var(--color-void); }
-.tape-cover-bone  { background: #D9D2BF; color: var(--color-void); }
-.tape-cover-void  { background: var(--color-raised); color: var(--color-bone); box-shadow: inset 0 0 0 1px var(--color-line-hi); }
-
-/* Film grain: inline SVG noise (img-src allows data:). */
-.tape-sleeve::after {
+.book:hover { color: var(--color-bone); }
+.book-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  border-radius: 2px 5px 5px 2px;
+  background: var(--book);
+  color: var(--book-ink);
+  box-shadow: 0 18px 30px -12px rgb(12 0 4 / 0.75);
+  transform-origin: 0 50%;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.book:hover .book-cover,
+.book:focus-visible .book-cover {
+  transform: perspective(900px) rotateY(-9deg) translateY(-4px);
+  box-shadow: 16px 24px 34px -12px rgb(12 0 4 / 0.8);
+}
+.book-blood { --book: #D13A45; --book-ink: #FFF1E2; --book-face: #8E1226; }
+.book-cyan  { --book: #8FC7B4; --book-ink: #10302A; --book-face: #8FC7B4; }
+.book-bone  { --book: #F0D9B8; --book-ink: #3A0D1A; --book-face: #F0D9B8; }
+.book-void  { --book: #8C7FC0; --book-ink: #F4EDFF; --book-face: #241A45; }
+.book-plate {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  width: 100%;
+  height: 74%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  mix-blend-mode: multiply;
+}
+/* The hinge of the board, down the left edge. */
+.book-cover::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-  opacity: calc(0.14 + var(--tape-wear, 0) * 0.05);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.28) 0, rgb(255 255 255 / 0.18) 2.5%, rgb(0 0 0 / 0.2) 5%, transparent 9%);
 }
-/* Print lines, a shrink-wrap glint, and edge sun-fade that grows with wear. */
-.tape-texture {
+.book-face {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px),
-    linear-gradient(105deg, transparent 62%, rgba(232, 228, 218, 0.1) 63%, transparent 64%),
-    linear-gradient(var(--tape-fade-dir, 90deg), rgba(232, 228, 218, calc(var(--tape-wear, 0) * 0.04)), transparent 35%),
-    radial-gradient(ellipse at 90% 96%, rgba(8, 9, 12, calc(0.15 + var(--tape-wear, 0) * 0.08)), transparent 42%);
+  inset: auto 0 0 0;
+  min-height: 34%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 7cqi 7cqi 6cqi 11cqi;
+  background: var(--book-face);
 }
-.tape-scuff {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(8, 9, 12, 0.32);
-  pointer-events: none;
+.book-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 13cqi, 2.1rem);
+  line-height: 0.95;
+  color: inherit;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
 }
-.tape-residue {
-  position: absolute;
-  width: 58px;
-  height: 16px;
-  background: rgba(214, 200, 160, 0.35);
-  box-shadow: 0 0 0 1px rgba(214, 200, 160, 0.2);
-  pointer-events: none;
-}
-.tape-crack {
+.book-author { font-size: 0.9375rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book-ribbon {
   position: absolute;
   top: 0;
-  right: 18px;
-  width: 1px;
-  height: 46px;
-  background: rgba(232, 228, 218, 0.35);
-  transform: rotate(24deg);
-  transform-origin: top;
-  pointer-events: none;
+  right: 10%;
+  padding: 0.9rem 0.5rem 1.1rem;
+  background: var(--color-ember);
+  color: var(--color-void);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
 }
-/* In flow at the foot of the cover, so it can never sit on the title or lede.
-   If a long title and lede fill the cover, the sticker is clipped instead of
-   covering text; the band above still names the series volume. */
-.tape-sticker {
-  margin-top: auto;
-  align-self: flex-end;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 8px;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 84% 100%, 0 100%);
+.book-notes { display: flex; flex-direction: column; gap: 0.35rem; }
+.book-series { color: var(--color-upside); font-size: 1rem; }
+.book-lede {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
-.tape-sticker-new     { background: var(--color-ember); color: var(--color-void); }
-.tape-sticker-series  { background: var(--color-void); color: var(--color-upside); box-shadow: inset 0 0 0 1px var(--color-upside); }
-.tape-sticker-archive { background: var(--color-bone); color: var(--color-void); }
-.tape-barcode {
-  height: 14px;
-  width: 54px;
-  background: repeating-linear-gradient(90deg, var(--color-bone) 0 1px, transparent 1px 3px, var(--color-bone) 3px 5px, transparent 5px 6px);
-  opacity: 0.55;
+.book-facts { display: flex; flex-wrap: wrap; column-gap: 0.9rem; color: var(--color-ash); font-size: 0.9375rem; }
+.book-wanted { color: var(--color-upside); }
+
+@media (prefers-reduced-motion: reduce) {
+  .book-cover,
+  .book:hover .book-cover,
+  .book:focus-visible .book-cover { transition: none; transform: none; }
 }
 
-/* Hover: VHS tracking glitch. */
-.tape-roll {
+/* ==========================================================================
+   Home page
+   ========================================================================== */
+.hero {
+  position: relative;
+  margin-top: -2rem;
+  isolation: isolate;
+  overflow: hidden;
+}
+.hero-img {
   position: absolute;
-  left: 0;
+  z-index: -1;
+  top: 0;
   right: 0;
-  top: -20%;
-  height: 18%;
-  background: linear-gradient(to bottom, transparent, rgba(232, 228, 218, 0.12), transparent);
-  pointer-events: none;
-  opacity: 0;
+  height: 100%;
+  width: 70%;
+  object-fit: cover;
+  object-position: 100% 60%;
+  mask-image: linear-gradient(to right, transparent 0, #000 42%), linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-composite: intersect;
 }
-.tape:hover .tape-roll {
-  opacity: 1;
-  animation: tape-roll 900ms linear infinite;
+.hero-inner {
+  max-width: 74rem;
+  min-height: min(46rem, 86vh);
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
 }
-.tape:hover .tape-title {
-  animation: tape-split 600ms steps(2, end) infinite;
+.hero h1 {
+  max-width: 6.9em;
+  font-size: clamp(3.75rem, 8.4vw, 7.5rem);
+  line-height: 0.84;
+  font-weight: 500;
 }
-.tape:hover .tape-sleeve {
-  animation: tape-jitter 300ms steps(3, end) 2;
+.hero-lede { max-width: 29rem; margin: 1.6rem 0 2rem; font-size: 1.3125rem; line-height: 1.5; }
+
+@media (max-width: 767px) {
+  .hero-img { width: 100%; height: 78vw; object-position: 62% 50%; mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-composite: add; }
+  .hero-inner { min-height: 0; padding: 64vw 1.5rem 3rem; }
+  .masthead-inner { padding-top: 2.5rem; }
 }
-@keyframes tape-roll {
-  from { top: -20%; }
-  to { top: 110%; }
+
+/* The join band runs straight into the footer. */
+main:has(.join-band:not(.hidden)) { padding-bottom: 0; }
+main:has(.join-band:not(.hidden)) + footer { margin-top: 0; }
+.join-band { position: relative; isolation: isolate; overflow: hidden; background: #14142B; }
+.join-band-img {
+  position: absolute; z-index: -1; inset: 0 0 0 auto; width: 62%; height: 100%;
+  object-fit: cover; object-position: 50% 30%;
+  mask-image: linear-gradient(to right, transparent, #000 45%);
 }
-@keyframes tape-split {
-  0%, 100% { text-shadow: none; }
-  50% { text-shadow: -2px 0 rgba(255, 59, 47, 0.75), 2px 0 rgba(25, 165, 184, 0.75); }
-}
-@keyframes tape-jitter {
-  0% { transform: translateX(0); }
-  33% { transform: translateX(-1px); }
-  66% { transform: translateX(1px); }
-  100% { transform: translateX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tape,
-  .tape:hover,
-  .tape:focus-visible { transition: none; transform: rotate(var(--tape-tilt, 0deg)); }
-  .tape:hover .tape-roll,
-  .tape:hover .tape-title,
-  .tape:hover .tape-sleeve { animation: none; }
+.join-band-inner { max-width: 74rem; margin: 0 auto; padding: 6rem 1.5rem; }
+.join-band-inner > * { max-width: 26rem; }
+.join-band h2 { font-size: clamp(3rem, 6vw, 5rem); line-height: 0.9; }
+@media (max-width: 767px) {
+  .join-band-img { position: static; width: 100%; height: 75vw; mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+  .join-band-inner { padding: 0 1.5rem 3.5rem; }
 }

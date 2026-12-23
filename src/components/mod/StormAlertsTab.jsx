@@ -64,65 +64,54 @@ export default function StormAlertsTab() {
   }
 
   if (loading) {
-    return <div className="p-4 font-mono text-xs text-[var(--color-ash)] animate-pulse">Scanning velocity alerts…</div>
+    return <p className="text-[var(--color-ash)] animate-pulse">Loading storm alerts…</p>
   }
 
   if (alerts.length === 0) {
     return (
-      <div className="card-surface p-8 text-center text-xs font-mono text-[var(--color-ash)]">
-        No pending storm alerts detected.
-      </div>
+      <p className="text-sm text-[var(--color-ash)]">No pending storm alerts detected.</p>
     )
   }
 
   return (
     <div className="flex flex-col gap-4">
       {alerts.map((alert) => (
-        <div key={alert.id} className="card-raised p-4 flex flex-col gap-3">
-          <div className="flex justify-between items-start">
-            <div>
-              <span className="font-mono text-xs px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-blood)]">
-                ⚠️ Storm Candidate
-              </span>
-              <h4 className="font-['Fraunces'] font-bold text-sm text-[var(--color-bone)] mt-2 flex flex-wrap items-center gap-2">
-                <span>Target: {alert.target_type} ({alert.target_id})</span>
-                {contentHref(alert.target_type, alert.target_id) && (
-                  <a
-                    href={contentHref(alert.target_type, alert.target_id)}
-                    className="font-mono text-xs underline text-[var(--color-upside)] hover:text-[var(--color-ember)]"
-                  >
-                    View Target →
-                  </a>
-                )}
-              </h4>
-              <p className="font-mono text-xs text-[var(--color-ash)] mt-1">
-                {alert.report_count} reports + {alert.reply_count} replies in 15-min window starting {new Date(alert.window_start).toLocaleTimeString()}
-              </p>
-            </div>
+        <div key={alert.id} className="flex flex-col gap-4 rounded-md bg-[var(--color-surface)] p-5">
+          <div className="flex flex-col gap-2">
+            <h3 className="text-lg text-[var(--color-ember)]!">Storm candidate</h3>
+            <p className="text-base tabular-nums">
+              {alert.report_count} reports + {alert.reply_count} replies in 15-min window starting {new Date(alert.window_start).toLocaleTimeString()}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+              <span className="text-[var(--color-ash)]">Target: {alert.target_type} <span className="font-[IBM_Plex_Mono] text-xs break-all">{alert.target_id}</span></span>
+              {contentHref(alert.target_type, alert.target_id) && (
+                <a href={contentHref(alert.target_type, alert.target_id)} className="link">View target</a>
+              )}
+            </p>
           </div>
 
           <textarea
             value={notes[alert.id] || ''}
             onChange={(e) => setNotes({ ...notes, [alert.id]: e.target.value })}
-            placeholder="Add moderation note for resolution..."
+            placeholder="Add moderation note for resolution…"
             rows={2}
-            className="w-full bg-[var(--color-void)] border border-[var(--color-line)] p-2 text-xs font-mono text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none"
+            className="field"
           />
 
-          <div className="flex gap-3 justify-end">
+          <div className="flex flex-wrap gap-3 justify-end">
             <button
               onClick={() => handleResolve(alert.id, false)}
               disabled={busy[alert.id]}
-              className="btn-vhs opacity-75 hover:opacity-100 disabled:opacity-50"
+              className="btn"
             >
-              Dismiss — Legitimate Traffic
+              Dismiss — legitimate traffic
             </button>
             <button
               onClick={() => handleResolve(alert.id, true)}
               disabled={busy[alert.id]}
-              className="btn-vhs disabled:opacity-50"
+              className="btn"
             >
-              Confirm — Exclude Storm Signals
+              Confirm — exclude storm signals
             </button>
           </div>
         </div>

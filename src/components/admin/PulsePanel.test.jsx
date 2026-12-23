@@ -57,7 +57,8 @@ test('lists what is waiting for a reply, with a link to each', async () => {
   }
   renderIt()
   expect(await screen.findByRole('link', { name: 'The Cellar' })).toHaveAttribute('href', '/library/read/s1/')
-  expect(screen.getByText(/Story by @bram · 3 days ago/)).toBeInTheDocument()
+  expect(screen.getByText('Story by @bram')).toBeInTheDocument()
+  expect(screen.getByText('3 days ago')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: '@capt_yugoslavia' })).toHaveAttribute('href', '/u/capt_yugoslavia/')
   expect(screen.getByText('Waiting for a reply (1)')).toBeInTheDocument()
 })

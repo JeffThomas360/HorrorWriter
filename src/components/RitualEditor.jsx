@@ -38,12 +38,12 @@ function writeSize(n) {
 }
 
 const BTN =
-  'flex h-8 min-w-8 items-center justify-center border px-2 font-mono text-xs transition-colors disabled:pointer-events-none disabled:opacity-30'
+  'flex h-10 min-w-10 items-center justify-center rounded-md px-2 text-base transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-30'
 const btnClass = (on) =>
   `${BTN} ${
     on
-      ? 'border-[var(--color-upside)] text-[var(--color-upside)]'
-      : 'border-transparent text-[var(--color-text-secondary)] hover:border-[var(--color-line)] hover:text-[var(--color-text-primary)]'
+      ? 'bg-[var(--color-bone)] text-[var(--color-void)]'
+      : 'text-[var(--color-ash)] hover:bg-[var(--color-raised)] hover:text-[var(--color-bone)]'
   }`
 
 function Tool({ label, pressed, onClick, disabled, children }) {
@@ -106,8 +106,8 @@ export default function RitualEditor({ id, value, onChange, placeholder, disable
     },
   })
 
-  // The box is controlled: when the parent swaps the text (tuning to another
-  // channel, loading a saved draft) the editor follows.
+  // The box is controlled: when the parent swaps the text (another
+  // prompt, a saved draft) the editor follows.
   useEffect(() => {
     if (!editor || value === lastEmitted.current) return
     lastEmitted.current = value
@@ -138,11 +138,11 @@ export default function RitualEditor({ id, value, onChange, placeholder, disable
   const size = SIZES[sizeIndex]
 
   return (
-    <div className="border border-[var(--color-line)] bg-[var(--color-void)] focus-within:border-[var(--color-upside)]">
+    <div className="rounded-md border border-[var(--color-line-hi)] bg-[color-mix(in_srgb,var(--color-void)_70%,black)] focus-within:border-[var(--color-ember)]">
       <div
         role="toolbar"
         aria-label="Formatting"
-        className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1.5"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-t-md bg-[var(--color-surface)] p-2"
       >
         <div className="flex items-center gap-0.5">
           <Tool label="Bold" pressed={!!active?.bold} disabled={disabled} onClick={() => editor?.chain().focus().toggleBold().run()}>
@@ -162,7 +162,7 @@ export default function RitualEditor({ id, value, onChange, placeholder, disable
           <Tool label="Smaller text" disabled={disabled || sizeIndex === 0} onClick={() => chooseSize(sizeIndex - 1)}>
             A&minus;
           </Tool>
-          <span className="px-1 font-mono text-xs text-[var(--color-text-secondary)]" aria-live="polite">
+          <span className="px-1 text-xs text-[var(--color-ash)]" aria-live="polite">
             {size.label}
           </span>
           <Tool label="Larger text" disabled={disabled || sizeIndex === SIZES.length - 1} onClick={() => chooseSize(sizeIndex + 1)}>
@@ -174,12 +174,12 @@ export default function RitualEditor({ id, value, onChange, placeholder, disable
         editor={editor}
         style={{ fontSize: `${size.px}px` }}
         className={[
-          'font-serif leading-relaxed text-[var(--color-text-primary)]',
-          '[&_.ProseMirror]:min-h-[14rem] [&_.ProseMirror]:px-4 [&_.ProseMirror]:py-4 [&_.ProseMirror]:outline-none',
+          'leading-relaxed text-[var(--color-bone)]',
+          '[&_.ProseMirror]:min-h-[14rem] [&_.ProseMirror]:px-5 [&_.ProseMirror]:py-5 [&_.ProseMirror]:outline-none',
           '[&_.ProseMirror_p]:mb-[1em] [&_.ProseMirror_p:last-child]:mb-0',
           '[&_.ProseMirror_blockquote]:border-l-2 [&_.ProseMirror_blockquote]:border-[var(--color-upside)] [&_.ProseMirror_blockquote]:pl-4 [&_.ProseMirror_blockquote]:italic',
           '[&_.ProseMirror_hr]:my-6 [&_.ProseMirror_hr]:border-[var(--color-line)]',
-          '[&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0 [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-[var(--color-text-secondary)]/60 [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]',
+          '[&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0 [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-[var(--color-ash)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]',
         ].join(' ')}
       />
     </div>
