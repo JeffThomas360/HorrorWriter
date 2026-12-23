@@ -27,10 +27,10 @@ export default class IslandErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="card-raised p-6 border border-[var(--color-blood)] my-4 flex flex-col items-center text-center gap-3">
-          <span className="font-mono text-xs font-bold px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-blood)]">
+          <span className="font-mono text-xs font-bold px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-ember)]">
             ⚠️ SIGNAL LOST
           </span>
-          <h4 className="font-['Fraunces'] font-bold text-sm text-[var(--color-bone)]">
+          <h4 className="font-serif font-bold text-sm text-[var(--color-bone)]">
             This component encountered a temporal fault.
           </h4>
           {this.state.error?.message && (
@@ -40,7 +40,7 @@ export default class IslandErrorBoundary extends React.Component {
           )}
           <button
             onClick={this.handleReset}
-            className="btn-vhs mt-2"
+            className="btn mt-2"
           >
             Re-establish Link
           </button>

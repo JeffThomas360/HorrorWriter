@@ -120,7 +120,7 @@ export default function AuditTab() {
                   ) : a.target_type ? (
                     <span className="font-mono text-xs text-[var(--color-ash)]">{a.target_type}</span>
                   ) : null}
-                  {href && <a href={href} className="underline ml-1 hover:text-[var(--color-blood)]">view</a>}
+                  {href && <a href={href} className="underline ml-1 hover:text-[var(--color-ember)]">view</a>}
                 </span>
                 {a.reason && <span className="basis-full text-xs text-[var(--color-ash)] italic">— {a.reason}</span>}
               </li>

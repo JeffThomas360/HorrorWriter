@@ -8,61 +8,51 @@ import { FEED_PATH } from '../lib/feed.js'
 const hasCraft = visibleCraft(await getCollection('craft')).length > 0
 ---
 
-<footer class="border-t border-[var(--color-line)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)] py-12 mt-20">
-  <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
-    <div class="flex flex-col gap-4">
-      <a href="/" class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-full border border-[var(--color-accent-crimson)] bg-[#1a0a14] flex items-center justify-center relative">
-          <span class="font-serif font-black text-[var(--color-accent-crimson)] text-sm">H</span>
-        </div>
-        <div class="font-serif font-black text-sm text-[var(--color-text-primary)]">
-          HORROR WRITER
-          <span class="block text-xs text-[var(--color-text-secondary)] font-mono mt-0.5">Est. the witching hour</span>
-        </div>
-      </a>
-      <p class="text-xs font-serif leading-relaxed mt-2">
+<footer class="bg-[var(--color-surface)] text-[var(--color-ash)] pt-16 pb-10 mt-24">
+  <div class="max-w-[74rem] mx-auto px-6 grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr_1fr] gap-10">
+    <div class="col-span-2 md:col-span-1">
+      <a href="/" class="font-[family-name:var(--font-display)] font-medium text-5xl leading-[0.9] text-[var(--color-bone)] block mb-5">Horror<br />Writer</a>
+      <p class="max-w-xs">
         A circle for those who write the dark.
         Hand-built, no algorithm, no ads.
       </p>
     </div>
 
     <div>
-      <h5 class="text-xs font-mono text-[var(--color-text-primary)] mb-4">Community</h5>
-      <ul class="text-xs font-serif flex flex-col gap-1">
-        <li><a href="/forum/" class="inline-block py-2 hover:text-[var(--color-ember)]">Forum</a></li>
-        <li><a href="/library/" class="inline-block py-2 hover:text-[var(--color-ember)]">Library</a></li>
-        <li><a href="/prompts/" class="inline-block py-2 hover:text-[var(--color-ember)]">Writing Prompts</a></li>
-        <li><a href={FEED_PATH} class="inline-block py-2 hover:text-[var(--color-ember)]">RSS Feed</a></li>
-        <li><a href="/first-reader/" class="inline-block py-2 hover:text-[var(--color-ember)]">Needs a First Reader</a></li>
-        <li><a href={BLUESKY_URL} rel="me noopener" class="inline-block py-2 hover:text-[var(--color-ember)]">@horrorwriter.org on Bluesky</a></li>
-        <li><a href="/profile/" class="inline-block py-2 hover:text-[var(--color-ember)]">Your Profile</a></li>
+      <h5 class="text-base mb-3">Community</h5>
+      <ul class="text-sm flex flex-col">
+        <li><a href="/forum/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Forum</a></li>
+        <li><a href="/library/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Library</a></li>
+        <li><a href="/prompts/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Writing Prompts</a></li>
+        <li><a href={FEED_PATH} class="inline-block py-1.5 hover:text-[var(--color-ember)]">RSS Feed</a></li>
+        <li><a href="/first-reader/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Needs a First Reader</a></li>
+        <li><a href={BLUESKY_URL} rel="me noopener" class="inline-block py-1.5 hover:text-[var(--color-ember)]">@horrorwriter.org on Bluesky</a></li>
+        <li><a href="/profile/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Your Profile</a></li>
       </ul>
     </div>
 
     <div>
-      <h5 class="text-xs font-mono text-[var(--color-text-primary)] mb-4">House</h5>
-      <ul class="text-xs font-serif flex flex-col gap-1">
-        <li><a href="/about/" class="inline-block py-2 hover:text-[var(--color-ember)]">About</a></li>
-        <li><a href="/rules/#house-rules" class="inline-block py-2 hover:text-[var(--color-ember)]">House Rules</a></li>
-        <li><a href="/help/" class="inline-block py-2 hover:text-[var(--color-ember)]">Help</a></li>
-        <li><a href="/rules/#critique-code" class="inline-block py-2 hover:text-[var(--color-ember)]">Critique Code</a></li>
-        {hasCraft && <li><a href="/craft/" class="inline-block py-2 hover:text-[var(--color-ember)]">Craft Guides</a></li>}
-        <li><a href="/rules/#content-warnings" class="inline-block py-2 hover:text-[var(--color-ember)]">Content Warnings</a></li>
-        <li><a href="/transparency/" class="inline-block py-2 hover:text-[var(--color-ember)]">Transparency Log</a></li>
+      <h5 class="text-base mb-3">House</h5>
+      <ul class="text-sm flex flex-col">
+        <li><a href="/about/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">About</a></li>
+        <li><a href="/rules/#house-rules" class="inline-block py-1.5 hover:text-[var(--color-ember)]">House Rules</a></li>
+        <li><a href="/help/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Help</a></li>
+        <li><a href="/rules/#critique-code" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Critique Code</a></li>
+        {hasCraft && <li><a href="/craft/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Craft Guides</a></li>}
+        <li><a href="/rules/#content-warnings" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Content Warnings</a></li>
+        <li><a href="/transparency/" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Transparency Log</a></li>
       </ul>
     </div>
 
     <div>
-      <h5 class="text-xs font-mono text-[var(--color-text-primary)] mb-4">Quiet</h5>
-      <ul class="text-xs font-serif flex flex-col gap-1">
-        <li><a href="/rules/#privacy" class="inline-block py-2 hover:text-[var(--color-ember)]">Privacy</a></li>
-        <li><a href="/rules/#liability-dmca" class="inline-block py-2 hover:text-[var(--color-ember)]">DMCA Safe Harbor</a></li>
+      <h5 class="text-base mb-3">Quiet</h5>
+      <ul class="text-sm flex flex-col">
+        <li><a href="/rules/#privacy" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Privacy</a></li>
+        <li><a href="/about/#art" class="inline-block py-1.5 hover:text-[var(--color-ember)]">Art Credits</a></li>
+        <li><a href="/rules/#liability-dmca" class="inline-block py-1.5 hover:text-[var(--color-ember)]">DMCA Safe Harbor</a></li>
       </ul>
     </div>
   </div>
 
-  <div class="max-w-5xl mx-auto px-6 border-t border-[var(--color-line)] mt-8 pt-8 flex flex-col sm:flex-row justify-between items-center text-xs font-mono gap-4">
-    <span>© {year} Horror Writer · No ads, ever.</span>
-    <span>Made by hand · in the dark</span>
-  </div>
+  <p class="max-w-[74rem] mx-auto px-6 mt-14 text-sm">© {year} Horror Writer. No ads, ever.</p>
 </footer>

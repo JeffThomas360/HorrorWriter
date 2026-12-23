@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { savePicture, removePicture } from '../lib/avatar'
 import { toast } from '../lib/notify'
 
-const BUTTON = 'border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs px-4 py-3 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-default'
+const BUTTON = 'border border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)] font-mono text-xs px-4 py-3 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-default'
 
 /** The add / change / remove controls beside the picture on your own profile page. */
 export default function ProfilePicture({ userId, hasPicture, onChanged }) {

@@ -119,7 +119,7 @@ function CreateThread() {
   return (
     <div className="mt-8 max-w-2xl mx-auto">
       <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forum</span>
-      <h2 className="text-3xl font-serif font-black mb-8">Start <em className="italic text-[var(--color-accent-crimson)] font-serif">a thread</em></h2>
+      <h2 className="text-3xl font-serif font-black mb-8">Start <em className="italic text-[var(--color-ember)] font-serif">a thread</em></h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
@@ -185,14 +185,14 @@ function CreateThread() {
             type="submit" 
             // On the press: the browser stops a form with no title before handleSubmit.
             onClick={() => noteStep(userId, 'post', 'submitted')}
-            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
+            className="bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-5 py-3 hover:bg-[var(--color-blood-hi)] transition-colors cursor-pointer"
             disabled={isSubmitting}
           >
             {isSubmitting ? 'Posting…' : 'Post Thread'}
           </button>
           <button 
             type="button" 
-            className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
+            className="border border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
             onClick={() => window.location.replace('/forum/')} 
             disabled={isSubmitting}
           >

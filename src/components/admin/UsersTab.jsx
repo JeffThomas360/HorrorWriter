@@ -224,7 +224,7 @@ export default function UsersTab() {
                       <button
                         type="button"
                         aria-label={`Open case file for ${u.handle}`}
-                        className="text-[var(--color-bone)] hover:text-[var(--color-blood)] cursor-pointer"
+                        className="text-[var(--color-bone)] hover:text-[var(--color-ember)] cursor-pointer"
                       >
                         @{u.handle}
                         {u.display_name && (

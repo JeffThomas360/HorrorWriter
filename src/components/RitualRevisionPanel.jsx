@@ -53,7 +53,7 @@ export function StartRevision({ entry }) {
       />
       {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={busy || !note.trim()} className="btn-vhs disabled:opacity-40 cursor-pointer">
+        <button type="submit" disabled={busy || !note.trim()} className="btn disabled:opacity-40 cursor-pointer">
           {busy ? 'Sending…' : 'Hide and send note'}
         </button>
         <button type="button" disabled={busy} onClick={() => setOpen(false)} className={LINK}>Cancel</button>
@@ -144,7 +144,7 @@ export default function RitualRevisionPanel({ entry }) {
         />
         {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={busy || !text.trim()} className="btn-vhs disabled:opacity-40 cursor-pointer">Send</button>
+          <button type="submit" disabled={busy || !text.trim()} className="btn disabled:opacity-40 cursor-pointer">Send</button>
           {isAuthor && (
             <button
               type="button"

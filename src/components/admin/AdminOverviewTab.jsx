@@ -39,7 +39,7 @@ function StatTile({ label, value, tone = 'default', onJump }) {
       className={`card-surface flex flex-col items-start gap-1 p-4 text-left border ${toneClass} transition-colors ${onJump ? 'hover:border-[var(--color-bone)] cursor-pointer' : 'cursor-default'}`}
     >
       <span className="font-mono text-xs text-[var(--color-ash)]">{label}</span>
-      <span className="font-['Fraunces'] font-black text-3xl leading-none">{value}</span>
+      <span className="font-serif font-black text-3xl leading-none">{value}</span>
     </button>
   )
 }

@@ -13,7 +13,7 @@ function UserMenu() {
     <div className="flex items-center gap-4">
       {session ? (
         <div className="flex items-center gap-4">
-          <a href="/profile/" className="flex items-center gap-2 hover:text-[var(--color-accent-crimson)]">
+          <a href="/profile/" className="flex items-center gap-2 hover:text-[var(--color-ember)]">
             {profile?.avatar_url ? (
               <img 
                 src={profile.avatar_url} 
@@ -31,7 +31,7 @@ function UserMenu() {
           </a>
           <a href="/help/" className="inline-block py-2 text-xs font-mono hover:text-[var(--color-ember)]">Help</a>
           <button 
-            className="text-xs font-mono whitespace-nowrap border border-[var(--color-line)] px-3 py-1.5 hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+            className="text-xs font-mono whitespace-nowrap border border-[var(--color-line)] px-3 py-1.5 hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-ember)] cursor-pointer"
             onClick={() => supabase?.auth.signOut()}
           >
             Sign Out
@@ -41,7 +41,7 @@ function UserMenu() {
         <div className="flex items-center gap-3">
           <a href="/help/" className="inline-block py-2 text-xs font-mono hover:text-[var(--color-ember)]">Help</a>
           <button 
-            className="text-xs font-mono whitespace-nowrap border border-[var(--color-line)] px-3 py-1.5 hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+            className="text-xs font-mono whitespace-nowrap border border-[var(--color-line)] px-3 py-1.5 hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-ember)] cursor-pointer"
             onClick={() => {
               window.dispatchEvent(new CustomEvent('open-signin'));
             }}

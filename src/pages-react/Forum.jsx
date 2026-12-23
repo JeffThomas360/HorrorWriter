@@ -251,7 +251,7 @@ function Forum() {
   if (loading) return (
     <div className="mt-8">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
+        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-ember)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
       </div>
       <div className="flex flex-col items-center justify-center min-h-[30vh]">
         <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Loading the Forum…</p>
@@ -270,7 +270,7 @@ function Forum() {
   return (
     <div className="mt-8">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
-        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-accent-crimson)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
+        <h1 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-ember)] font-serif">Forum</em> <span className="text-sm font-mono block text-[var(--color-text-secondary)] mt-1 font-normal">Horror writing workshop and critique</span></h1>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Where the conversations live. Pick a category, or search the dark.</p>
       </div>
 
@@ -282,7 +282,7 @@ function Forum() {
             <h4 className="font-mono text-xs text-[var(--color-text-primary)] mb-3 border-b border-[var(--color-line)] pb-2">Categories</h4>
             <ul className="flex flex-col gap-2 font-serif text-xs">
               <li
-                className={`flex justify-between items-center py-1 px-2 cursor-pointer transition-colors ${'all' === activeCat ? 'bg-[var(--color-accent-crimson)] text-white font-bold' : 'hover:text-[var(--color-accent-crimson)] text-[var(--color-text-secondary)]'}`}
+                className={`flex justify-between items-center py-1 px-2 cursor-pointer transition-colors ${'all' === activeCat ? 'bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-bold' : 'hover:text-[var(--color-ember)] text-[var(--color-text-secondary)]'}`}
                 onClick={() => {
                   setActiveCat('all')
                   setActivePromptId('all')
@@ -300,7 +300,7 @@ function Forum() {
                 return (
                   <li
                     key={c.id}
-                    className={`flex justify-between items-center py-1.5 px-2 cursor-pointer transition-colors ${isSelected ? 'bg-[var(--color-accent-crimson)] text-white font-bold' : 'hover:text-[var(--color-accent-crimson)] text-[var(--color-text-secondary)]'}`}
+                    className={`flex justify-between items-center py-1.5 px-2 cursor-pointer transition-colors ${isSelected ? 'bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-bold' : 'hover:text-[var(--color-ember)] text-[var(--color-text-secondary)]'}`}
                     onClick={() => {
                       setActiveCat(c.id)
                       setActivePromptId('all')
@@ -335,7 +335,7 @@ function Forum() {
                 <div
                   key={u.id}
                   title={`@${u.handle}`}
-                  className="w-8 h-8 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-line)] flex items-center justify-center font-mono text-xs text-[var(--color-text-secondary)] hover:border-white transition-colors"
+                  className="w-8 h-8 rounded-full bg-[var(--color-bg-primary)] border border-[var(--color-line)] flex items-center justify-center font-mono text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-ember)] transition-colors"
                 >
                   {initials(u.handle)}
                 </div>
@@ -366,8 +366,8 @@ function Forum() {
                   onClick={() => setActivePromptId('all')}
                   className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
                     activePromptId === 'all'
-                      ? 'bg-[var(--color-accent-crimson)] text-white border-[var(--color-accent-crimson)] font-bold'
-                      : 'border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-white'
+                      ? 'bg-[var(--color-accent-crimson)] text-[var(--color-bone)] border-[var(--color-accent-crimson)] font-bold'
+                      : 'border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-[var(--color-ember)]'
                   }`}
                 >
                   All Prompts ({totalRitualCount})
@@ -383,7 +383,7 @@ function Forum() {
                       className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[var(--color-upside)] text-[var(--color-void)] border-[var(--color-upside)] font-black'
-                          : 'border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-white'
+                          : 'border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-[var(--color-ember)]'
                       }`}
                     >
                       {sub.shortLabel} {count > 0 ? `(${count})` : ''}
@@ -459,7 +459,7 @@ function Forum() {
               />
             </div>
             {session && canPostInActiveCat ? (
-              <a href={newThreadHref} className="shrink-0 text-center bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-4 py-2 hover:bg-red-700 transition-colors">
+              <a href={newThreadHref} className="shrink-0 text-center bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 hover:bg-[var(--color-blood-hi)] transition-colors">
                 New Thread
               </a>
             ) : null}
@@ -474,7 +474,7 @@ function Forum() {
               </p>
               {session ? (
                 canPostInActiveCat ? (
-                  <a href={activeCat === 'rituals' ? '/#midnight-ritual' : newThreadHref} className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">
+                  <a href={activeCat === 'rituals' ? '/#midnight-ritual' : newThreadHref} className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors">
                     {activeCat === 'rituals' ? 'Write the first entry' : 'Start the first thread'}
                   </a>
                 ) : (

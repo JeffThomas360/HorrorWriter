@@ -29,8 +29,8 @@ function ToolButton({ label, onClick, disabled, children, className = '' }) {
 
 function getWordMilestone(count) {
   if (count >= 2500) return { label: 'Grimoire', badge: '🩸 2,500w+', color: 'text-[var(--color-ember)]' }
-  if (count >= 1000) return { label: 'Blaze', badge: '⚡ 1,000w', color: 'text-amber-400' }
-  if (count >= 500)  return { label: 'Flame', badge: '🔥 500w', color: 'text-amber-500' }
+  if (count >= 1000) return { label: 'Blaze', badge: '⚡ 1,000w', color: 'text-[var(--color-ember)]' }
+  if (count >= 500)  return { label: 'Flame', badge: '🔥 500w', color: 'text-[var(--color-ember)]' }
   if (count >= 250)  return { label: 'Spark', badge: '🕯️ 250w', color: 'text-[var(--color-upside)]' }
   return { label: 'Kindling', badge: `${count} words`, color: 'text-[var(--color-text-secondary)]' }
 }
@@ -116,7 +116,7 @@ export default function MarkdownEditor({
             <span className="line-through">S</span>
           </ToolButton>
           <ToolButton label="Highlight (<mark>text</mark>)" onClick={() => insertText('<mark>', '</mark>')} disabled={isEditorDisabled}>
-            <span className="bg-amber-400/30 text-amber-200 px-1 rounded-xs text-xs font-mono font-bold">H</span>
+            <span className="bg-[var(--color-ember)]/30 text-[var(--color-ember)] px-1 rounded-xs text-xs font-mono font-bold">H</span>
           </ToolButton>
 
           <div className="md-divider mx-1 h-5 w-px bg-[var(--color-line)]" />
@@ -200,7 +200,7 @@ export default function MarkdownEditor({
               aria-pressed={viewMode === 'write'}
               className={`px-2.5 py-1 font-mono text-xs transition-colors ${
                 viewMode === 'write'
-                  ? 'bg-[var(--color-blood)] text-white'
+                  ? 'bg-[var(--color-blood)] text-[var(--color-bone)]'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
@@ -212,7 +212,7 @@ export default function MarkdownEditor({
               aria-pressed={viewMode === 'split'}
               className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-xs transition-colors ${
                 viewMode === 'split'
-                  ? 'bg-[var(--color-blood)] text-white'
+                  ? 'bg-[var(--color-blood)] text-[var(--color-bone)]'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
@@ -224,7 +224,7 @@ export default function MarkdownEditor({
               aria-pressed={viewMode === 'preview'}
               className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-xs transition-colors ${
                 viewMode === 'preview'
-                  ? 'bg-[var(--color-blood)] text-white'
+                  ? 'bg-[var(--color-blood)] text-[var(--color-bone)]'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
@@ -250,7 +250,7 @@ export default function MarkdownEditor({
           rows={rows}
           disabled={disabled}
           aria-label={placeholder}
-          className="md-textarea block w-full resize-y bg-transparent px-4 py-4 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/50 focus:outline-none disabled:cursor-not-allowed font-serif text-base leading-relaxed selection:bg-[var(--color-blood)] selection:text-white"
+          className="md-textarea block w-full resize-y bg-transparent px-4 py-4 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/50 focus:outline-none disabled:cursor-not-allowed font-serif text-base leading-relaxed selection:bg-[var(--color-blood)] selection:text-[var(--color-bone)]"
         />
       )}
 
@@ -279,7 +279,7 @@ export default function MarkdownEditor({
               rows={rows}
               disabled={disabled}
               aria-label={placeholder}
-              className="md-textarea block w-full h-full resize-none bg-transparent px-4 py-4 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/50 focus:outline-none disabled:cursor-not-allowed font-serif text-base leading-relaxed selection:bg-[var(--color-blood)] selection:text-white"
+              className="md-textarea block w-full h-full resize-none bg-transparent px-4 py-4 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/50 focus:outline-none disabled:cursor-not-allowed font-serif text-base leading-relaxed selection:bg-[var(--color-blood)] selection:text-[var(--color-bone)]"
             />
           </div>
           <div className="md-preview prose-book prose prose-invert max-w-none overflow-y-auto px-6 py-4 bg-[var(--color-surface)]/30">

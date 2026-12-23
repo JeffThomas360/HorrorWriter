@@ -1,0 +1,33 @@
+---
+// The picture and title that open a page. A painting (isle) fills the band; an
+// engraving hangs in an arched frame beside the title. Pictures are decoration
+// here (alt=""): each is credited on /about/#art.
+import { ART } from '../lib/coverArt';
+
+interface Props {
+  title: string;
+  lede?: string;
+  art: string;
+}
+const { title, lede, art } = Astro.props;
+const picture = ART[art];
+const painting = Boolean(picture.small);
+---
+
+<header class:list={['masthead bleed', painting ? 'masthead-painting' : 'masthead-plate']}>
+  {painting && (
+    <img class="masthead-img" src={picture.src} srcset={`${picture.small} 900w, ${picture.src} 1800w`} sizes="100vw" width={picture.w} height={picture.h} alt="" fetchpriority="high" />
+  )}
+  <div class="masthead-inner">
+    <div class="masthead-text">
+      <h1 class="title">{title}</h1>
+      {lede && <p class="masthead-lede">{lede}</p>}
+      <slot />
+    </div>
+    {!painting && (
+      <div class="arch masthead-arch">
+        <img src={picture.src} width="440" height="600" alt="" fetchpriority="high" />
+      </div>
+    )}
+  </div>
+</header>

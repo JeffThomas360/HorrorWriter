@@ -111,7 +111,7 @@ export default function VoidWhispers() {
           onClick={() => {
             setIsWhispering(!isWhispering)
           }}
-          className="font-mono text-xs px-4 py-2.5 border border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-white transition-colors cursor-pointer self-start sm:self-auto"
+          className="font-mono text-xs px-4 py-2.5 border border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-[var(--color-bone)] transition-colors cursor-pointer self-start sm:self-auto"
         >
           {isWhispering ? 'Close' : '+ Add your own seed'}
         </button>
@@ -140,7 +140,7 @@ export default function VoidWhispers() {
             <button
               type="submit"
               disabled={dissolving || !inputVal.trim()}
-              className="font-mono text-xs px-5 py-2.5 bg-[var(--color-accent-crimson)] text-white hover:bg-red-700 disabled:opacity-50 transition-colors cursor-pointer"
+              className="font-mono text-xs px-5 py-2.5 bg-[var(--color-accent-crimson)] text-[var(--color-bone)] hover:bg-[var(--color-blood-hi)] disabled:opacity-50 transition-colors cursor-pointer"
             >
               {dissolving ? 'Saving…' : 'Save seed'}
             </button>
@@ -178,7 +178,7 @@ export default function VoidWhispers() {
               </a>
               <button
                 onClick={() => handleClaimSeed(item)}
-                className="font-mono text-xs text-[var(--color-upside)] hover:text-white transition-colors cursor-pointer py-2 px-1 min-h-[44px]"
+                className="font-mono text-xs text-[var(--color-upside)] hover:text-[var(--color-bone)] transition-colors cursor-pointer py-2 px-1 min-h-[44px]"
               >
                 {claimedId === item.id ? '✓ Copied. Paste it into your story' : 'Copy seed'}
               </button>

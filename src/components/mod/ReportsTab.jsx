@@ -88,13 +88,13 @@ export default function ReportsTab() {
 
   const renderTargetLink = (type, id) => {
     const href = contentHref(type, id)
-    if (href) return <a href={href} className="underline hover:text-[var(--color-blood)]">View Content</a>
+    if (href) return <a href={href} className="underline hover:text-[var(--color-ember)]">View Content</a>
     if (type === 'user') return <button className={GHOST} onClick={() => setActiveContextUserId(id)}>View User Context</button>
     return id
   }
 
   if (loading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading reports…</p>
-  if (error) return <p className="text-sm text-[var(--color-blood)]">{error}</p>
+  if (error) return <p className="text-sm text-[var(--color-ember)]">{error}</p>
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -168,7 +168,7 @@ export default function ReportsTab() {
                 {MOD_MACROS.map((m) => (
                   <button key={m} className={GHOST} onClick={() => handleResolve(r.id, 'actioned', m)}>{m}</button>
                 ))}
-                <button className="btn-vhs" onClick={() => setCustomTarget(r.id)}>Custom Action…</button>
+                <button className="btn" onClick={() => setCustomTarget(r.id)}>Custom Action…</button>
               </div>
             </div>
           ))

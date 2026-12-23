@@ -9,14 +9,14 @@ export default function LoadError({ title, message, onRetry, error }) {
     if (error) console.error(error)
   }, [error])
   return (
-    <div role="alert" className="vintage-card text-center py-12 border-red-950 mt-8">
+    <div role="alert" className="vintage-card text-center py-12 border-[var(--color-blood)] mt-8">
       <p className="font-mono text-xs text-[var(--color-ember)] mb-4">{title}</p>
       <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors"
+          className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors"
         >
           Try again
         </button>

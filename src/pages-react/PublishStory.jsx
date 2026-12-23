@@ -11,7 +11,7 @@ import StoryCardPreview from '../components/StoryCardPreview'
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { fetchAuthorSeriesOptions, applySeriesChoice } from '../lib/series'
 import { validateStoryContent, countWords } from '../lib/storyValidation'
-import { readMinutes } from '../lib/tapeWear'
+import { readMinutes } from '../lib/readMinutes'
 import { saveDraft, getDraft, clearDraft } from '../lib/draftAutosave'
 import TranscribeButton from '../components/TranscribeButton'
 import { withProviders } from '../components/Providers'
@@ -349,7 +349,7 @@ function PublishStory({ bookId }) {
           <p className="font-serif text-sm text-[var(--color-ash)] mt-1">
             {CRITIQUE_FIRST_TEXT} You can still write here and your draft is kept on this device.
           </p>
-          <a href="/first-reader/" className="btn-vhs mt-3">See who is waiting for a reader</a>
+          <a href="/first-reader/" className="btn mt-3">See who is waiting for a reader</a>
         </div>
       )}
       {/* Draft Backup Restore Banner */}
@@ -365,14 +365,14 @@ function PublishStory({ bookId }) {
             <button
               type="button"
               onClick={handleRestoreDraft}
-              className="btn-vhs"
+              className="btn"
             >
               Restore Draft
             </button>
             <button
               type="button"
               onClick={handleDismissDraft}
-              className="px-3 py-1 font-mono text-xs border border-[var(--color-line)] text-[var(--color-ash)] hover:border-white cursor-pointer"
+              className="px-3 py-1 font-mono text-xs border border-[var(--color-line)] text-[var(--color-ash)] hover:border-[var(--color-ember)] cursor-pointer"
             >
               Discard
             </button>
@@ -385,7 +385,7 @@ function PublishStory({ bookId }) {
           <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">The Library</span>
           <h2 className="title text-3xl font-serif font-black">
             {bookId ? 'Revise ' : 'Publish '}
-            <em className="italic text-[var(--color-blood)] font-serif">
+            <em className="italic text-[var(--color-ember)] font-serif">
               {bookId ? 'story' : 'a story'}
             </em>
             {bookId && <span className="text-xs font-mono font-normal ml-3 text-[var(--color-ash)]">(v{currentVersion})</span>}
@@ -435,8 +435,8 @@ function PublishStory({ bookId }) {
                     onClick={() => setCritiqueFocus((prev) => (prev === tag.id ? '' : tag.id))}
                     className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
                       critiqueFocus === tag.id
-                        ? 'bg-[var(--color-blood)] text-white border-[var(--color-blood)]'
-                        : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'
+                        ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]'
+                        : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-[var(--color-ember)]'
                     }`}
                   >
                     {tag.label}
@@ -519,14 +519,14 @@ function PublishStory({ bookId }) {
                 // On the press, not in handleSubmit: the browser stops a form with a
                 // required field empty before it gets that far.
                 onClick={() => { if (!bookId) noteStep(userId, 'publish', 'submitted') }}
-                className="btn-vhs disabled:opacity-50 cursor-pointer"
+                className="btn disabled:opacity-50 cursor-pointer"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (bookId ? 'Updating…' : 'Publishing Tape…') : (bookId ? 'Save Revisions' : 'Publish Story to Archives')}
               </button>
               <button 
                 type="button" 
-                className="border border-[var(--color-line)] hover:border-white text-[var(--color-bone)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
+                className="border border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
                 onClick={() => {
                   if (bookId) clearDraft(draftKey)
                   window.location.replace(bookId ? `/library/read/${bookId}/` : '/library/')

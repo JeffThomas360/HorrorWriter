@@ -110,7 +110,7 @@ export default function KindleReader({
     return () => el.removeEventListener('scroll', handleScroll)
   }, [title])
 
-  // Unify with readMinutes() in src/lib/tapeWear.js (~230 words/min) so Focus Mode
+  // Unify with readMinutes() in src/lib/readMinutes.js (~230 words/min) so Focus Mode
   // agrees with the Library card, the story header, and the Publish manuscript bar.
   const totalMins = Math.max(1, Math.round(wordCount / 230))
   const remainingMins = Math.max(0, Math.ceil(totalMins * (1 - scrollPercent / 100)))
@@ -177,8 +177,8 @@ export default function KindleReader({
                     onClick={() => prefs.update('theme', 'void')}
                     className={`py-2 px-2 border text-center transition-colors cursor-pointer ${
                       prefs.theme === 'void'
-                        ? 'border-[var(--color-blood)] bg-black text-white ring-1 ring-[var(--color-blood)]'
-                        : 'border-[var(--color-line)] bg-[#0a0a0c] text-neutral-400 hover:text-white'
+                        ? 'border-[var(--color-blood)] bg-black text-[var(--color-bone)] ring-1 ring-[var(--color-blood)]'
+                        : 'border-[var(--color-line)] bg-[#0a0a0c] text-[var(--color-ash)] hover:text-[var(--color-bone)]'
                     }`}
                   >
                     Dark
@@ -275,8 +275,8 @@ export default function KindleReader({
                       onClick={() => prefs.update('size', sz)}
                       className={`flex-1 py-1 border text-xs font-mono transition-colors cursor-pointer ${
                         prefs.size === sz
-                          ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-white font-bold'
-                          : 'border-[var(--color-line)] hover:border-white'
+                          ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-[var(--color-bone)] font-bold'
+                          : 'border-[var(--color-line)] hover:border-[var(--color-ember)]'
                       }`}
                     >
                       {sz}
@@ -303,8 +303,8 @@ export default function KindleReader({
                         onClick={() => prefs.update('width', w.id)}
                         className={`flex-1 py-1 font-mono text-xs transition-colors cursor-pointer ${
                           prefs.width === w.id
-                            ? 'bg-[var(--color-blood)] text-white font-bold'
-                            : 'hover:text-white'
+                            ? 'bg-[var(--color-blood)] text-[var(--color-bone)] font-bold'
+                            : 'hover:text-[var(--color-bone)]'
                         }`}
                       >
                         {w.label}
@@ -329,8 +329,8 @@ export default function KindleReader({
                         onClick={() => prefs.update('spacing', sp.id)}
                         className={`flex-1 py-1 font-mono text-xs transition-colors cursor-pointer ${
                           prefs.spacing === sp.id
-                            ? 'bg-[var(--color-blood)] text-white font-bold'
-                            : 'hover:text-white'
+                            ? 'bg-[var(--color-blood)] text-[var(--color-bone)] font-bold'
+                            : 'hover:text-[var(--color-bone)]'
                         }`}
                       >
                         {sp.label}
@@ -351,8 +351,8 @@ export default function KindleReader({
                     onClick={() => prefs.setFormat('modern')}
                     className={`py-1.5 px-2 border transition-colors cursor-pointer ${
                       prefs.format === 'modern'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-white font-bold'
-                        : 'border-[var(--color-line)] hover:border-white'
+                        ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-[var(--color-bone)] font-bold'
+                        : 'border-[var(--color-line)] hover:border-[var(--color-ember)]'
                     }`}
                   >
                     ¶ Modern Spacing
@@ -362,8 +362,8 @@ export default function KindleReader({
                     onClick={() => prefs.setFormat('novel')}
                     className={`py-1.5 px-2 border transition-colors cursor-pointer ${
                       prefs.format === 'novel'
-                        ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-white font-bold'
-                        : 'border-[var(--color-line)] hover:border-white'
+                        ? 'border-[var(--color-blood)] bg-[var(--color-blood)] text-[var(--color-bone)] font-bold'
+                        : 'border-[var(--color-line)] hover:border-[var(--color-ember)]'
                     }`}
                   >
                     📖 Novel Indent
@@ -432,7 +432,7 @@ export default function KindleReader({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:block w-24 sm:w-36 h-1.5 bg-neutral-700/30 rounded-full overflow-hidden">
+          <div className="hidden sm:block w-24 sm:w-36 h-1.5 bg-[var(--color-raised)] rounded-full overflow-hidden">
             <div
               className="h-full bg-[var(--color-blood)] transition-all duration-150"
               style={{ width: `${scrollPercent}%` }}

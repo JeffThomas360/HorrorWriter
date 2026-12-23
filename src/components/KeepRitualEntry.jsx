@@ -73,7 +73,7 @@ export default function KeepRitualEntry({ entry, critiqueCount = 0, code, onCode
           <a href="/profile/#kept-entries" className="underline">your profile</a> with your recovery code.
         </p>
         <div>
-          <button type="button" onClick={() => onKept?.(kept)} className="btn-vhs cursor-pointer">Done</button>
+          <button type="button" onClick={() => onKept?.(kept)} className="btn cursor-pointer">Done</button>
         </div>
       </div>
     )
@@ -121,7 +121,7 @@ export default function KeepRitualEntry({ entry, critiqueCount = 0, code, onCode
       </label>
       {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
       <div className="flex items-center gap-2">
-        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn-vhs disabled:opacity-40 cursor-pointer">
+        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn disabled:opacity-40 cursor-pointer">
           {busy ? 'Locking it away…' : 'Lock it away'}
         </button>
         <button type="button" disabled={busy} onClick={onBack} className={LINK}>Back</button>

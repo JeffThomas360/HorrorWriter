@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchSeriesWithBooks } from '../lib/series'
-import { readMinutes } from '../lib/tapeWear'
+import { readMinutes } from '../lib/readMinutes'
 import { withProviders } from '../components/Providers'
 
 function formatPublishedDate(dateString) {
@@ -51,7 +51,7 @@ function SeriesHub({ seriesId }) {
 
   if (error) {
     return (
-      <div className="vintage-card p-8 border-[var(--color-blood)] text-[var(--color-blood)] font-mono text-sm">
+      <div className="vintage-card p-8 border-[var(--color-blood)] text-[var(--color-ember)] font-mono text-sm">
         Error: {error}
       </div>
     )
@@ -103,7 +103,7 @@ function SeriesHub({ seriesId }) {
               className="vintage-card p-6 border border-[var(--color-line)] bg-[var(--color-surface)] flex flex-col gap-3"
             >
               <div className="flex items-center justify-between gap-3">
-                <div className="font-mono text-2xl font-bold text-[var(--color-blood)]">
+                <div className="font-mono text-2xl font-bold text-[var(--color-ember)]">
                   ▶ {idx + 1}
                 </div>
                 <span className="font-mono text-xs text-[var(--color-upside)] border border-[var(--color-upside)]/40 px-2 py-0.5">
@@ -144,7 +144,7 @@ function SeriesHub({ seriesId }) {
               <div className="pt-2">
                 <a
                   href={`/library/read/${book.id}/`}
-                  className="inline-block font-mono text-xs px-4 py-2 border border-[var(--color-blood)] text-[var(--color-blood)] hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] transition-colors"
+                  className="inline-block font-mono text-xs px-4 py-2 border border-[var(--color-blood)] text-[var(--color-ember)] hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] transition-colors"
                 >
                   START READING →
                 </a>

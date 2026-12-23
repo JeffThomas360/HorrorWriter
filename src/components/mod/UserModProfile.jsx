@@ -146,7 +146,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
   if (!profile) {
     return (
       <div className="card-raised p-6">
-        <p className="text-sm text-[var(--color-blood)]">User not found.</p>
+        <p className="text-sm text-[var(--color-ember)]">User not found.</p>
         {onClose && <button onClick={onClose} className={`${GHOST_BTN} mt-3`}>Close</button>}
       </div>
     )
@@ -168,7 +168,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
       />
 
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-['Fraunces'] font-bold text-lg text-[var(--color-bone)]">
+        <h3 className="font-serif font-bold text-lg text-[var(--color-bone)]">
           @{profile.handle}
         </h3>
         {onClose && <button onClick={onClose} className={GHOST_BTN} aria-label="Close case file">✕</button>}
@@ -191,7 +191,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
               <div>
                 <span className="block font-mono text-xs text-[var(--color-ash)]">Status</span>
                 {isSanctioned ? (
-                  <span className="text-[var(--color-blood)]">
+                  <span className="text-[var(--color-ember)]">
                     {isPermanent ? 'Permanently banned' : `Suspended until ${new Date(profile.banned_until).toLocaleString()}`}
                   </span>
                 ) : (
@@ -273,7 +273,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                   {caseFile.reportsAgainst.map((r) => (
                     <li key={r.id} className="text-xs text-[var(--color-bone)]">
                       <span className="font-mono text-[var(--color-ash)]">{new Date(r.created_at).toLocaleDateString()}</span>{' '}
-                      <span className="text-[var(--color-blood)]">{r.category}</span> — {r.details || 'no details'}{' '}
+                      <span className="text-[var(--color-ember)]">{r.category}</span> — {r.details || 'no details'}{' '}
                       <span className="font-mono text-[var(--color-ash)]">[{r.status}]</span>
                     </li>
                   ))}
@@ -294,9 +294,9 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                     return (
                       <li key={r.id} className="text-xs text-[var(--color-bone)]">
                         <span className="font-mono text-[var(--color-ash)]">{new Date(r.created_at).toLocaleDateString()}</span>{' '}
-                        reported a <span>{r.target_type}</span> for <span className="text-[var(--color-blood)]">{r.category}</span>{' '}
+                        reported a <span>{r.target_type}</span> for <span className="text-[var(--color-ember)]">{r.category}</span>{' '}
                         <span className="font-mono text-[var(--color-ash)]">[{r.status}]</span>
-                        {href && <a href={href} className="underline ml-1 hover:text-[var(--color-blood)]">view</a>}
+                        {href && <a href={href} className="underline ml-1 hover:text-[var(--color-ember)]">view</a>}
                       </li>
                     )
                   })}
@@ -317,7 +317,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                   {caseFile.actionsAgainst.map((a) => (
                     <li key={a.id} className="text-xs text-[var(--color-bone)]">
                       <span className="font-mono text-[var(--color-ash)]">{new Date(a.created_at).toLocaleDateString()}</span>{' '}
-                      <span className="text-[var(--color-blood)]">{a.action.replace(/_/g, ' ')}</span>
+                      <span className="text-[var(--color-ember)]">{a.action.replace(/_/g, ' ')}</span>
                       {sanctionDuration(a) && <span className="text-[var(--color-ash)]"> · {sanctionDuration(a)}</span>}
                       {a.reason && <span className="text-[var(--color-ash)] italic"> — {a.reason}</span>}
                       {a.profiles?.handle && <span className="font-mono text-[var(--color-ash)]"> · by @{a.profiles.handle}</span>}
@@ -337,7 +337,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                 ) : caseFile.notes.map((n) => (
                   <div key={n.id} className="card-surface p-3 text-xs">
                     <div className="flex justify-between mb-1">
-                      <strong className="text-[var(--color-blood)]">{authorLabel(n.profiles)}</strong>
+                      <strong className="text-[var(--color-ember)]">{authorLabel(n.profiles)}</strong>
                       <span className="text-[var(--color-ash)]">{new Date(n.created_at).toLocaleString()}</span>
                     </div>
                     <div className="text-[var(--color-bone)]">{n.note}</div>

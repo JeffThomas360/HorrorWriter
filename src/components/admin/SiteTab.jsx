@@ -19,7 +19,7 @@ const SEVERITIES = [
 const PREVIEW_SEVERITY_CLASS = {
   info: 'border-[var(--color-line-hi)] text-[var(--color-bone)]',
   warning: 'border-[var(--color-ember)] text-[var(--color-ember)]',
-  critical: 'border-[var(--color-blood)] text-[var(--color-blood)]',
+  critical: 'border-[var(--color-blood)] text-[var(--color-ember)]',
 }
 
 function Toggle({ id, label, description, checked, onChange, danger }) {
@@ -125,7 +125,7 @@ export default function SiteTab() {
               type="button"
               onClick={() => save({ maintenance_message: maintenanceMsg })}
               disabled={mutation.isPending}
-              className="btn-vhs self-start text-xs"
+              className="btn self-start text-xs"
             >
               Save message
             </button>
@@ -167,7 +167,7 @@ export default function SiteTab() {
               type="button"
               onClick={() => save({ announcement_text: announcement })}
               disabled={mutation.isPending}
-              className="btn-vhs text-xs"
+              className="btn text-xs"
             >
               Save banner text
             </button>

@@ -21,7 +21,7 @@ import { isMissingRow } from '../lib/loadFailure'
 import { fetchStorySeriesContext } from '../lib/series'
 import SeriesContextBar from '../components/SeriesContextBar'
 import SeriesSidebar from '../components/SeriesSidebar'
-import { readMinutes } from '../lib/tapeWear'
+import { readMinutes } from '../lib/readMinutes'
 import { isStoryOwner, copyrightNotice, authorLabel, isTombstone, TOMBSTONE_TEXT, isArchive, storyAuthorLabel, storyKeyColumn, storyUrlKey } from '../lib/storyHelpers'
 import { storyPath } from '../lib/urls'
 import CritiqueGuide from '../components/CritiqueGuide'
@@ -217,10 +217,10 @@ function ReadStory({ id, initialBook }) {
     </div>
   )
   if (notFound) return (
-    <div className="vintage-card text-center py-12 border-red-950">
-      <p className="font-mono text-xs text-[var(--color-accent-crimson)] mb-4">Not found</p>
+    <div className="vintage-card text-center py-12 border-[var(--color-blood)]">
+      <p className="font-mono text-xs text-[var(--color-ember)] mb-4">Not found</p>
       <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">Story not found in the archives.</p>
-      <a href="/library/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">Back to Library</a>
+      <a href="/library/" className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors">Back to Library</a>
     </div>
   )
   if (!book) return (
@@ -319,7 +319,7 @@ function ReadStory({ id, initialBook }) {
           </span>
           <button 
             onClick={() => setReportTarget({ type: 'story', id: book.id })} 
-            className="text-xs border border-[var(--color-line)] hover:border-[var(--color-blood)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-blood)] cursor-pointer"
+            className="text-xs border border-[var(--color-line)] hover:border-[var(--color-blood)] px-2 py-0.5 text-[var(--color-ash)] hover:text-[var(--color-ember)] cursor-pointer"
           >
             Report
           </button>
@@ -352,7 +352,7 @@ function ReadStory({ id, initialBook }) {
         )}
         <div className="flex gap-2 justify-center items-center flex-wrap mt-4">
           {(book?.badge || book?.is_example) && (
-            <span className="font-mono text-xs font-bold bg-[var(--color-ember)] text-white px-2.5 py-1 shadow-sm">
+            <span className="font-mono text-xs font-bold bg-[var(--color-ember)] text-[var(--color-bone)] px-2.5 py-1 shadow-sm">
               {book.badge || 'Example story'}
             </span>
           )}
@@ -372,7 +372,7 @@ function ReadStory({ id, initialBook }) {
             onClick={() => {
               setIsKindleMode(true)
             }}
-            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--color-blood)] hover:bg-[var(--color-blood)]/80 text-white font-bold text-xs transition-colors cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1 bg-[var(--color-blood)] hover:bg-[var(--color-blood)]/80 text-[var(--color-bone)] font-bold text-xs transition-colors cursor-pointer shadow-sm"
             title="Open full distraction-free Focus mode"
           >
             <span className="text-sm">⛶</span>
@@ -387,8 +387,8 @@ function ReadStory({ id, initialBook }) {
             onClick={() => kindle.setFormat('modern')}
             className={`px-2 py-0.5 border text-xs cursor-pointer transition-colors ${
               kindle.format === 'modern'
-                ? 'bg-[var(--color-blood)] text-white border-[var(--color-blood)]'
-                : 'border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)]'
+                ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]'
+                : 'border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)]'
             }`}
           >
             ¶ Modern
@@ -398,8 +398,8 @@ function ReadStory({ id, initialBook }) {
             onClick={() => kindle.setFormat('novel')}
             className={`px-2 py-0.5 border text-xs cursor-pointer transition-colors ${
               kindle.format === 'novel'
-                ? 'bg-[var(--color-blood)] text-white border-[var(--color-blood)]'
-                : 'border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)]'
+                ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]'
+                : 'border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)]'
             }`}
           >
             📖 Novel
@@ -419,7 +419,7 @@ function ReadStory({ id, initialBook }) {
                 className={`px-1.5 py-0.5 border cursor-pointer font-serif text-xs ${
                   kindle.size === sz
                     ? 'border-[var(--color-ember)] text-[var(--color-ember)] font-bold'
-                    : 'border-[var(--color-line)] hover:border-white'
+                    : 'border-[var(--color-line)] hover:border-[var(--color-ember)]'
                 }`}
                 title={`${sz}px font size`}
               >
@@ -451,7 +451,7 @@ function ReadStory({ id, initialBook }) {
               {prevSeriesPart ? (
                 <a
                   href={`/library/read/${prevSeriesPart.id}/`}
-                  className="border border-[var(--color-line)] hover:border-white px-3.5 py-2 text-[var(--color-bone)] transition-colors truncate"
+                  className="border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3.5 py-2 text-[var(--color-bone)] transition-colors truncate"
                 >
                   ← Part {seriesContext.currentIndex}: {prevSeriesPart.title}
                 </a>
@@ -561,7 +561,7 @@ function ReadStory({ id, initialBook }) {
                       )}
                       <button 
                         onClick={() => setReportTarget({ type: 'critique', id: c.id })} 
-                        className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                        className="text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer"
                       >
                         Report
                       </button>
@@ -582,14 +582,14 @@ function ReadStory({ id, initialBook }) {
                           type="button"
                           disabled={!editingCommentText.trim() || updateCommentMutation.isPending}
                           onClick={() => updateCommentMutation.mutate({ commentId: c.id, content: editingCommentText })}
-                          className="bg-[var(--color-blood)] text-white px-3 py-1.5 hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                          className="bg-[var(--color-blood)] text-[var(--color-bone)] px-3 py-1.5 hover:bg-[var(--color-blood-hi)] cursor-pointer disabled:opacity-50"
                         >
                           {updateCommentMutation.isPending ? 'Saving…' : 'Save Critique'}
                         </button>
                         <button
                           type="button"
                           onClick={() => { setEditingCommentId(null); setEditingCommentText('') }}
-                          className="border border-[var(--color-line)] hover:border-white px-3 py-1.5 text-[var(--color-ash)] cursor-pointer"
+                          className="border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1.5 text-[var(--color-ash)] cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -630,7 +630,7 @@ function ReadStory({ id, initialBook }) {
             <div className="flex items-center gap-4">
               <button 
                 type="submit" 
-                className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
+                className="bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-5 py-3 hover:bg-[var(--color-blood-hi)] transition-colors cursor-pointer"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? 'Posting…' : 'Post Critique'}
@@ -642,7 +642,7 @@ function ReadStory({ id, initialBook }) {
           <div className="vintage-card text-center py-8">
             <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-4">Sign in to critique.</p>
             <button 
-              className="font-mono text-xs border border-[var(--color-line)] hover:border-white px-4 py-2 transition-colors cursor-pointer"
+              className="font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-4 py-2 transition-colors cursor-pointer"
               onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
             >
               Sign In to Critique
@@ -652,7 +652,7 @@ function ReadStory({ id, initialBook }) {
       </div>
 
       <div className="text-center border-t border-[var(--color-line)] pt-8 mt-16 max-w-2xl mx-auto">
-        <a href="/library/" className="font-mono text-xs hover:text-[var(--color-accent-crimson)] transition-colors">← Return to the Library</a>
+        <a href="/library/" className="font-mono text-xs hover:text-[var(--color-ember)] transition-colors">← Return to the Library</a>
       </div>
 
           <ReportModal

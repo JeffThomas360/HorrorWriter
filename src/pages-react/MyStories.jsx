@@ -124,11 +124,11 @@ function MyStories() {
     <div className="mt-8 max-w-3xl mx-auto">
       <div className="border-b border-[var(--color-line)] pb-6 mb-12">
         <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Library</span>
-        <h2 className="text-3xl font-serif font-black">My <em className="italic text-[var(--color-accent-crimson)] font-serif">stories</em></h2>
+        <h2 className="text-3xl font-serif font-black">My <em className="italic text-[var(--color-ember)] font-serif">stories</em></h2>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Manage your published stories and the series they belong to.</p>
         <a
           href="/library/publish/"
-          className="inline-block mt-5 bg-[var(--color-ember)] text-white font-mono text-xs px-5 py-2.5 hover:opacity-90 transition-opacity"
+          className="inline-block mt-5 bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-5 py-2.5 hover:opacity-90 transition-opacity"
         >
           ✎ Write a new story
         </a>
@@ -141,7 +141,7 @@ function MyStories() {
         {!newSeriesOpen ? (
           <button
             type="button"
-            className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors mb-8 cursor-pointer"
+            className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors mb-8 cursor-pointer"
             onClick={() => setNewSeriesOpen(true)}
           >
             + New Series
@@ -196,13 +196,13 @@ function MyStories() {
               <button
                 type="submit"
                 disabled={createMutation.isPending || unassignedBooks.length === 0}
-                className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-2.5 hover:bg-red-700 transition-colors cursor-pointer"
+                className="bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-5 py-2.5 hover:bg-[var(--color-blood-hi)] transition-colors cursor-pointer"
               >
                 {createMutation.isPending ? 'Creating…' : 'Create Series'}
               </button>
               <button
                 type="button"
-                className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2.5 transition-colors cursor-pointer"
+                className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2.5 transition-colors cursor-pointer"
                 onClick={() => setNewSeriesOpen(false)}
               >
                 Cancel
@@ -230,7 +230,7 @@ function MyStories() {
                   </div>
                   <button
                     type="button"
-                    className="shrink-0 border border-[var(--color-line)] hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-accent-crimson)] font-mono text-xs px-3 py-1.5 transition-colors cursor-pointer"
+                    className="shrink-0 border border-[var(--color-line)] hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-ember)] font-mono text-xs px-3 py-1.5 transition-colors cursor-pointer"
                     onClick={() => handleDeleteSeries(s)}
                     disabled={deleteMutation.isPending}
                   >
@@ -273,7 +273,7 @@ function MyStories() {
                           </label>
                           <button
                             type="button"
-                            className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                            className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer"
                             onClick={() => removeMutation.mutate({ seriesId: s.id, bookId: b.id })}
                             disabled={removeMutation.isPending}
                           >
@@ -321,7 +321,7 @@ function MyStories() {
                 <div className="flex items-center gap-3 shrink-0">
                   <a
                     href={`/library/edit/${b.id}/`}
-                    className="font-mono text-xs border border-[var(--color-line)] hover:border-white px-3 py-1 text-[var(--color-bone)] transition-colors"
+                    className="font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1 text-[var(--color-bone)] transition-colors"
                   >
                     Edit
                   </a>
@@ -338,7 +338,7 @@ function MyStories() {
                       <span className="font-mono text-xs text-[var(--color-text-secondary)]">In: {b.seriesTitle}</span>
                       <button
                         type="button"
-                        className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                        className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer"
                         onClick={() => removeMutation.mutate({ seriesId: b.seriesId, bookId: b.id })}
                         disabled={removeMutation.isPending}
                       >
@@ -393,7 +393,7 @@ function AddToSeriesControl({ seriesOptions, onAdd, isPending }) {
       </select>
       <button
         type="button"
-        className="font-mono text-xs border border-[var(--color-line)] hover:border-white px-2 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
+        className="font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-2 py-1.5 transition-colors cursor-pointer disabled:opacity-50"
         disabled={!selected || isPending}
         onClick={() => { onAdd(selected); setSelected('') }}
       >

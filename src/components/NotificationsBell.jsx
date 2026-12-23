@@ -50,14 +50,14 @@ function NotificationsBell() {
   return (
     <div className="relative" ref={ref}>
       <button
-        className="relative text-xs font-mono border border-[var(--color-line)] px-2.5 py-1.5 hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+        className="relative text-xs font-mono border border-[var(--color-line)] px-2.5 py-1.5 hover:border-[var(--color-accent-crimson)] hover:text-[var(--color-ember)] cursor-pointer"
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         🔔
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent-crimson)] text-white text-xs leading-[18px] text-center font-mono">
+          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-accent-crimson)] text-[var(--color-bone)] text-xs leading-[18px] text-center font-mono">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -69,7 +69,7 @@ function NotificationsBell() {
             <span className="text-xs font-mono text-text-secondary">Notifications</span>
             {unreadCount > 0 && (
               <button
-                className="text-xs font-mono text-text-secondary hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                className="text-xs font-mono text-text-secondary hover:text-[var(--color-ember)] cursor-pointer"
                 onClick={() => markAllRead.mutate()}
               >
                 Mark all read

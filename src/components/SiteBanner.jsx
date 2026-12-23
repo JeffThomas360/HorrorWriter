@@ -12,7 +12,7 @@ import { withProviders } from './Providers'
 const SEVERITY_CLASS = {
   info: 'border-[var(--color-line-hi)] text-[var(--color-bone)]',
   warning: 'border-[var(--color-ember)] text-[var(--color-ember)]',
-  critical: 'border-[var(--color-blood)] text-[var(--color-blood)]',
+  critical: 'border-[var(--color-blood)] text-[var(--color-ember)]',
 }
 
 function SiteBanner() {
@@ -34,7 +34,7 @@ function SiteBanner() {
       {showMaintenance && (
         <div
           role="status"
-          className="border-b bg-[var(--color-surface)] border-[var(--color-blood)] text-[var(--color-blood)] px-6 py-2 text-center font-mono text-xs"
+          className="border-b bg-[var(--color-surface)] border-[var(--color-blood)] text-[var(--color-ember)] px-6 py-2 text-center font-mono text-xs"
         >
           {settings.maintenance_message || 'The site is undergoing maintenance.'}
         </div>

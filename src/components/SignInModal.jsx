@@ -361,16 +361,16 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
   return (
     <div className="fixed inset-0 z-50 bg-[#000]/80 flex items-center justify-center p-4 backdrop-blur-sm" onClick={onClose}>
       <div className="modal-content w-full max-w-md bg-[var(--color-bg-surface)] border border-[var(--color-line)] p-8 relative vintage-border" onClick={e => e.stopPropagation()}>
-        <button className="absolute top-4 right-4 text-2xl text-[var(--color-text-secondary)] hover:text-white cursor-pointer" onClick={onClose} aria-label="Close modal">×</button>
+        <button className="absolute top-4 right-4 text-2xl text-[var(--color-text-secondary)] hover:text-[var(--color-bone)] cursor-pointer" onClick={onClose} aria-label="Close modal">×</button>
 
         {gate === BLOCKED && (
           <div className="text-center">
-            <h2 className="text-2xl font-serif mb-3">You can&rsquo;t join <em className="text-[var(--color-accent-crimson)] not-italic">yet</em></h2>
+            <h2 className="text-2xl font-serif mb-3">You can&rsquo;t join <em className="text-[var(--color-ember)] not-italic">yet</em></h2>
             <p className="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed">
               You must be at least {MIN_AGE} to join Horror Writer. Come back when the years have caught up.
             </p>
             <p className="text-xs font-serif text-[var(--color-text-secondary)] mt-6">
-              The <a href="/rules/" className="underline hover:text-[var(--color-accent-crimson)]" onClick={onClose}>House Rules</a> explain why.
+              The <a href="/rules/" className="underline hover:text-[var(--color-ember)]" onClick={onClose}>House Rules</a> explain why.
             </p>
           </div>
         )}
@@ -378,7 +378,7 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
         {gate !== BLOCKED && gate !== PASSED && mode === 'signup' && (
           <div>
             <div className="mb-6 text-center">
-              <h2 className="text-2xl font-serif mb-2">Before you <em className="text-[var(--color-accent-crimson)] not-italic">join</em></h2>
+              <h2 className="text-2xl font-serif mb-2">Before you <em className="text-[var(--color-ember)] not-italic">join</em></h2>
               <p className="text-xs text-[var(--color-text-secondary)] font-serif">When were you born?</p>
               {gateError && <div className="text-[var(--color-ember)] text-xs mt-3 font-mono">{gateError}</div>}
             </div>
@@ -437,9 +437,9 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
         {gate !== BLOCKED && (gate === PASSED || mode === 'signin') && (<>
         <div className="mb-6 text-center">
           {joining ? (
-            <h2 className="text-2xl font-serif mb-2">Join <em className="text-[var(--color-accent-crimson)] not-italic">Horror Writer</em></h2>
+            <h2 className="text-2xl font-serif mb-2">Join <em className="text-[var(--color-ember)] not-italic">Horror Writer</em></h2>
           ) : (
-            <h2 className="text-2xl font-serif mb-2">Sign <em className="text-[var(--color-accent-crimson)] not-italic">in</em></h2>
+            <h2 className="text-2xl font-serif mb-2">Sign <em className="text-[var(--color-ember)] not-italic">in</em></h2>
           )}
           <p className="text-xs text-[var(--color-text-secondary)] font-serif">{joining ? 'Free, and no password needed.' : 'No password needed.'}</p>
           {error   && <div className="text-[var(--color-ember)] text-xs mt-3 font-mono">{error}</div>}
@@ -478,7 +478,7 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
               type="button"
               onClick={handlePasskey}
               disabled={anyBusy}
-              className="w-full border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 cursor-pointer hover:border-white"
+              className="w-full border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 cursor-pointer hover:border-[var(--color-ember)]"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
@@ -505,7 +505,7 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
               <Turnstile action="email_link" onToken={handleToken} onFail={handleWidgetFail} resetKey={captchaKey} />
               <button
                 type="submit"
-                className="w-full border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 cursor-pointer hover:border-white disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 cursor-pointer hover:border-[var(--color-ember)] disabled:opacity-40 disabled:cursor-not-allowed"
                 disabled={anyBusy || (!captchaToken && !widgetFailed)}
               >
                 {isSubmitting ? 'Sending…' : joining ? 'Email me a link to join' : 'Email me a sign-in link'}
@@ -519,7 +519,7 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
                 if (joining) noteJoinStep('method_chosen')
               }}
               disabled={anyBusy}
-              className="w-full min-h-11 border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 cursor-pointer hover:border-white"
+              className="w-full min-h-11 border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 cursor-pointer hover:border-[var(--color-ember)]"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="5" width="18" height="14" rx="1" />
@@ -544,7 +544,7 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
         </p>
 
         <p className="text-center text-xs text-[var(--color-text-secondary)] mt-6 font-serif">
-          By entering, you agree to the <a href="/rules/" className="underline hover:text-[var(--color-accent-crimson)]" onClick={onClose}>House Rules</a>. No algorithms, no ads.
+          By entering, you agree to the <a href="/rules/" className="underline hover:text-[var(--color-ember)]" onClick={onClose}>House Rules</a>. No algorithms, no ads.
         </p>
         </>)}
       </div>

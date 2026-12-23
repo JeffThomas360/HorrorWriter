@@ -39,10 +39,10 @@ function UserProfile({ handle, initialProfile }) {
 
   if (status === 'notfound') {
     return (
-      <div className="vintage-card text-center py-16 border-red-950 mt-8 max-w-2xl mx-auto">
+      <div className="vintage-card text-center py-16 border-[var(--color-blood)] mt-8 max-w-2xl mx-auto">
         <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">No such writer</span>
         <h2 className="text-xl font-serif mb-4">No writer named @{handle} here.</h2>
-        <a href="/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors inline-block mt-2">
+        <a href="/" className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors inline-block mt-2">
           Back Home
         </a>
       </div>
@@ -51,7 +51,7 @@ function UserProfile({ handle, initialProfile }) {
 
   if (status === 'error') {
     return (
-      <div className="vintage-card text-center py-16 border-red-950 mt-8 max-w-2xl mx-auto">
+      <div className="vintage-card text-center py-16 border-[var(--color-blood)] mt-8 max-w-2xl mx-auto">
         <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Error</span>
         <h2 className="text-xl font-serif mb-2">Something went wrong.</h2>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif">Couldn't load this profile. Try again in a moment.</p>
@@ -71,7 +71,7 @@ function UserProfile({ handle, initialProfile }) {
       <div className="border-b border-[var(--color-line)] pb-6 mb-8 flex items-end justify-between">
         <div>
           <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Member</span>
-          <h2 className="text-3xl font-serif font-black">Writer <em className="italic text-[var(--color-accent-crimson)] font-serif">Profile</em></h2>
+          <h2 className="text-3xl font-serif font-black">Writer <em className="italic text-[var(--color-ember)] font-serif">Profile</em></h2>
         </div>
       </div>
 
@@ -97,7 +97,7 @@ function UserProfile({ handle, initialProfile }) {
               <span>·</span>
               <button 
                 onClick={() => setReportTarget({ type: 'user', id: profile.id })} 
-                className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer"
               >
                 [Report User]
               </button>
@@ -111,7 +111,7 @@ function UserProfile({ handle, initialProfile }) {
                   href={profile.website_url.trim()} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="underline hover:text-[var(--color-accent-crimson)]"
+                  className="underline hover:text-[var(--color-ember)]"
                 >
                   {profile.website_url}
                 </a>

@@ -55,7 +55,7 @@ export default function SanctionsTab() {
     <div className="flex flex-col lg:flex-row gap-6 items-start">
       <div className="flex flex-col gap-6 flex-[2] w-full min-w-0">
         <div>
-          <h3 className="font-['Fraunces'] font-bold text-lg text-[var(--color-bone)] mb-1">Sanctions &amp; Suspensions</h3>
+          <h3 className="font-serif font-bold text-lg text-[var(--color-bone)] mb-1">Sanctions &amp; Suspensions</h3>
           <p className="text-sm text-[var(--color-ash)]">
             Search for a user to open their case file — suspensions, bans and revokes all happen there.
           </p>
@@ -73,7 +73,7 @@ export default function SanctionsTab() {
           <button type="submit" className={GHOST} disabled={searching || !q.trim()}>{searching ? 'Searching…' : 'Search'}</button>
         </form>
 
-        {error && <p className="text-sm text-[var(--color-blood)]">{error}</p>}
+        {error && <p className="text-sm text-[var(--color-ember)]">{error}</p>}
 
         {results && (
           <div>
@@ -106,7 +106,7 @@ export default function SanctionsTab() {
               {roster.map((u) => (
                 <li key={u.id} className="mod-user-row flex items-center justify-between gap-3 border-b border-[var(--color-line)] py-3">
                   <span className="font-mono text-sm text-[var(--color-bone)]">@{u.handle}</span>
-                  <span className="text-xs text-[var(--color-blood)]">
+                  <span className="text-xs text-[var(--color-ember)]">
                     {isPermanentBan(u.banned_until) ? 'Permanent ban' : `Until ${new Date(u.banned_until).toLocaleString()}`}
                   </span>
                   <button className={GHOST} onClick={() => setActiveUserId(u.id)}>Open case file</button>

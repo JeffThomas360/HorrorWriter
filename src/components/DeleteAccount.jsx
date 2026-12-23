@@ -401,7 +401,7 @@ export default function DeleteAccount() {
           {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
           <div className="flex gap-3">
             <button type="button" disabled={!sealReady || busy} onClick={seal}
-              className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
+              className="bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
               {busy ? 'Sealing…' : 'Seal and delete'}
             </button>
             {!lockedMode && (
@@ -429,7 +429,7 @@ export default function DeleteAccount() {
           </p>
           <div className="flex gap-3">
             <button type="button" onClick={continueAfterAlreadySealed}
-              className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 cursor-pointer">
+              className="bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 cursor-pointer">
               Continue
             </button>
           </div>
@@ -445,7 +445,7 @@ export default function DeleteAccount() {
           {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
           <div className="flex gap-3">
             <button type="button" disabled={typed !== 'DELETE' || busy} onClick={erase}
-              className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
+              className="bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer">
               {busy ? 'Erasing…' : 'Erase my account'}
             </button>
             {!lockedMode && (

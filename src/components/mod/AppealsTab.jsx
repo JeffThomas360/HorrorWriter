@@ -86,10 +86,10 @@ export default function AppealsTab() {
                 className="w-full mb-3 bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-ember)] outline-none font-mono"
               />
               <div className="flex gap-3 justify-end">
-                <button onClick={() => handleResolve(a.id, false)} className="btn-vhs">
+                <button onClick={() => handleResolve(a.id, false)} className="btn">
                   Overturn
                 </button>
-                <button onClick={() => handleResolve(a.id, true)} className="btn-vhs opacity-75 hover:opacity-100">
+                <button onClick={() => handleResolve(a.id, true)} className="btn opacity-75 hover:opacity-100">
                   Uphold
                 </button>
               </div>

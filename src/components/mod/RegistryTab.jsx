@@ -40,7 +40,7 @@ export default function RegistryTab({ profile }) {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by handle…" aria-label="Search users" className={`${FIELD} flex-1`} />
         <button type="submit" className={GHOST_BTN} disabled={busy || !q.trim()}>▸ Search</button>
       </form>
-      {error && <p className="text-sm text-[var(--color-blood)]">{error}</p>}
+      {error && <p className="text-sm text-[var(--color-ember)]">{error}</p>}
       <ul className="flex flex-col">
         {results.map((u) => (
           <RegistryRow key={u.id} user={u} self={u.id === profile.id} badges={badges} onApply={apply} busy={busy} />

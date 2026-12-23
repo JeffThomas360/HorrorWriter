@@ -4,7 +4,7 @@ import { keepStory, deleteStoryForever } from '../lib/storyKeep'
 
 const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
 const SMALL_BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
-const DANGER_BTN = 'btn-vhs btn-vhs-danger disabled:opacity-40 cursor-pointer'
+const DANGER_BTN = 'btn btn-danger disabled:opacity-40 cursor-pointer'
 const COPY_FAILED = 'Copy failed — select the code and copy it'
 
 /** Keep it: a fresh recovery code, a "saved it" tick, then the story is locked away. */
@@ -98,7 +98,7 @@ function KeepStory({ book, code, onCode, onBack, onKept }) {
       </label>
       {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
       <div className="flex items-center gap-2">
-        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn-vhs disabled:opacity-40 cursor-pointer">
+        <button type="button" disabled={!api || !saved || busy} onClick={keep} className="btn disabled:opacity-40 cursor-pointer">
           {busy ? 'Locking it away…' : 'Lock it away'}
         </button>
         <button type="button" disabled={busy} onClick={onBack} className={LINK}>Back</button>
@@ -137,7 +137,7 @@ export default function StoryRemoveControl({ book, onRemoved, onCancel }) {
           <a href="/profile/#kept-stories" className="underline">your profile</a> with your recovery code.
         </p>
         <div>
-          <button type="button" onClick={() => onRemoved?.('kept')} className="btn-vhs cursor-pointer">Done</button>
+          <button type="button" onClick={() => onRemoved?.('kept')} className="btn cursor-pointer">Done</button>
         </div>
       </div>
     )
@@ -162,7 +162,7 @@ export default function StoryRemoveControl({ book, onRemoved, onCancel }) {
         <button type="button" disabled={busy} onClick={removeForever} className={DANGER_BTN}>
           {busy ? 'Deleting…' : 'Delete forever'}
         </button>
-        <button type="button" disabled={busy} onClick={() => setMode('keep')} className="btn-vhs disabled:opacity-40 cursor-pointer">
+        <button type="button" disabled={busy} onClick={() => setMode('keep')} className="btn disabled:opacity-40 cursor-pointer">
           Keep it
         </button>
         <button type="button" disabled={busy} onClick={onCancel} className={LINK}>Cancel</button>

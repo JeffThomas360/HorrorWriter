@@ -32,7 +32,7 @@ export default function EmailPrefSwitch() {
     <div className="mt-16 border-t border-[var(--color-line)] pt-12" data-testid="email-pref">
       <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Email</span>
       <h3 className="text-xl font-serif font-black mb-4">
-        When someone <em className="italic text-[var(--color-accent-crimson)] font-serif">responds</em>
+        When someone <em className="italic text-[var(--color-ember)] font-serif">responds</em>
       </h3>
       <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
         <input

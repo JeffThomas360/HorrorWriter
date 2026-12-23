@@ -14,8 +14,8 @@ function NavModLinks({ variant = 'desktop' }) {
   if (isLoading || !isMod(profile)) return null
 
   const linkClass = variant === 'desktop'
-    ? 'text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors'
-    : 'py-3 border-b border-[var(--color-line)] hover:text-[var(--color-blood)] transition-colors'
+    ? 'text-[var(--color-bone)] hover:text-[var(--color-ember)] transition-colors'
+    : 'py-3 border-b border-[var(--color-line)] hover:text-[var(--color-ember)] transition-colors'
 
   return (
     <>

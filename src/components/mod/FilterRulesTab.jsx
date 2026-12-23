@@ -77,7 +77,7 @@ export default function FilterRulesTab() {
       />
 
       <div>
-        <h3 className="font-['Fraunces'] font-bold text-lg text-[var(--color-bone)] mb-1">AutoModerator Settings</h3>
+        <h3 className="font-serif font-bold text-lg text-[var(--color-bone)] mb-1">AutoModerator Settings</h3>
         <p className="text-sm text-[var(--color-ash)]">
           Configure filters to automatically block or flag content before it is published.
         </p>
@@ -96,7 +96,7 @@ export default function FilterRulesTab() {
           placeholder={newKind === 'phrase' ? String.raw`e.g., \b(viagra|crypto)\b` : 'e.g., 3'}
           className={`${FIELD} flex-1 min-w-[10rem]`}
         />
-        <button type="submit" className="btn-vhs">Add Rule</button>
+        <button type="submit" className="btn">Add Rule</button>
       </form>
 
       <div className="flex flex-col gap-2">
@@ -104,12 +104,12 @@ export default function FilterRulesTab() {
         {rules.map((r) => (
           <div key={r.id} className={`card-surface flex flex-wrap items-center gap-4 p-3 ${r.enabled ? '' : 'opacity-50'}`}>
             <div className="flex-1 min-w-[10rem] text-sm">
-              <strong className="text-[var(--color-blood)] font-mono text-xs">{KIND_LABEL[r.kind] || r.kind}</strong>
+              <strong className="text-[var(--color-ember)] font-mono text-xs">{KIND_LABEL[r.kind] || r.kind}</strong>
               <span className="text-[var(--color-bone)]">: <code className="font-mono">{r.value}</code></span>
             </div>
             <button className={GHOST} onClick={() => handleToggle(r.id, r.enabled)}>{r.enabled ? 'Disable' : 'Enable'}</button>
             <button
-              className="border border-[var(--color-blood)] px-3 py-2 font-mono text-xs text-[var(--color-blood)] transition-colors hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] cursor-pointer"
+              className="border border-[var(--color-blood)] px-3 py-2 font-mono text-xs text-[var(--color-ember)] transition-colors hover:bg-[var(--color-blood)] hover:text-[var(--color-bone)] cursor-pointer"
               onClick={() => setPendingDelete(r.id)}
             >
               Delete

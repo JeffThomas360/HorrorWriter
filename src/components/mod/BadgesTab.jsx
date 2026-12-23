@@ -30,7 +30,7 @@ export default function BadgesTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      {error && <p className="text-sm text-[var(--color-blood)]">{error}</p>}
+      {error && <p className="text-sm text-[var(--color-ember)]">{error}</p>}
       <ul className="flex flex-col">
         {(badges ?? []).map((b) => {
           const v = valueFor(b)

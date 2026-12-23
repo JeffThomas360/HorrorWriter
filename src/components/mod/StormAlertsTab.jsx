@@ -66,10 +66,10 @@ export default function StormAlertsTab() {
         <div key={alert.id} className="card-raised p-4 flex flex-col gap-3">
           <div className="flex justify-between items-start">
             <div>
-              <span className="font-mono text-xs px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-blood)]">
+              <span className="font-mono text-xs px-2 py-0.5 border border-[var(--color-blood)] text-[var(--color-ember)]">
                 ⚠️ Storm Candidate
               </span>
-              <h4 className="font-['Fraunces'] font-bold text-sm text-[var(--color-bone)] mt-2 flex flex-wrap items-center gap-2">
+              <h4 className="font-serif font-bold text-sm text-[var(--color-bone)] mt-2 flex flex-wrap items-center gap-2">
                 <span>Target: {alert.target_type} ({alert.target_id})</span>
                 {contentHref(alert.target_type, alert.target_id) && (
                   <a
@@ -98,14 +98,14 @@ export default function StormAlertsTab() {
             <button
               onClick={() => handleResolve(alert.id, false)}
               disabled={busy[alert.id]}
-              className="btn-vhs opacity-75 hover:opacity-100 disabled:opacity-50"
+              className="btn opacity-75 hover:opacity-100 disabled:opacity-50"
             >
               Dismiss — Legitimate Traffic
             </button>
             <button
               onClick={() => handleResolve(alert.id, true)}
               disabled={busy[alert.id]}
-              className="btn-vhs disabled:opacity-50"
+              className="btn disabled:opacity-50"
             >
               Confirm — Exclude Storm Signals
             </button>

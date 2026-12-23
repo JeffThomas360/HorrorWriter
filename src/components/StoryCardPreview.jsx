@@ -1,6 +1,6 @@
-import VhsSleeveCard from './VhsSleeveCard'
+import BookCover from './BookCover'
 
-// The four covers VhsSleeveCard draws; `cover` is the only look the writer picks
+// The four covers BookCover draws; `cover` is the only look the writer picks
 // that is saved. Stickers (New / Vol N / Archive) are set by the card itself.
 export const COVER_CHOICES = [
   { id: 'blood', label: 'Blood Cut' },
@@ -42,7 +42,7 @@ export default function StoryCardPreview({
       </div>
 
       <div className="w-[220px] max-w-full mx-auto">
-        <VhsSleeveCard story={story} preview />
+        <BookCover story={story} preview />
       </div>
 
       <fieldset className="border-t border-[var(--color-line)] pt-4">
@@ -58,8 +58,8 @@ export default function StoryCardPreview({
               onClick={() => onCoverChange?.(c.id)}
               className={`px-2.5 py-1 font-mono text-[12px] uppercase border transition-colors cursor-pointer ${
                 cover === c.id
-                  ? 'bg-[var(--color-blood)] text-white border-[var(--color-blood)]'
-                  : 'bg-[var(--color-void)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'
+                  ? 'bg-[var(--color-blood)] text-[var(--color-bone)] border-[var(--color-blood)]'
+                  : 'bg-[var(--color-void)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-[var(--color-ember)]'
               }`}
             >
               {c.label}

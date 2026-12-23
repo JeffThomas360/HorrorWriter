@@ -253,7 +253,7 @@ export default function SealedWritingPrompt() {
         <button
           type="submit"
           disabled={!code.trim() || busy}
-          className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer"
+          className="bg-[var(--color-ember)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer"
         >
           {busy ? 'Unsealing…' : 'Unseal my writing'}
         </button>

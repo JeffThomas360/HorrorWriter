@@ -150,7 +150,7 @@ function KeptRow({ item, onGone }) {
           />
           {error && <p id={errorId} role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
           <div className="flex items-center gap-2">
-            <button type="submit" disabled={!code.trim() || busy} className="btn-vhs disabled:opacity-40 cursor-pointer">
+            <button type="submit" disabled={!code.trim() || busy} className="btn disabled:opacity-40 cursor-pointer">
               {busy ? (mode === 'download' ? 'Opening…' : 'Restoring…') : (mode === 'download' ? 'Download' : 'Restore')}
             </button>
             <button type="button" disabled={busy} onClick={() => setMode('idle')} className={LINK}>Cancel</button>
@@ -169,7 +169,7 @@ function KeptRow({ item, onGone }) {
               type="button"
               disabled={busy}
               onClick={remove}
-              className="btn-vhs btn-vhs-danger disabled:opacity-40 cursor-pointer"
+              className="btn btn-danger disabled:opacity-40 cursor-pointer"
             >
               {busy ? 'Deleting…' : 'Delete forever'}
             </button>

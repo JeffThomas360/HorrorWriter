@@ -120,7 +120,7 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
         </Suspense>
         {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
         <div className="flex items-center gap-2">
-          <button type="submit" disabled={!canSave} className="btn-vhs disabled:opacity-40 cursor-pointer">
+          <button type="submit" disabled={!canSave} className="btn disabled:opacity-40 cursor-pointer">
             {busy ? 'Saving…' : 'Save changes'}
           </button>
           <button type="button" disabled={busy} onClick={() => setMode('idle')} className={LINK}>
@@ -168,11 +168,11 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
             type="button"
             disabled={busy}
             onClick={remove}
-            className="btn-vhs btn-vhs-danger disabled:opacity-40 cursor-pointer"
+            className="btn btn-danger disabled:opacity-40 cursor-pointer"
           >
             {busy ? 'Deleting…' : 'Delete forever'}
           </button>
-          <button type="button" disabled={busy} onClick={() => { setError(null); setMode('keep') }} className="btn-vhs disabled:opacity-40 cursor-pointer">
+          <button type="button" disabled={busy} onClick={() => { setError(null); setMode('keep') }} className="btn disabled:opacity-40 cursor-pointer">
             Keep it
           </button>
           <button type="button" disabled={busy} onClick={() => setMode('idle')} className={LINK}>

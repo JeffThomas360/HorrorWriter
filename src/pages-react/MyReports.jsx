@@ -33,7 +33,7 @@ function MyReports() {
     <div className="mt-8 max-w-2xl mx-auto">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
         <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Transparency</span>
-        <h2 className="text-3xl font-serif font-black">My <em className="italic text-[var(--color-accent-crimson)] font-serif">reports</em></h2>
+        <h2 className="text-3xl font-serif font-black">My <em className="italic text-[var(--color-ember)] font-serif">reports</em></h2>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif mt-1">Track the status of content you have flagged for review.</p>
       </div>
 
@@ -51,7 +51,7 @@ function MyReports() {
               </div>
               <p className="text-[var(--color-text-primary)]">
                 <span className="text-[var(--color-text-secondary)] mr-1 font-bold">Status:</span> 
-                <span className={r.status === 'open' ? 'text-blue-500 font-bold' : (r.status === 'actioned' ? 'text-[var(--color-accent-crimson)] font-bold' : 'text-[var(--color-text-secondary)]')}>{r.status.toUpperCase()}</span>
+                <span className={r.status === 'open' ? 'text-blue-500 font-bold' : (r.status === 'actioned' ? 'text-[var(--color-ember)] font-bold' : 'text-[var(--color-text-secondary)]')}>{r.status.toUpperCase()}</span>
               </p>
               {r.status !== 'open' && r.resolution && (
                 <div className="text-[var(--color-text-secondary)] italic border-l border-[var(--color-line)] pl-3 py-1 mt-2">

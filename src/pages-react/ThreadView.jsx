@@ -364,14 +364,14 @@ function ThreadView({ id, initialThread, initialPosts }) {
                     type="button"
                     disabled={!editingPostText.trim() || updatePostMutation.isPending}
                     onClick={() => updatePostMutation.mutate({ postId: p.id, content: editingPostText })}
-                    className="bg-[var(--color-blood)] text-white px-3 py-1 hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                    className="bg-[var(--color-blood)] text-[var(--color-bone)] px-3 py-1 hover:bg-[var(--color-blood-hi)] cursor-pointer disabled:opacity-50"
                   >
                     {updatePostMutation.isPending ? 'Saving…' : 'Save'}
                   </button>
                   <button
                     type="button"
                     onClick={() => { setEditingPostId(null); setEditingPostText('') }}
-                    className="border border-[var(--color-line)] hover:border-white px-3 py-1 text-[var(--color-ash)] cursor-pointer"
+                    className="border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1 text-[var(--color-ash)] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -445,7 +445,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
         disabled={isSubmitting}
       />
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={isSubmitting} className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-4 py-2 hover:bg-red-700 transition-colors cursor-pointer">
+        <button type="submit" disabled={isSubmitting} className="bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-4 py-2 hover:bg-[var(--color-blood-hi)] transition-colors cursor-pointer">
           {isSubmitting ? 'Posting…' : submit}
         </button>
         <button type="button" onClick={() => { setCommentFor(null); setCommentError(null) }} className="font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer">
@@ -461,12 +461,12 @@ function ThreadView({ id, initialThread, initialPosts }) {
       commentFor === parentId ? (
         replyForm(parentId, submit, placeholder, { guide })
       ) : (
-        <button type="button" onClick={() => { setCommentFor(parentId); setCommentContent(''); setCommentError(null) }} className="self-start font-mono text-xs border border-[var(--color-line)] hover:border-white px-3 py-1.5 transition-colors cursor-pointer">
+        <button type="button" onClick={() => { setCommentFor(parentId); setCommentContent(''); setCommentError(null) }} className="self-start font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1.5 transition-colors cursor-pointer">
           {open}
         </button>
       )
     ) : (
-      <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))} className="self-start font-mono text-xs border border-[var(--color-line)] hover:border-white px-3 py-1.5 transition-colors cursor-pointer">
+      <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))} className="self-start font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1.5 transition-colors cursor-pointer">
         {signedOut}
       </button>
     )
@@ -489,7 +489,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
         </div>
       </div>
       <div className="flex gap-3 items-center text-xs font-mono">
-        <button onClick={() => setReportTarget({ type: 'post', id: p.id })} className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-crimson)] cursor-pointer">
+        <button onClick={() => setReportTarget({ type: 'post', id: p.id })} className="text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer">
           Report
         </button>
         <InlineModControls targetType="post" targetId={p.id} currentStatus={p.mod_status} authorId={p.author_id} />
@@ -503,10 +503,10 @@ function ThreadView({ id, initialThread, initialPosts }) {
     </div>
   )
   if (notFound) return (
-    <div className="vintage-card text-center py-12 border-red-950 mt-8 max-w-2xl mx-auto">
+    <div className="vintage-card text-center py-12 border-[var(--color-blood)] mt-8 max-w-2xl mx-auto">
       <p className="font-mono text-xs text-[var(--color-ember)] mb-4">Not found</p>
       <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-6">Thread lost to the void. It may have been deleted.</p>
-      <a href="/forum/" className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 transition-colors">Back to the Forum</a>
+      <a href="/forum/" className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 transition-colors">Back to the Forum</a>
     </div>
   )
   if (loadFailure || !thread) return (
@@ -553,7 +553,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
     <div className="mt-8 max-w-2xl mx-auto">
       <a
         href={thread?.category_id === 'rituals' ? '/forum/?cat=rituals' : '/forum/'}
-        className="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4 hover:text-[var(--color-accent-crimson)] hover:underline transition-colors"
+        className="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4 hover:text-[var(--color-ember)] hover:underline transition-colors"
       >
         ← Back to {categorySidebarLabel({ id: thread?.category_id, name: thread?.categories?.name }) || 'the Forum'}
       </a>
@@ -573,14 +573,14 @@ function ThreadView({ id, initialThread, initialPosts }) {
                   type="button"
                   disabled={!threadTitleDraft.trim() || updateThreadMutation.isPending}
                   onClick={() => updateThreadMutation.mutate(threadTitleDraft)}
-                  className="bg-[var(--color-blood)] text-white px-3 py-1 hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                  className="bg-[var(--color-blood)] text-[var(--color-bone)] px-3 py-1 hover:bg-[var(--color-blood-hi)] cursor-pointer disabled:opacity-50"
                 >
                   {updateThreadMutation.isPending ? 'Saving…' : 'Save Title'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditingThreadTitle(false)}
-                  className="border border-[var(--color-line)] hover:border-white px-3 py-1 text-[var(--color-ash)] cursor-pointer"
+                  className="border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1 text-[var(--color-ash)] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -592,7 +592,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
             </h1>
           )}
           <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--color-text-secondary)]">
-            <span className="w-1 h-1 rounded-full bg-red-800"></span>
+            <span className="w-1 h-1 rounded-full bg-[var(--color-blood)]"></span>
             {activeReadersCount} {activeReadersCount === 1 ? 'writer reading' : 'writers reading'}
           </span>
         </div>
@@ -602,7 +602,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
               <button
                 type="button"
                 onClick={() => { setEditingThreadTitle(true); setThreadTitleDraft(thread?.title || '') }}
-                className="text-[var(--color-text-secondary)] hover:text-[var(--color-bone)] border border-[var(--color-line)] px-2 py-0.5 hover:border-white cursor-pointer"
+                className="text-[var(--color-text-secondary)] hover:text-[var(--color-bone)] border border-[var(--color-line)] px-2 py-0.5 hover:border-[var(--color-ember)] cursor-pointer"
               >
                 Edit Title
               </button>
@@ -622,7 +622,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
           )}
           <button 
             onClick={() => setReportTarget({ type: 'thread', id: thread?.id })} 
-            className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-crimson)] border border-[var(--color-line)] px-2 py-0.5 hover:border-red-950 cursor-pointer"
+            className="text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] border border-[var(--color-line)] px-2 py-0.5 hover:border-[var(--color-blood)] cursor-pointer"
           >
             Report
           </button>
@@ -696,7 +696,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
                   <button
                     type="button"
                     onClick={() => setFocusEntryId(entry.id)}
-                    className="self-start flex items-center gap-1.5 px-3 py-1 bg-[var(--color-blood)] hover:bg-[var(--color-blood)]/80 text-white font-mono font-bold text-xs transition-colors cursor-pointer shadow-sm"
+                    className="self-start flex items-center gap-1.5 px-3 py-1 bg-[var(--color-blood)] hover:bg-[var(--color-blood)]/80 text-[var(--color-bone)] font-mono font-bold text-xs transition-colors cursor-pointer shadow-sm"
                     title="Read this entry in distraction-free Focus mode"
                   >
                     <span className="text-sm">⛶</span>
@@ -788,7 +788,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
                   )}
                   <button 
                     onClick={() => setReportTarget({ type: 'post', id: p.id })} 
-                    className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                    className="text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] cursor-pointer"
                   >
                     Report
                   </button>
@@ -809,14 +809,14 @@ function ThreadView({ id, initialThread, initialPosts }) {
                       type="button"
                       disabled={!editingPostText.trim() || updatePostMutation.isPending}
                       onClick={() => updatePostMutation.mutate({ postId: p.id, content: editingPostText })}
-                      className="bg-[var(--color-blood)] text-white px-3 py-1.5 hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                      className="bg-[var(--color-blood)] text-[var(--color-bone)] px-3 py-1.5 hover:bg-[var(--color-blood-hi)] cursor-pointer disabled:opacity-50"
                     >
                       {updatePostMutation.isPending ? 'Saving…' : 'Save Post'}
                     </button>
                     <button
                       type="button"
                       onClick={() => { setEditingPostId(null); setEditingPostText('') }}
-                      className="border border-[var(--color-line)] hover:border-white px-3 py-1.5 text-[var(--color-ash)] cursor-pointer"
+                      className="border border-[var(--color-line)] hover:border-[var(--color-ember)] px-3 py-1.5 text-[var(--color-ash)] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -834,7 +834,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
         {hasNextPage && (
           <div className="text-center mt-6">
             <button
-              className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs px-4 py-2 transition-colors cursor-pointer"
+              className="border border-[var(--color-line)] hover:border-[var(--color-ember)] text-[var(--color-text-primary)] font-mono text-xs px-4 py-2 transition-colors cursor-pointer"
               onClick={fetchNextPage}
               disabled={isFetchingNextPage}
             >
@@ -849,7 +849,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
           <p className="font-serif italic text-sm text-[var(--color-text-secondary)] mb-4">Entries are written against the prompt in the Midnight Ritual.</p>
           <a
             href={thread?.prompt_id ? `/?prompt=${encodeURIComponent(thread.prompt_id)}#midnight-ritual` : '/#midnight-ritual'}
-            className="font-mono text-xs border border-[var(--color-line)] hover:border-white px-4 py-2 transition-colors"
+            className="font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-4 py-2 transition-colors"
           >
             Write an entry →
           </a>
@@ -878,7 +878,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
             <div className="flex items-center gap-4">
               <button 
                 type="submit" 
-                className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
+                className="bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-5 py-3 hover:bg-[var(--color-blood-hi)] transition-colors cursor-pointer"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? 'Posting…' : 'Post Reply'}
@@ -891,7 +891,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
         <div className="vintage-card text-center py-8 mt-12">
           <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-4">Sign in to reply.</p>
           <button 
-            className="font-mono text-xs border border-[var(--color-line)] hover:border-white px-4 py-2 transition-colors cursor-pointer"
+            className="font-mono text-xs border border-[var(--color-line)] hover:border-[var(--color-ember)] px-4 py-2 transition-colors cursor-pointer"
             onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
           >
             Sign In to Reply

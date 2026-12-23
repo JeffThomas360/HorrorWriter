@@ -58,7 +58,7 @@ export default function ConfirmDialog({
   const canConfirm = !busy && (!requireReason || reason.trim().length > 0)
 
   const confirmBtn = danger
-    ? 'btn-vhs disabled:opacity-40 disabled:cursor-not-allowed'
+    ? 'btn disabled:opacity-40 disabled:cursor-not-allowed'
     : 'border border-[var(--color-upside)] text-[var(--color-upside)] hover:bg-[var(--color-upside)] hover:text-[var(--color-void)] font-mono text-xs px-4 py-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--color-upside)]'
 
   return (
@@ -75,7 +75,7 @@ export default function ConfirmDialog({
         tabIndex={-1}
         className="card-raised w-full max-w-md p-5 outline-none"
       >
-        <h3 id="mod-confirm-title" className="font-['Fraunces'] font-bold text-base text-[var(--color-bone)] mb-2">
+        <h3 id="mod-confirm-title" className="font-serif font-bold text-base text-[var(--color-bone)] mb-2">
           {title}
         </h3>
         {description && (

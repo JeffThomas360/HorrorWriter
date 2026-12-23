@@ -75,7 +75,7 @@ export default function ReportModal({ isOpen, onClose, targetType, targetId }) {
 
         <div className="mb-6">
           <h2 className="font-serif text-xl font-black text-[var(--color-text-primary)]">
-            Report <em className="italic text-[var(--color-accent-crimson)]">Issue</em>
+            Report <em className="italic text-[var(--color-ember)]">Issue</em>
           </h2>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             Report content that violates our community guidelines.
@@ -119,7 +119,7 @@ export default function ReportModal({ isOpen, onClose, targetType, targetId }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-[var(--color-accent-crimson)] px-5 py-3 font-mono text-xs text-white transition-colors hover:bg-red-700 cursor-pointer disabled:opacity-50"
+              className="w-full bg-[var(--color-accent-crimson)] px-5 py-3 font-mono text-xs text-[var(--color-bone)] transition-colors hover:bg-[var(--color-blood-hi)] cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? 'Submitting...' : 'Submit Report'}
             </button>

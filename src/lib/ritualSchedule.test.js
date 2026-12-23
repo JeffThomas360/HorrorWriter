@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vitest'
-import { formatSlot, splitQueue } from './ritualSchedule'
+import { describe, it, test, expect } from 'vitest'
+import { formatSlot, isThisWeeks, splitQueue } from './ritualSchedule'
 
 describe('formatSlot', () => {
   test('summer slot (EDT) reads as 03:00 ET', () => {
@@ -35,5 +35,22 @@ describe('splitQueue', () => {
   test('nothing released yet means live is null', () => {
     const q = splitQueue([row('p', 'pending', null)], now)
     expect(q).toEqual({ live: null, upcoming: [], pending: [expect.objectContaining({ id: 'p' })] })
+  })
+})
+
+describe('isThisWeeks', () => {
+  const now = new Date('2026-11-23T00:00:00Z').getTime()
+
+  it('is true for a prompt released under a week ago', () => {
+    expect(isThisWeeks('2026-11-20T08:00:00Z', now)).toBe(true)
+  })
+
+  it('is false for a prompt released over a week ago', () => {
+    expect(isThisWeeks('2026-11-06T08:00:00Z', now)).toBe(false)
+  })
+
+  it('is false for a missing or unreadable date', () => {
+    expect(isThisWeeks(undefined, now)).toBe(false)
+    expect(isThisWeeks('not a date', now)).toBe(false)
   })
 })

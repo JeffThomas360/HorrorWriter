@@ -174,16 +174,16 @@ function Profile() {
       <div className="flex justify-between items-center mb-8 border-b border-[var(--color-line)] pb-6">
         <div>
           <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Your Account</span>
-          <h2 className="title text-3xl font-serif font-black">Edit <em className="italic text-[var(--color-accent-crimson)] font-serif">profile</em></h2>
+          <h2 className="title text-3xl font-serif font-black">Edit <em className="italic text-[var(--color-ember)] font-serif">profile</em></h2>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3">
-          <a href="/my-stories/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-white hover:text-[var(--color-accent-crimson)] transition-colors">
+          <a href="/my-stories/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] transition-colors">
             My Stories
           </a>
-          <a href="/my-reports/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-white hover:text-[var(--color-accent-crimson)] transition-colors">
+          <a href="/my-reports/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] transition-colors">
             View My Reports
           </a>
-          <a href="/my-tickets/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-white hover:text-[var(--color-accent-crimson)] transition-colors">
+          <a href="/my-tickets/" className="font-mono text-xs border border-[var(--color-line)] px-3 py-2 hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] transition-colors">
             My tickets
           </a>
         </div>
@@ -252,7 +252,7 @@ function Profile() {
         <div className="flex items-center gap-4 mt-4 border-t border-[var(--color-line)] pt-6">
           <button 
             type="submit" 
-            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
+            className="bg-[var(--color-accent-crimson)] text-[var(--color-bone)] font-mono text-xs px-5 py-3 hover:bg-[var(--color-blood-hi)] transition-colors cursor-pointer"
             disabled={saving}
           >
             {saving ? 'Saving…' : 'Save Changes'}
@@ -268,7 +268,7 @@ function Profile() {
       {/* ── Passkeys ── */}
       <div className="mt-16 border-t border-[var(--color-line)] pt-12">
         <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">Security</span>
-        <h3 className="text-xl font-serif font-black mb-4">Fast <em className="italic text-[var(--color-accent-crimson)] font-serif">sign-in</em></h3>
+        <h3 className="text-xl font-serif font-black mb-4">Fast <em className="italic text-[var(--color-ember)] font-serif">sign-in</em></h3>
         <p className="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed mb-6">
           Passkeys let you sign in with Face ID, Touch ID, your device PIN — or your Bitwarden vault. No email needed.
         </p>
@@ -293,7 +293,7 @@ function Profile() {
                   </div>
                   <button
                     type="button"
-                    className="border border-[var(--color-line)] hover:border-[var(--color-accent-crimson)] text-xs font-mono px-3 py-1.5 hover:text-[var(--color-accent-crimson)] cursor-pointer"
+                    className="border border-[var(--color-line)] hover:border-[var(--color-accent-crimson)] text-xs font-mono px-3 py-1.5 hover:text-[var(--color-ember)] cursor-pointer"
                     disabled={deletingPasskeyId === pk.id}
                     onClick={() => onDeletePasskey(pk.id)}
                   >
@@ -311,7 +311,7 @@ function Profile() {
 
         <button
           type="button"
-          className="border border-[var(--color-line)] hover:border-white font-mono text-xs px-4 py-2 cursor-pointer transition-colors mb-6"
+          className="border border-[var(--color-line)] hover:border-[var(--color-ember)] font-mono text-xs px-4 py-2 cursor-pointer transition-colors mb-6"
           disabled={enrollingPasskey}
           onClick={onAddPasskey}
         >
@@ -322,8 +322,8 @@ function Profile() {
           your phone, a security key, or a password manager like Bitwarden or 1Password.
         </p>
 
-        <details className="mt-8 border border-[var(--color-line)] bg-neutral-900/10 p-4 font-serif text-xs leading-relaxed max-w-xl">
-          <summary className="font-bold cursor-pointer hover:text-[var(--color-accent-crimson)] font-mono text-xs">Using a password manager?</summary>
+        <details className="mt-8 border border-[var(--color-line)] bg-[var(--color-raised)]/10 p-4 font-serif text-xs leading-relaxed max-w-xl">
+          <summary className="font-bold cursor-pointer hover:text-[var(--color-ember)] font-mono text-xs">Using a password manager?</summary>
           <div className="mt-4 flex flex-col gap-3 text-[var(--color-text-secondary)]">
             <p>
               To save it to a password manager instead of this device:

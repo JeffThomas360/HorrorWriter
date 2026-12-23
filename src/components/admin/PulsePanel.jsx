@@ -61,7 +61,7 @@ export default function PulsePanel() {
             {TILES.map((t) => (
               <div key={t.key} data-testid={`pulse-${t.key}`} className="card-surface flex flex-col items-start gap-1 p-4 border border-[var(--color-line-hi)]">
                 <span className="font-mono text-xs text-[var(--color-ash)]">{t.label}</span>
-                <span className="font-['Fraunces'] font-black text-3xl leading-none text-[var(--color-bone)]">{pulse[t.key].this}</span>
+                <span className="font-serif font-black text-3xl leading-none text-[var(--color-bone)]">{pulse[t.key].this}</span>
                 <span className="font-mono text-xs"><Trend now={pulse[t.key].this} before={pulse[t.key].last} /></span>
               </div>
             ))}

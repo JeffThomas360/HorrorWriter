@@ -72,7 +72,7 @@ function Moderation() {
   // Disguised 404 for anyone without a moderation role
   if (!isMod(profile)) {
     return (
-      <div className="vintage-card text-center py-16 border-red-950 mt-8 max-w-2xl mx-auto">
+      <div className="vintage-card text-center py-16 border-[var(--color-blood)] mt-8 max-w-2xl mx-auto">
         <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">▸ 404 — page not found</span>
         <h2 className="text-xl font-serif mb-2">The page you’re looking for doesn’t exist.</h2>
         <p className="text-xs text-[var(--color-text-secondary)] font-serif">Ensure you are logged in to the correct credentials.</p>
@@ -100,7 +100,7 @@ function Moderation() {
     <div className="mt-8 max-w-5xl mx-auto">
       <div className="border-b border-[var(--color-line)] pb-6 mb-8">
         <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">Keeper Terminal</span>
-        <h2 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-blood)] font-serif">Terminal</em></h2>
+        <h2 className="text-3xl font-serif font-black">The <em className="italic text-[var(--color-ember)] font-serif">Terminal</em></h2>
         <p className="text-xs text-[var(--color-ash)] font-serif mt-1 font-mono">▸ System status: online · Access Level: {profile?.mod_role?.toUpperCase()}</p>
       </div>
 

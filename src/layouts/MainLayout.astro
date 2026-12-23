@@ -45,6 +45,8 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/grenze-gotisch-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#2A0711" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" type="application/rss+xml" title={FEED_TITLE} href={FEED_PATH} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,7 +65,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
   </head>
-  <body class="bg-primary text-text-primary selection:bg-accent-crimson selection:text-white">
+  <body class="bg-primary text-text-primary selection:bg-accent-crimson selection:text-[var(--color-bone)]">
     <AuthProvider client:load>
       <HandlePrompt client:load />
       <SiteBanner client:load />
@@ -72,23 +74,14 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
       <ArrivalPrompt client:load />
       <CritiqueInvite client:load />
 
-      <header class="vhs-header sticky top-0 backdrop-blur-md z-50">
-        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="/" class="flex items-center gap-3 group">
-            <div class="w-8 h-8 rounded-full border border-[var(--color-blood)] bg-[var(--color-surface)] flex items-center justify-center relative group-hover:border-[var(--color-ember)] transition-colors">
-              <span class="font-['Fraunces'] font-black text-[var(--color-blood)] group-hover:text-[var(--color-ember)] text-sm">H</span>
-            </div>
-            <div>
-              <div class="font-['Fraunces'] font-bold text-base text-[var(--color-bone)] group-hover:text-[var(--color-blood)] transition-colors leading-none">
-                HORROR WRITER
-              </div>
-            </div>
-          </a>
+      <header class="site-header sticky top-0 z-50">
+        <div class="max-w-[74rem] mx-auto px-6 h-18 flex items-center justify-between gap-6">
+          <a href="/" class="wordmark hover:text-[var(--color-ember)]">Horror Writer</a>
 
-          <nav class="hidden md:flex items-center gap-8 font-['IBM_Plex_Mono'] text-xs" aria-label="Main navigation">
-            <a href="/" class="text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors">Home</a>
-            <a href="/forum/" class="text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors">Forum</a>
-            <a href="/library/" class="text-[var(--color-bone)] hover:text-[var(--color-blood)] transition-colors">Library</a>
+          <nav class="hidden md:flex items-center gap-8 ml-6 mr-auto text-sm" aria-label="Main navigation">
+            <a href="/" class="py-2">Home</a>
+            <a href="/forum/" class="py-2">Forum</a>
+            <a href="/library/" class="py-2">Library</a>
             <NavModLinks client:load variant="desktop" />
           </nav>
 
@@ -97,14 +90,14 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
             <UserMenu client:load />
             <button
               id="mobile-menu-btn"
-              class="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-1.5 focus-visible:outline-none"
+              class="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-1.5 "
               aria-label="Open navigation menu"
               aria-expanded="false"
               aria-controls="mobile-menu"
             >
-              <span class="block w-5 h-px bg-[var(--color-bone)] transition-all duration-200" aria-hidden="true"></span>
-              <span class="block w-5 h-px bg-[var(--color-bone)] transition-all duration-200" aria-hidden="true"></span>
-              <span class="block w-5 h-px bg-[var(--color-bone)] transition-all duration-200" aria-hidden="true"></span>
+              <span class="block w-6 h-0.5 bg-[var(--color-bone)] transition-all duration-200" aria-hidden="true"></span>
+              <span class="block w-6 h-0.5 bg-[var(--color-bone)] transition-all duration-200" aria-hidden="true"></span>
+              <span class="block w-6 h-0.5 bg-[var(--color-bone)] transition-all duration-200" aria-hidden="true"></span>
             </button>
           </div>
         </div>
@@ -113,14 +106,14 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
       <!-- Mobile navigation menu -->
       <div
         id="mobile-menu"
-        class="md:hidden hidden border-b border-[var(--color-line)] bg-primary/98"
+        class="md:hidden hidden sticky top-18 z-40 bg-[var(--color-surface)]"
         role="navigation"
         aria-label="Mobile navigation"
       >
-        <nav class="max-w-5xl mx-auto px-6 py-4 flex flex-col gap-1 font-mono text-xs text-text-primary">
-          <a href="/" class="py-3 border-b border-[var(--color-line)] hover:text-accent-crimson transition-colors">Home</a>
-          <a href="/forum/" class="py-3 border-b border-[var(--color-line)] hover:text-accent-crimson transition-colors">Forum</a>
-          <a href="/library/" class="py-3 border-b border-[var(--color-line)] hover:text-accent-crimson transition-colors">Library</a>
+        <nav class="px-6 py-4 flex flex-col text-xl">
+          <a href="/" class="py-3">Home</a>
+          <a href="/forum/" class="py-3">Forum</a>
+          <a href="/library/" class="py-3">Library</a>
           <NavModLinks client:load variant="mobile" />
         </nav>
       </div>
