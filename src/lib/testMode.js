@@ -11,3 +11,17 @@
 export function isPlaywrightTest() {
   return typeof __PLAYWRIGHT_TEST__ !== 'undefined' && __PLAYWRIGHT_TEST__ === true
 }
+
+/**
+ * The services the app is compiled against under Playwright. `.invalid` is reserved and never
+ * resolves (RFC 2606), so a request that no mock answers fails in the browser, or in a page's
+ * server code, and cannot reach the live project.
+ *
+ * astro.config bakes these in with `vite.define`, which outranks process.env and every .env file,
+ * so the live values in wrangler.toml can never win.
+ */
+export const PLAYWRIGHT_ENV = {
+  VITE_SUPABASE_URL: 'https://supabase-mock.invalid',
+  VITE_SUPABASE_ANON_KEY: 'playwright-anon-key',
+  VITE_TRANSCRIBE_URL: 'https://transcribe-mock.invalid',
+}
