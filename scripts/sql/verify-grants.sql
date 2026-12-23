@@ -46,6 +46,10 @@ with allow(name, role, why) as (values
   ('set_site_setting',        'authenticated', 'keeper RPC, checks mod_can(configure, all)'),
   ('set_mod_role',            'authenticated', 'keeper RPC, explicit keeper check'),
   ('set_role_badge',          'authenticated', 'keeper RPC, explicit keeper check'),
+  -- Member badges (20261223000000). Recognition only; each checks mod_can(configure, all) and logs.
+  ('save_member_badge',       'authenticated', 'keeper RPC, mod_can(configure, all)'),
+  ('delete_member_badge',     'authenticated', 'keeper RPC, mod_can(configure, all)'),
+  ('set_member_badge',        'authenticated', 'keeper RPC, mod_can(configure, all)'),
   -- Midnight Ritual (20260930000000). Keeper RPCs: each calls ritual_require_keeper()
   -- = mod_can(configure, all) and logs to mod_actions.
   ('ritual_add_prompt',        'authenticated', 'keeper RPC, mod_can(configure, all)'),

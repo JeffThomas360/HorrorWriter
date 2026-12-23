@@ -8,6 +8,7 @@ import { authorLabel } from '../../lib/storyHelpers'
 import { isMissingRow } from '../../lib/loadFailure'
 import ConfirmDialog from './ConfirmDialog'
 import CaseFileTabs from './CaseFileTabs'
+import MemberBadgeControl from './MemberBadgeControl'
 import UserSubmissions from './UserSubmissions'
 import UserDossier from './UserDossier'
 import LoadError from '../LoadError'
@@ -307,6 +308,8 @@ function CaseFile({ userId, onClose, initialTab = 'admin' }) {
                 </div>
               </section>
             )}
+
+            {isKeeper && <MemberBadgeControl userId={userId} handle={profile.handle} />}
 
             <section>
               <h4 className="text-base mb-2">

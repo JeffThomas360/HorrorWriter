@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ModBadge from './ModBadge'
+import MemberBadges from './MemberBadges'
 
 /**
  * Avatar + name + handle + optional meta block. Shared between the editable
@@ -35,6 +36,7 @@ export default function ProfileHead({ profile, children, as: Heading = 'h3' }) {
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 text-[var(--color-ash)]">
           <span className="[overflow-wrap:anywhere]">@{profile.handle}</span>
           <ModBadge role={profile.mod_role} />
+          <MemberBadges userId={profile.id} />
         </div>
         {children}
       </div>

@@ -38,11 +38,9 @@ export async function revokeRole(targetId) {
 /** Public read of the emoji↔role map. */
 export async function getRoleBadges() {
   if (!supabase) throw new Error('Supabase not configured')
-  const { data, error } = await supabase
+  return listOrThrow(await supabase
     .from('mod_role_badges')
-    .select('role, emoji, label')
-  if (error) throw new Error(error.message)
-  return data ?? []
+    .select('role, emoji, label'))
 }
 
 /** Keeper-only: edit a role's badge. */
@@ -201,6 +199,7 @@ export async function fetchUserCaseFile(userId, { includeAudit = false } = {}) {
       .from('mod_actions')
       .select('id, action, target_type, target_id, reason, metadata, created_at, profiles!actor_id(handle)')
       .eq('target_user_id', userId)
+      .neq('target_type', 'badge') // being given a badge is not an action against anyone
       .order('created_at', { ascending: false })
       .limit(10))
   }

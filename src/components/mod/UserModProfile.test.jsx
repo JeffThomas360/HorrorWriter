@@ -1,4 +1,6 @@
-import { act, render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
+import { act, render as rtlRender, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useState } from 'react'
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { toast } from '../../lib/notify'
 
@@ -6,7 +8,7 @@ import { toast } from '../../lib/notify'
 const h = vi.hoisted(() => {
   const query = (result) => {
     const q = { then: (ok, no) => Promise.resolve(result).then(ok, no) }
-    for (const m of ['select', 'eq', 'order', 'limit', 'single']) q[m] = () => q
+    for (const m of ['select', 'eq', 'neq', 'order', 'limit', 'single']) q[m] = () => q
     return q
   }
   return { query, viewer: null, target: null, actions: [], rpcError: null, rpcs: [], onRpc: null, failTables: [], notes: [], profileError: null, members: {}, held: {} }
@@ -33,6 +35,13 @@ vi.mock('../AuthContext', () => ({ useAuth: () => ({ user: { id: 'viewer' }, pro
 vi.mock('../../lib/notify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const UserModProfile = (await import('./UserModProfile')).default
+
+const render = (ui) => rtlRender(ui, {
+  wrapper: ({ children }) => {
+    const [qc] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+    return <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+  },
+})
 
 const WARDEN = { mod_role: 'warden', mod_scope: 'all' }
 const NEXT_WEEK = new Date(Date.now() + 7 * 86400000).toISOString()
@@ -196,8 +205,19 @@ test('the action list shows the duration and who acted', async () => {
   expect(screen.getByText(/@warden_wendy/)).toBeInTheDocument()
 })
 
-// ── The Dossier tab: Keeper only ─────────────────────────
 const KEEPER = { mod_role: 'keeper', mod_scope: 'all' }
+
+// ── Badges: Keeper only ──────────────────────────────────
+test('only a Keeper is offered badges to give', async () => {
+  await openCaseFile()
+  expect(screen.queryByRole('heading', { name: 'Badges' })).toBeNull()
+  cleanup()
+  h.viewer = KEEPER
+  await openCaseFile()
+  expect(screen.getByRole('heading', { name: 'Badges' })).toBeInTheDocument()
+})
+
+// ── The Dossier tab: Keeper only ─────────────────────────
 const dossierCalls = () => h.rpcs.filter((r) => r.name === 'mod_user_dossier')
 
 test('a Keeper sees a Dossier tab, and nothing loads until it is chosen', async () => {
