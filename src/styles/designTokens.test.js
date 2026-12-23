@@ -10,15 +10,9 @@ const FONT_DIR = join(__dirname, '..', '..', 'public', 'fonts')
 describe('self-hosted fonts', () => {
   const css = () => readFileSync(FONTS_CSS, 'utf8')
 
-  it('declares the three approved families', () => {
-    const src = css()
-    expect(src).toMatch(/font-family:\s*'Fraunces'/)
-    expect(src).toMatch(/font-family:\s*'IBM Plex Mono'/)
-    expect(src).toMatch(/font-family:\s*'Merriweather'/)
-  })
-
-  it('no longer declares Cinzel', () => {
-    expect(css()).not.toMatch(/Cinzel/i)
+  it('declares exactly the approved families', () => {
+    const families = new Set([...css().matchAll(/font-family:\s*'([^']+)'/g)].map((m) => m[1]))
+    expect([...families].sort()).toEqual(['Faustina', 'Grenze Gotisch', 'IBM Plex Mono'])
   })
 
   it('loads every font from a local path, never a CDN', () => {
@@ -39,32 +33,36 @@ describe('self-hosted fonts', () => {
     expect(faces.length).toBeGreaterThan(0)
     for (const face of faces) expect(face).toMatch(/font-display:\s*swap/)
   })
-
-  it('declares Fraunces as a variable face spanning 400-900', () => {
-    expect(css()).toMatch(/font-weight:\s*400\s+900/)
-  })
 })
 
 const GLOBAL_CSS = join(__dirname, 'global.css')
 
-const PALETTE = {
-  '--color-void': '#08090C',
-  '--color-surface': '#0F1116',
-  '--color-raised': '#161922',
-  '--color-line': '#232733',
-  '--color-line-hi': '#333A4A',
-  '--color-bone': '#E8E4DA',
-  '--color-ash': '#8B8F98',
-  '--color-blood': '#C8102E',
-  '--color-ember': '#FF3B2F',
-  '--color-upside': '#19A5B8',
-}
-
-describe('VHS palette tokens', () => {
+describe('palette', () => {
   const css = () => readFileSync(GLOBAL_CSS, 'utf8')
+  const token = (name) => css().match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1]
 
-  it.each(Object.entries(PALETTE))('defines %s as %s', (name, value) => {
-    expect(css()).toMatch(new RegExp(`${name}\\s*:\\s*${value}\\s*;`, 'i'))
+  // WCAG relative luminance and contrast ratio.
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + 0.05) / (lo + 0.05)
+  }
+
+  const TEXT = ['bone', 'ash', 'ember', 'upside']
+  const GROUNDS = ['void', 'surface', 'raised']
+  it.each(TEXT.flatMap((t) => GROUNDS.map((g) => [t, g])))('%s text is readable on %s (4.5:1)', (text, ground) => {
+    expect(contrast(token(text), token(ground))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('button labels are readable on their fills', () => {
+    expect(contrast(token('void'), token('ember'))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(token('bone'), token('blood'))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(token('bone'), token('blood-hi'))).toBeGreaterThanOrEqual(4.5)
   })
 
   it('keeps the legacy aliases so existing Tailwind utilities keep resolving', () => {
@@ -80,11 +78,17 @@ describe('VHS palette tokens', () => {
     }
   })
 
-  it('sets Fraunces on headings and Merriweather on body', () => {
-    const src = css()
-    expect(src).toMatch(/font-family:\s*'Fraunces'/)
-    expect(src).toMatch(/font-family:\s*'Merriweather'/)
-    expect(src).not.toMatch(/Cinzel/i)
+  it('stops animate-pulse under prefers-reduced-motion', () => {
+    const blocks = css().split(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/).slice(1)
+    expect(blocks.some((b) => /\.animate-pulse\s*\{\s*animation:\s*none/.test(b.split(/\n\}/)[0]))).toBe(true)
+  })
+})
+
+// The VHS look was replaced in the 2026-12 redesign. This keeps it from drifting back in.
+describe('no VHS leftovers', () => {
+  it('no source file uses the old classes or fonts', () => {
+    const found = walk(SRC).filter((f) => /btn-vhs|vhs-header|tape-(case|sleeve|cover)|Fraunces|Merriweather/.test(readFileSync(f, 'utf8')))
+    expect(found.map((f) => relative(SRC, f))).toEqual([])
   })
 })
 

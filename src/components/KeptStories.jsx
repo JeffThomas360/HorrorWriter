@@ -9,8 +9,6 @@ import { listKeptStories, restoreKeptStory, openKeptStory, keptStoryFile, delete
 
 const WRONG_CODE_ERROR = "That code doesn't open this story."
 const CORRUPT_ERROR = "This kept story looks damaged. Please contact the keeper — don't delete it."
-const SMALL_BTN = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] disabled:opacity-40 cursor-pointer'
-const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
 
 function KeptStoryRow({ item, onGone }) {
   const [mode, setMode] = useState('idle') // idle | restore | download | delete
@@ -99,34 +97,34 @@ function KeptStoryRow({ item, onGone }) {
     }
     if (r.series_lost > 0) notes.push('Its series no longer exists, so it is back on its own.')
     return (
-      <li role="status" className="border border-[var(--color-upside)] p-4 flex flex-col gap-2">
-        <p className="font-serif text-sm text-[var(--color-text-primary)]">
+      <li role="status" className="flex flex-col gap-2 rounded-md bg-[var(--color-surface)] p-5">
+        <p>
           &ldquo;{restored.title || 'Your story'}&rdquo; is brought back from the dead. {notes.join(' ')}
         </p>
-        <a href={`/library/read/${r.book_id}/`} className="self-start underline font-mono text-xs">Read it</a>
+        <a href={`/library/read/${r.book_id}/`} className="link self-start">Read it</a>
       </li>
     )
   }
 
   return (
-    <li className="border border-[var(--color-line)] p-4 flex flex-col gap-3">
-      <span className="font-mono text-xs text-[var(--color-text-secondary)]">A story kept {kept}</span>
+    <li className="flex flex-col gap-4 rounded-md bg-[var(--color-surface)] p-5">
+      <span className="text-lg">A story kept {kept}</span>
 
       {mode === 'idle' && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => openMode('restore')} className={SMALL_BTN}>Restore</button>
-          <button type="button" onClick={() => openMode('download')} className={SMALL_BTN}>Download</button>
-          <button type="button" onClick={() => openMode('delete')} className={SMALL_BTN}>Delete from vault</button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => openMode('restore')} className="btn">Restore</button>
+          <button type="button" onClick={() => openMode('download')} className="btn">Download</button>
+          <button type="button" onClick={() => openMode('delete')} className="btn">Delete from vault</button>
         </div>
       )}
 
       {saved && mode === 'idle' && (
-        <p role="status" className="font-mono text-xs text-[var(--color-text-secondary)]">Saved.</p>
+        <p role="status" className="text-[var(--color-ash)]">Saved.</p>
       )}
 
       {(mode === 'restore' || mode === 'download') && (
         <form onSubmit={mode === 'download' ? download : restore} className="flex flex-col gap-2">
-          <label htmlFor={codeId} className="font-mono text-xs">Recovery code</label>
+          <label htmlFor={codeId} className="font-semibold">Recovery code</label>
           <input
             id={codeId}
             value={code}
@@ -137,34 +135,34 @@ function KeptStoryRow({ item, onGone }) {
             spellCheck="false"
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm w-full font-mono"
+            className="field"
           />
-          {error && <p id={errorId} role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
-          <div className="flex items-center gap-2">
-            <button type="submit" disabled={!code.trim() || busy} className="btn-vhs disabled:opacity-40 cursor-pointer">
+          {error && <p id={errorId} role="alert" className="text-[var(--color-ember)]">{error}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="submit" disabled={!code.trim() || busy} className="btn btn-primary">
               {busy ? (mode === 'download' ? 'Opening…' : 'Restoring…') : (mode === 'download' ? 'Download' : 'Restore')}
             </button>
-            <button type="button" disabled={busy} onClick={() => setMode('idle')} className={LINK}>Cancel</button>
+            <button type="button" disabled={busy} onClick={() => setMode('idle')} className="btn">Cancel</button>
           </div>
         </form>
       )}
 
       {mode === 'delete' && (
         <div role="alertdialog" aria-label="Delete from vault" className="flex flex-col gap-2">
-          <p className="font-serif text-sm text-[var(--color-text-primary)]">
+          <p>
             Delete this kept story for good? It and its critiques can&rsquo;t be brought back, with or without your code.
           </p>
-          {error && <p role="alert" className="text-[var(--color-ember)] text-xs font-mono">{error}</p>}
-          <div className="flex items-center gap-2">
+          {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               disabled={busy}
               onClick={remove}
-              className="btn-vhs btn-vhs-danger disabled:opacity-40 cursor-pointer"
+              className="btn btn-danger"
             >
               {busy ? 'Deleting…' : 'Delete forever'}
             </button>
-            <button type="button" disabled={busy} onClick={() => setMode('idle')} className={LINK}>Cancel</button>
+            <button type="button" disabled={busy} onClick={() => setMode('idle')} className="btn">Cancel</button>
           </div>
         </div>
       )}
@@ -191,18 +189,18 @@ export default function KeptStories() {
   useEffect(() => { load() }, [load])
 
   if (error) {
-    return <p id="kept-stories" role="alert" className="font-mono text-xs text-[var(--color-ember)] mb-8">{error}</p>
+    return <p id="kept-stories" role="alert" className="mb-8 text-[var(--color-ember)]">{error}</p>
   }
   if (!items?.length) return null
 
   return (
     <section id="kept-stories" aria-labelledby="kept-stories-heading" className="mb-8 scroll-mt-24">
-      <h2 id="kept-stories-heading" className="font-serif font-bold text-lg mb-2">Your kept stories</h2>
-      <p className="font-serif text-sm text-[var(--color-text-secondary)] mb-4">
+      <h2 id="kept-stories-heading" className="text-4xl mb-3">Your kept stories</h2>
+      <p className="mb-5 max-w-2xl">
         Locked with your recovery code; nobody else can open them, so even the title stays hidden until you do.
         Restore one and it returns to the Library with its critiques and its place in its series.
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {items.map((item) => (
           <KeptStoryRow key={item.id} item={item} onGone={(id) => setItems((cur) => cur.filter((i) => i.id !== id))} />
         ))}

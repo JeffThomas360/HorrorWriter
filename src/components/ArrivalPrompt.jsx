@@ -26,9 +26,6 @@ import { critiqueInviteIdle } from '../lib/firstCritique'
 
 const DAY = 24 * 60 * 60 * 1000
 
-const BUTTON =
-  'inline-flex items-center font-mono text-xs px-4 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
-
 function ArrivalPrompt() {
   const { user, profile, isLoading } = useAuth()
   const userId = user?.id ?? null
@@ -96,14 +93,14 @@ function ArrivalPrompt() {
     <section
       role="region"
       aria-labelledby="arrival-prompt-heading"
-      className="fixed bottom-4 left-4 right-4 z-40 border border-[var(--color-line-hi)] bg-[var(--color-surface)] p-4 shadow-lg sm:right-auto sm:max-w-sm"
+      className="fixed bottom-4 left-4 right-4 z-40 rounded-lg bg-[var(--color-raised)] p-6 shadow-2xl sm:right-auto sm:max-w-sm"
     >
-      <h2 id="arrival-prompt-heading" className="font-serif text-sm font-bold text-[var(--color-bone)]">
+      <h2 id="arrival-prompt-heading" className="text-3xl">
         What brought you here?
       </h2>
-      <p className="mt-1 font-serif text-xs text-[var(--color-ash)]">Optional. Only the Keeper sees your answer.</p>
+      <p className="mt-2 text-xs text-[var(--color-ash)]">Optional. Only the Keeper sees your answer.</p>
       <form
-        className="mt-3 flex flex-col gap-3"
+        className="mt-4 flex flex-col gap-4"
         onSubmit={(e) => { e.preventDefault(); save(text.trim()) }}
       >
         <input
@@ -112,16 +109,16 @@ function ArrivalPrompt() {
           maxLength={200}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="min-h-[44px] w-full border border-[var(--color-line)] bg-[var(--color-void)] px-3 py-2 text-sm text-[var(--color-bone)] outline-none focus:border-[var(--color-ember)]"
+          className="field"
         />
         {failed && (
-          <p role="alert" className="font-serif text-xs text-[var(--color-ember)]">That didn't save. Try again, or skip.</p>
+          <p role="alert" className="text-[var(--color-ember)]">That didn't save. Try again, or skip.</p>
         )}
         <div className="flex flex-wrap gap-3">
           <button
             type="submit"
             disabled={busy}
-            className={`${BUTTON} border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-[var(--color-void)]`}
+            className="btn btn-primary"
           >
             Send
           </button>
@@ -129,7 +126,7 @@ function ArrivalPrompt() {
             type="button"
             onClick={() => save('')}
             disabled={busy}
-            className={`${BUTTON} border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)]`}
+            className="btn"
           >
             Skip
           </button>

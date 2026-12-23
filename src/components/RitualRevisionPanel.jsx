@@ -7,8 +7,6 @@ import {
   fetchOpenRevision, fetchFeedback,
 } from '../lib/ritualRevision'
 
-const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
-
 /** Moderator: put a live entry under revision, with a first note to its author. */
 export function StartRevision({ entry }) {
   const { profile } = useAuth()
@@ -33,14 +31,14 @@ export function StartRevision({ entry }) {
   }
 
   if (!open) {
-    return <button type="button" onClick={() => setOpen(true)} className={LINK}>Mentor: send for revision</button>
+    return <button type="button" onClick={() => setOpen(true)} className="btn">Mentor: send for revision</button>
   }
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2 border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
-      <label htmlFor={`rev-note-${entry.id}`} className="font-mono text-xs text-[var(--color-upside)] font-bold">
+    <form onSubmit={submit} className="w-full mt-3 flex flex-col gap-3 text-base rounded-md bg-[var(--color-surface)] p-5 sm:p-8">
+      <label htmlFor={`rev-note-${entry.id}`} className="text-lg font-semibold">
         Your note to the author (private)
       </label>
-      <p className="font-serif text-xs text-[var(--color-text-secondary)]">
+      <p className="text-[var(--color-ash)]">
         The response is hidden from readers, with a placeholder, until you show it again. Nothing is deleted.
       </p>
       <textarea
@@ -49,14 +47,14 @@ export function StartRevision({ entry }) {
         onChange={(e) => setNote(e.target.value)}
         rows={4}
         maxLength={4000}
-        className="bg-[var(--color-void)] text-[var(--color-text-primary)] border border-[var(--color-line)] p-2 text-sm font-serif focus:border-[var(--color-upside)] focus:outline-none"
+        className="field"
       />
-      {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
+      {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
       <div className="flex items-center gap-3">
-        <button type="submit" disabled={busy || !note.trim()} className="btn-vhs disabled:opacity-40 cursor-pointer">
+        <button type="submit" disabled={busy || !note.trim()} className="btn btn-primary">
           {busy ? 'Sending…' : 'Hide and send note'}
         </button>
-        <button type="button" disabled={busy} onClick={() => setOpen(false)} className={LINK}>Cancel</button>
+        <button type="button" disabled={busy} onClick={() => setOpen(false)} className="btn">Cancel</button>
       </div>
     </form>
   )
@@ -107,20 +105,21 @@ export default function RitualRevisionPanel({ entry }) {
   }
 
   return (
-    <section aria-label="Under revision with a mentor" className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-      <h3 className="font-mono text-xs text-[var(--color-upside)] font-bold">
+    <section aria-label="Under revision with a mentor" className="flex flex-col gap-4 rounded-md bg-[var(--color-surface)] p-5 sm:p-8">
+      <h3 className="text-xl">
         Under revision with a mentor
       </h3>
-      <p className="font-serif text-xs text-[var(--color-text-secondary)]">
+      <p className="text-[var(--color-ash)]">
         Readers see a placeholder with the author&rsquo;s name. This conversation is private to the author and the mentors.
       </p>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-5">
         {messages.map((m) => (
-          <li key={m.id} className="border border-[var(--color-line)] bg-[var(--color-void)] px-3 py-2">
-            <div className="font-mono text-xs text-[var(--color-text-secondary)]">
-              {m.sender_id === userId ? 'You' : `@${m.profiles?.handle || 'mentor'}`} · {new Date(m.created_at).toLocaleString()}
+          <li key={m.id}>
+            <div className="flex flex-wrap gap-x-3">
+              <span className="font-semibold">{m.sender_id === userId ? 'You' : `@${m.profiles?.handle || 'mentor'}`}</span>
+              <span className="text-[var(--color-ash)]">{new Date(m.created_at).toLocaleString()}</span>
             </div>
-            <p className="font-serif text-sm whitespace-pre-wrap text-[var(--color-text-primary)]">{m.body}</p>
+            <p className="text-lg whitespace-pre-wrap">{m.body}</p>
           </li>
         ))}
       </ul>
@@ -129,9 +128,9 @@ export default function RitualRevisionPanel({ entry }) {
           e.preventDefault()
           run(() => postFeedback(entry.id, text), () => { setText(''); refresh() })
         }}
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-3"
       >
-        <label htmlFor={`rev-reply-${entry.id}`} className="font-mono text-xs text-[var(--color-text-secondary)]">
+        <label htmlFor={`rev-reply-${entry.id}`}>
           Reply
         </label>
         <textarea
@@ -140,17 +139,17 @@ export default function RitualRevisionPanel({ entry }) {
           onChange={(e) => setText(e.target.value)}
           rows={3}
           maxLength={4000}
-          className="bg-[var(--color-void)] text-[var(--color-text-primary)] border border-[var(--color-line)] p-2 text-sm font-serif focus:border-[var(--color-upside)] focus:outline-none"
+          className="field"
         />
-        {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
+        {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={busy || !text.trim()} className="btn-vhs disabled:opacity-40 cursor-pointer">Send</button>
+          <button type="submit" disabled={busy || !text.trim()} className="btn btn-primary">Send</button>
           {isAuthor && (
             <button
               type="button"
               disabled={busy || !!revision.ready_at}
               onClick={() => run(() => markReady(entry.id), refresh)}
-              className={LINK}
+              className="btn"
             >
               {revision.ready_at ? 'Marked ready for review' : 'I’ve made my changes: ready for review'}
             </button>
@@ -160,14 +159,14 @@ export default function RitualRevisionPanel({ entry }) {
               type="button"
               disabled={busy}
               onClick={() => run(() => finishRevision(entry.id), () => window.location.reload())}
-              className={LINK}
+              className="btn"
             >
               Show this response again
             </button>
           )}
         </div>
         {isMod && revision.ready_at && (
-          <p className="font-mono text-xs text-[var(--color-upside)]">The author has marked this ready for review.</p>
+          <p className="text-[var(--color-upside)]">The author has marked this ready for review.</p>
         )}
       </form>
     </section>

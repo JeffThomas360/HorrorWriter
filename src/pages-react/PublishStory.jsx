@@ -11,7 +11,7 @@ import StoryCardPreview from '../components/StoryCardPreview'
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { fetchAuthorSeriesOptions, applySeriesChoice } from '../lib/series'
 import { validateStoryContent, countWords } from '../lib/storyValidation'
-import { readMinutes } from '../lib/tapeWear'
+import { readMinutes } from '../lib/readMinutes'
 import { saveDraft, getDraft, clearDraft } from '../lib/draftAutosave'
 import TranscribeButton from '../components/TranscribeButton'
 import { withProviders } from '../components/Providers'
@@ -321,7 +321,7 @@ function PublishStory({ bookId }) {
   const isSubmitting = mutation.isPending
   const wc = countWords(content)
   const readMins = readMinutes(content)
-  // The card's Vol sticker: the story's saved place if it stays in its series,
+  // The card's Vol ribbon: the story's saved place if it stays in its series,
   // otherwise the next place in the chosen series (positions are 0-based).
   const chosenSeries = seriesOptions.find((s) => s.id === seriesId)
   const previewSeries = chosenSeries
@@ -334,215 +334,172 @@ function PublishStory({ bookId }) {
 
   if (authLoading || !session || fetchingBook) return (
     <div className="flex flex-col items-center justify-center min-h-[40vh]">
-      <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">
+      <p className="text-[var(--color-ash)] animate-pulse">
         {fetchingBook ? 'Loading story details…' : 'Checking your sign-in…'}
       </p>
     </div>
   )
 
   return (
-    <div className="mt-8 max-w-6xl mx-auto">
+    <div className="py-6">
+      <h1 className="title mb-10 flex flex-wrap items-baseline gap-x-5">
+        {bookId ? 'Revise story' : 'Publish a story'}
+        {bookId && <span className="font-serif text-lg text-[var(--color-ash)]">Version {currentVersion}</span>}
+      </h1>
+
       {/* One free post, then a critique. Shown before they write, not after. */}
       {!bookId && mayPost === false && (
-        <div role="status" className="card-raised p-4 mb-6 border border-[var(--color-ember)]">
-          <p className="font-serif text-base text-[var(--color-bone)]">One thing first.</p>
-          <p className="font-serif text-sm text-[var(--color-ash)] mt-1">
+        <div role="status" className="mb-8 max-w-3xl rounded-md bg-[var(--color-raised)] p-6">
+          <p className="text-xl font-semibold">One thing first.</p>
+          <p className="mt-1 mb-4">
             {CRITIQUE_FIRST_TEXT} You can still write here and your draft is kept on this device.
           </p>
-          <a href="/first-reader/" className="btn-vhs mt-3">See who is waiting for a reader</a>
+          <a href="/first-reader/" className="btn">See who is waiting for a reader</a>
         </div>
       )}
       {/* Draft Backup Restore Banner */}
       {pendingDraft && (
-        <div className="card-raised p-4 mb-6 border border-[var(--color-ember)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="mb-8 flex max-w-3xl flex-col items-start justify-between gap-4 rounded-md bg-[var(--color-raised)] p-6 sm:flex-row sm:items-center">
           <div>
-            <span className="font-mono text-xs font-bold text-[var(--color-ember)]">⚠️ Unsaved Draft Found</span>
-            <p className="font-mono text-xs text-[var(--color-ash)] mt-0.5">
-              Saved locally on {new Date(pendingDraft.savedAt).toLocaleTimeString()}
-            </p>
+            <p className="text-xl font-semibold">Unsaved draft found</p>
+            <p>Saved locally on {new Date(pendingDraft.savedAt).toLocaleTimeString()}</p>
           </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleRestoreDraft}
-              className="btn-vhs"
-            >
-              Restore Draft
-            </button>
-            <button
-              type="button"
-              onClick={handleDismissDraft}
-              className="px-3 py-1 font-mono text-xs border border-[var(--color-line)] text-[var(--color-ash)] hover:border-white cursor-pointer"
-            >
-              Discard
-            </button>
+          <div className="flex gap-3">
+            <button type="button" onClick={handleRestoreDraft} className="btn">Restore draft</button>
+            <button type="button" onClick={handleDismissDraft} className="btn">Discard</button>
           </div>
         </div>
       )}
 
-      <div className="border-b border-[var(--color-line)] pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span className="block font-mono text-xs text-[var(--color-ash)] mb-2">The Library</span>
-          <h2 className="title text-3xl font-serif font-black">
-            {bookId ? 'Revise ' : 'Publish '}
-            <em className="italic text-[var(--color-blood)] font-serif">
-              {bookId ? 'story' : 'a story'}
-            </em>
-            {bookId && <span className="text-xs font-mono font-normal ml-3 text-[var(--color-ash)]">(v{currentVersion})</span>}
-          </h2>
-        </div>
-        <div className="font-mono text-xs text-[var(--color-text-secondary)]">
-          Tactile Studio • Sensory Enabled
-        </div>
-      </div>
+      {/* The book being bound sits beside the form, or above it on a phone. */}
+      <div className="flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20">
+        <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-8">
+          <div className="flex flex-col gap-2">
+            <label className="font-semibold">Story title</label>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              placeholder="The Music of Erich Zann"
+              className="field"
+            />
+          </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Form & Editor (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-[var(--color-ash)]">Story Title</label>
-              <input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-                placeholder="The Music of Erich Zann"
-                className="bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3.5 py-2.5 text-sm focus:border-[var(--color-blood)] outline-none font-mono"
-              />
+          <div className="flex flex-col gap-2">
+            <label className="font-semibold">Lede, or back-cover hook</label>
+            <input
+              value={lede}
+              onChange={(e) => setLede(e.target.value)}
+              required
+              placeholder="In the Rue d'Auseil, the old man played melodies that held back the abyss..."
+              className="field"
+            />
+          </div>
+
+          {/* Critique Feedback Wanted */}
+          <div className="flex flex-col gap-3">
+            <label className="font-semibold">What feedback do you want from other writers?</label>
+            <div className="flex flex-wrap gap-2">
+              {CRITIQUE_TAGS.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  aria-pressed={critiqueFocus === tag.id}
+                  onClick={() => setCritiqueFocus((prev) => (prev === tag.id ? '' : tag.id))}
+                  className="chip"
+                >
+                  {tag.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label htmlFor="story-series" className="font-semibold">Part of a series?</label>
+            <select id="story-series" value={seriesId} onChange={(e) => setSeriesId(e.target.value)} className="field cursor-pointer">
+              <option value="">None, it stands alone</option>
+              {seriesOptions.map(s => (
+                <option key={s.id} value={s.id}>{s.title}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <label className="font-semibold">Story manuscript</label>
+              {wc > 0 && (
+                <span className={`flex gap-4 text-xs ${wc < 50 || wc > 10000 ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}>
+                  <span>{wc.toLocaleString()} words</span>
+                  {readMins ? <span>{readMins} min read</span> : null}
+                </span>
+              )}
             </div>
 
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-[var(--color-ash)]">Lede / Back-Cover Hook</label>
-              <input
-                value={lede}
-                onChange={(e) => setLede(e.target.value)}
-                required
-                placeholder="In the Rue d'Auseil, the old man played melodies that held back the abyss..."
-                className="bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3.5 py-2.5 text-sm focus:border-[var(--color-blood)] outline-none font-mono"
-              />
-            </div>
+            <MarkdownEditor
+              value={content}
+              onChange={(e) => {
+                trackerRef.current.change(e, content.length, e.target.value.length)
+                setContent(e.target.value)
+                noteWriting()
+              }}
+              rows={18}
+              placeholder="True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?"
+            />
 
-            {/* Critique Feedback Wanted */}
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-mono text-[var(--color-ash)]">
-                What feedback do you want from other writers?
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {CRITIQUE_TAGS.map((tag) => (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    onClick={() => setCritiqueFocus((prev) => (prev === tag.id ? '' : tag.id))}
-                    className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
-                      critiqueFocus === tag.id
-                        ? 'bg-[var(--color-blood)] text-white border-[var(--color-blood)]'
-                        : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'
-                    }`}
-                  >
-                    {tag.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label htmlFor="story-series" className="text-xs font-mono text-[var(--color-ash)]">Part of a series?</label>
-              <select
-                id="story-series"
-                value={seriesId}
-                onChange={(e) => setSeriesId(e.target.value)}
-                className="bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-blood)] outline-none font-mono cursor-pointer"
-              >
-                <option value="">None (Standalone Tape)</option>
-                {seriesOptions.map(s => (
-                  <option key={s.id} value={s.id}>{s.title}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Content Section with Sensory MarkdownEditor */}
-            <div className="flex flex-col gap-2">
-              <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-mono text-[var(--color-ash)]">Story Manuscript</label>
-                {wc > 0 && (
-                  <span className={`font-mono text-xs ${wc < 50 || wc > 10000 ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}>
-                    {wc.toLocaleString()} words{readMins ? ` · ~${readMins} min read` : ''}
-                  </span>
-                )}
-              </div>
-
-              <MarkdownEditor
-                value={content}
-                onChange={(e) => {
-                  trackerRef.current.change(e, content.length, e.target.value.length)
-                  setContent(e.target.value)
+            <div className="mt-2">
+              <TranscribeButton
+                onTranscribed={(text) => {
+                  trackerRef.current.dictated(text.length)
+                  setContent(prev => prev ? `${prev}\n\n${text}` : text)
                   noteWriting()
                 }}
-                placeholder="True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?"
               />
-
-              <div className="mt-2">
-                <TranscribeButton
-                  onTranscribed={(text) => {
-                    trackerRef.current.dictated(text.length)
-                    setContent(prev => prev ? `${prev}\n\n${text}` : text)
-                    noteWriting()
-                  }}
-                />
-              </div>
             </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 mt-4 border-t border-[var(--color-line)] pt-4">
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-[var(--color-bone)]">
-                <input
-                  type="checkbox"
-                  required
-                  checked={wroteIt}
-                  onChange={(e) => setWroteIt(e.target.checked)}
-                  className="h-5 w-5 shrink-0 accent-[var(--color-ember)]"
-                />
-                I wrote this myself. No AI wrote it for me.
-              </label>
-              <a
-                href="/rules/#house-rules"
-                target="_blank"
-                rel="noopener"
-                className="font-mono text-xs text-[var(--color-ash)] underline underline-offset-2 hover:text-[var(--color-ember)]"
-              >
-                House Rule 4
-              </a>
-            </div>
+          <div className="flex flex-wrap items-center gap-x-5">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                required
+                checked={wroteIt}
+                onChange={(e) => setWroteIt(e.target.checked)}
+                className="h-5 w-5 shrink-0 accent-[var(--color-ember)]"
+              />
+              I wrote this myself. No AI wrote it for me.
+            </label>
+            <a href="/rules/#house-rules" target="_blank" rel="noopener" className="link text-xs">House Rule 4</a>
+          </div>
 
-            <div className="flex items-center gap-4">
-              <button
-                type="submit"
-                // On the press, not in handleSubmit: the browser stops a form with a
-                // required field empty before it gets that far.
-                onClick={() => { if (!bookId) noteStep(userId, 'publish', 'submitted') }}
-                className="btn-vhs disabled:opacity-50 cursor-pointer"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (bookId ? 'Updating…' : 'Publishing Tape…') : (bookId ? 'Save Revisions' : 'Publish Story to Archives')}
-              </button>
-              <button 
-                type="button" 
-                className="border border-[var(--color-line)] hover:border-white text-[var(--color-bone)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
-                onClick={() => {
-                  if (bookId) clearDraft(draftKey)
-                  window.location.replace(bookId ? `/library/read/${bookId}/` : '/library/')
-                }} 
-                disabled={isSubmitting}
-              >
-                Cancel
-              </button>
-              {error && <span className="form-err font-mono text-xs text-[var(--color-ember)]">{error}</span>}
-            </div>
-          </form>
-        </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="submit"
+              // On the press, not in handleSubmit: the browser stops a form with a
+              // required field empty before it gets that far.
+              onClick={() => { if (!bookId) noteStep(userId, 'publish', 'submitted') }}
+              className="btn btn-primary btn-lg"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (bookId ? 'Updating…' : 'Publishing…') : (bookId ? 'Save revisions' : 'Publish story')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-lg"
+              onClick={() => {
+                if (bookId) clearDraft(draftKey)
+                window.location.replace(bookId ? `/library/read/${bookId}/` : '/library/')
+              }}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            {error && <span className="form-err text-[var(--color-ember)]">{error}</span>}
+          </div>
+        </form>
 
-        {/* Right Column: the real Library card, live from the form (5 cols) */}
-        <div className="lg:col-span-5">
-          <div className="sticky top-6">
+        {/* The real Library card, live from the form */}
+        <div className="order-first lg:order-none">
+          <div className="lg:sticky lg:top-28">
             <StoryCardPreview
               storyId={bookId}
               createdAt={existing?.createdAt}

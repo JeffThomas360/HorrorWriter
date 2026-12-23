@@ -9,7 +9,8 @@ import MidnightRitual from '../components/MidnightRitual.jsx';
 import { supabase } from '../supabaseClient';
 import { buildWebSiteSchema } from '../lib/seo';
 import { isPlaywrightTest } from '../lib/testMode';
-import { storyTiles } from '../lib/homeShelf';
+import BookCover from '../components/BookCover.jsx';
+import { ART } from '../lib/coverArt';
 
 const websiteSchema = buildWebSiteSchema({
   url: 'https://horrorwriter.org',
@@ -17,30 +18,14 @@ const websiteSchema = buildWebSiteSchema({
   description: 'A community for serious or just aspiring horror writers alike: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.'
 });
 
-const FALLBACK_TILES = [
-  {
-    tag: 'Critique',
-    title: 'How do you write quiet horror?',
-    body: 'A discussion on dread without a body count — the slow architecture of unease.',
-    meta: 'Open the Forum →',
-  },
-  {
-    tag: 'Workshop',
-    title: 'First page, no mercy',
-    body: 'Drop the first 250 words. We tell you whether we kept reading. And why we stopped.',
-    meta: 'Post the first one →',
-  },
-  {
-    tag: 'Library',
-    title: 'New shorts this week',
-    body: 'Fresh pieces from fellow writers — left in the dark for others to find.',
-    meta: 'Open the Library →',
-  },
+// Shown when there is nothing to list yet, or the lookup failed.
+const FALLBACK_THREADS = [
+  { title: 'How do you write quiet horror?', body: 'A discussion on dread without a body count: the slow architecture of unease.' },
+  { title: 'First page, no mercy', body: 'Drop the first 250 words. We tell you whether we kept reading, and why we stopped.' },
 ];
 
-let tiles = FALLBACK_TILES;
-// 'stories' when the tiles are the newest member stories; 'latest' (threads) otherwise.
-let tileMode = 'latest';
+let stories = [];
+let threads = [];
 
 try {
   if (supabase && !isPlaywrightTest()) {
@@ -50,24 +35,21 @@ try {
     // here go unanswered". The waiting list lives on at /first-reader/.)
     const { data } = await supabase
       .from('books')
-      .select('id, title, lede, content, created_at, profiles(handle)')
+      .select('id, slug, title, lede, cover, content, created_at, comments_count, author_id, archive_author, profiles(handle), series_books(sort_order, series(id, title))')
       .eq('mod_status', 'live')
       .eq('removed_by_author', false)
       .is('archive_author', null)
       .order('created_at', { ascending: false })
-      .limit(3);
+      .limit(4);
 
-    if (data && data.length > 0) {
-      tileMode = 'stories';
-      tiles = storyTiles(data);
-    }
+    stories = data || [];
   }
 } catch (e) {
   console.error('Error fetching newest stories:', e);
 }
 
 try {
-  if (tileMode === 'latest' && supabase && !isPlaywrightTest()) {
+  if (stories.length === 0 && supabase && !isPlaywrightTest()) {
     const { data } = await supabase
       .from('threads')
       .select('*, categories(name), profiles(handle)')
@@ -75,25 +57,18 @@ try {
       .order('updated_at', { ascending: false })
       .limit(3);
 
-    if (data && data.length > 0) {
-      tiles = data.map((t, i) => ({
-        tag: (t.categories?.name || 'Thread').split('·')[0].trim(),
-        title: t.title,
-        // Ritual threads are opened by the site, so they have no author to name.
-        body: t.profiles?.handle
-          ? `Started by @${t.profiles.handle}. Open the thread to read and reply.`
-          : 'Open the thread to read the entries and reply.',
-        meta: `${t.replies_count || 0} ${t.replies_count === 1 ? 'reply' : 'replies'} · read thread →`,
-        href: `/forum/thread/${t.id}/`,
-      }));
-    }
+    threads = (data || []).map((th) => ({
+      title: th.title,
+      // Ritual threads are opened by the site, so they have no author to name.
+      body: th.profiles?.handle
+        ? `Started by @${th.profiles.handle}. Open the thread to read and reply.`
+        : 'Open the thread to read the entries and reply.',
+      href: `/forum/thread/${th.id}/`,
+    }));
   }
 } catch (e) {
   console.error('Error fetching latest threads:', e);
 }
-
-const [heroTile, ...restTiles] = tiles;
-const isFallback = tiles === FALLBACK_TILES;
 
 // Where supabase-js keeps the session; the hero reads it to step aside for members.
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL;
@@ -109,17 +84,16 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
     hides it once a session is found. Never make the Join button depend on JS
     running (the 2026-09-06 CSP outage left the landing page with no call to action).
   -->
-  <section id="home-hero" class="border-b border-[var(--color-line)] pt-6 pb-10 mb-10">
-    <h1 class="text-3xl md:text-5xl font-serif font-black leading-tight tracking-tight text-[var(--color-text-primary)] max-w-3xl mb-4">
-      Write the stories that <span class="italic">keep them up at night.</span>
-    </h1>
-    <p class="text-base md:text-lg font-serif text-[var(--color-text-secondary)] max-w-2xl mb-6 leading-relaxed">
-      A free circle for horror writers. Answer a weekly prompt, post your pages
-      for honest critique, and read what other writers left in the dark.
-    </p>
-    <button id="cta-join" class="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs px-6 py-3.5 hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-colors cursor-pointer">
-      Join free and start writing
-    </button>
+  <section id="home-hero" class="hero bleed">
+    <img class="hero-img" src={ART.nightmare.src} srcset={`${ART.nightmare.small} 900w, ${ART.nightmare.src} 1800w`} sizes="(max-width: 767px) 100vw, 74vw" width={ART.nightmare.w} height={ART.nightmare.h} alt="Henry Fuseli's painting The Nightmare: a sleeping woman in white, a demon crouched on her chest, and a horse's head pushing through a dark red curtain." fetchpriority="high" />
+    <div class="hero-inner">
+      <h1>Write the stories that keep them up at night.</h1>
+      <p class="hero-lede">
+        A free circle for horror writers. Answer a weekly prompt, post your pages
+        for honest critique, and read what other writers left in the dark.
+      </p>
+      <button id="cta-join" class="btn btn-primary btn-lg">Join free and start writing</button>
+    </div>
   </section>
   <!-- Members skip the pitch and land on the Ritual. Inline so it runs before first paint. -->
   <script is:inline define:vars={{ sessionKey }}>
@@ -135,76 +109,68 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
   <!-- The Midnight Ritual -->
   <MidnightRitual client:load />
 
-  <!-- Content Grid Section -->
-  <section class="mb-8">
-    <div class="flex justify-between items-end mb-8">
-      <div>
-        {isFallback ? (
-          <>
-            <span class="block font-mono text-xs text-[var(--color-upside)] mb-2">The Forum</span>
-            <h2 class="text-2xl md:text-3xl font-serif font-black">Nothing here yet. <em class="italic text-[var(--color-ember)] font-serif">That's the point.</em></h2>
-            <p class="font-serif text-sm text-[var(--color-text-secondary)] max-w-lg mt-3 leading-relaxed">
-              Every long-running forum you love was empty once. The threads you start tonight are the ones new members find in a year — with your name on them.
-            </p>
-          </>
-        ) : tileMode === 'stories' ? (
-          <>
-            <span class="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Library · newest stories</span>
-            <h2 class="text-2xl md:text-3xl font-serif font-black">New in <em class="italic text-[var(--color-ember)] font-serif">the Library</em></h2>
-          </>
-        ) : (
-          <>
-            <span class="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forum · latest threads</span>
-            <h2 class="text-2xl md:text-3xl font-serif font-black">Open in the Forum tonight</h2>
-          </>
-        )}
+  {stories.length > 0 ? (
+    <section class="my-24">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 mb-10">
+        <h2 class="text-5xl md:text-6xl">New in the Library</h2>
+        <a href="/library/" class="link">See every story</a>
       </div>
-      {tileMode === 'stories' ? (
-        <a href="/library/" class="inline-block shrink-0 font-mono text-xs py-2 hover:text-[var(--color-ember)] transition-colors border-b border-[var(--color-line)] pb-1">See every story →</a>
-      ) : (
-        <a href="/forum/" class="inline-block shrink-0 font-mono text-xs py-2 hover:text-[var(--color-ember)] transition-colors border-b border-[var(--color-line)] pb-1">See all threads →</a>
-      )}
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Hero Tile (Large) -->
-      <a href={heroTile.href || '/forum/'} class="md:col-span-2 vintage-card relative flex flex-col justify-between hover:border-white transition-all min-h-[260px]">
-        <div>
-          <div class="flex justify-between items-start mb-4">
-            <span class="font-mono text-xs text-[var(--color-text-secondary)] font-bold">{heroTile.tag}</span>
-          </div>
-          <h3 class="text-xl font-serif font-bold mb-3 hover:text-[var(--color-accent-crimson)] transition-colors">{heroTile.title}</h3>
-          <p class="text-sm font-serif text-[var(--color-text-secondary)] leading-relaxed max-w-xl">{heroTile.body}</p>
-        </div>
-        <span class="block font-mono text-xs text-[var(--color-text-secondary)] mt-6">{heroTile.meta}</span>
-      </a>
-
-      <!-- Sub stack tiles -->
-      <div class="flex flex-col gap-6">
-        {restTiles.map((t) => (
-          <a href={t.href || '/forum/'} class="vintage-card grow flex flex-col justify-between hover:border-white transition-all min-h-[120px]">
-            <div>
-              <span class="block font-mono text-xs text-[var(--color-text-secondary)] mb-2 font-bold">{t.tag}</span>
-              <h3 class="text-base font-serif font-bold mb-2 leading-snug hover:text-[var(--color-accent-crimson)] transition-colors">{t.title}</h3>
-            </div>
-            <span class="block font-mono text-xs text-[var(--color-text-secondary)] mt-4">{t.meta}</span>
-          </a>
-        ))}
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10 sm:gap-x-8">
+        {stories.map((s) => <BookCover story={s} />)}
       </div>
-    </div>
-    {tileMode === 'stories' && (
-      <p class="font-serif text-sm text-[var(--color-text-secondary)] mt-6">
-        Read one and tell the writer what you thought.
-        <a href="/first-reader/" class="underline underline-offset-4 hover:text-[var(--color-ember)] transition-colors">Be someone's first reader →</a>
+      <p class="mt-12">
+        Read one and tell the writer what you thought.{' '}
+        <a href="/first-reader/" class="link">Be someone's first reader</a>
       </p>
-    )}
+    </section>
+  ) : (
+    <section class="my-24 max-w-3xl">
+      <h2 class="text-5xl md:text-6xl mb-8">{threads.length > 0 ? 'Open in the Forum tonight' : "Nothing here yet. That's the point."}</h2>
+      {threads.length === 0 && (
+        <p class="text-lg mb-8">
+          Every long-running forum you love was empty once. The threads you start tonight are the ones new members find in a year, with your name on them.
+        </p>
+      )}
+      <ul class="flex flex-col">
+        {(threads.length > 0 ? threads : FALLBACK_THREADS).map((th) => (
+          <li>
+            <a href={th.href || '/forum/'} class="block py-5 border-t border-[var(--color-line)]">
+              <h3 class="text-xl mb-1">{th.title}</h3>
+              <p class="text-[var(--color-ash)]">{th.body}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/forum/" class="link">See all threads</a>
+    </section>
+  )}
+
+  <!-- Same rule as the hero: visible from the server, hidden for members. -->
+  <section id="home-join" class="join-band bleed">
+    <img class="join-band-img" src={ART.vampire.src} width={ART.vampire.w} height={ART.vampire.h} alt="" loading="lazy" />
+    <div class="join-band-inner">
+      <h2 class="mb-5">Pull up a chair. Bring your pages.</h2>
+      <p class="text-lg mb-7">No cost. No algorithm deciding who sees you. Just other writers and a blank page.</p>
+      <button id="cta-join-closing" class="btn btn-primary btn-lg">Join free and start writing</button>
+    </div>
   </section>
+  <script is:inline define:vars={{ sessionKey }}>
+    try {
+      if (sessionKey && localStorage.getItem(sessionKey)) {
+        document.getElementById('home-join')?.classList.add('hidden');
+      }
+    } catch (e) {
+      // The invitation simply stays.
+    }
+  </script>
 
 </MainLayout>
 
 <script>
   // "Join free" opens the Join screen, not sign-in.
-  document.getElementById('cta-join')?.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('open-signin', { detail: { mode: 'signup' } }));
-  });
+  for (const id of ['cta-join', 'cta-join-closing']) {
+    document.getElementById(id)?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('open-signin', { detail: { mode: 'signup' } }));
+    });
+  }
 </script>

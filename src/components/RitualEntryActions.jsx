@@ -7,13 +7,10 @@ import KeepRitualEntry from './KeepRitualEntry'
 
 const RitualEditor = lazy(() => import('./RitualEditor'))
 
-const LINK = 'font-mono text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] cursor-pointer'
-const ACTION = 'font-mono text-xs text-[var(--color-text-primary)] border border-[var(--color-line)] hover:border-[var(--color-text-primary)] px-4 py-2 min-h-[44px] cursor-pointer'
-
 /** Shown on an entry that came back out of its author's vault. */
 export function RestoredMarker() {
   return (
-    <span className="self-start font-mono text-xs text-[var(--color-ember)] font-bold">
+    <span className="self-start text-[var(--color-ember)]">
       Brought back from the dead
     </span>
   )
@@ -24,7 +21,7 @@ export function EditedMarker({ at }) {
   const [text, setText] = useState('')
   useEffect(() => setText(formatEdited(at)), [at])
   if (!text) return null
-  return <span className="font-mono text-xs italic text-[var(--color-text-secondary)]">{text}</span>
+  return <span>{text}</span>
 }
 
 /**
@@ -96,8 +93,8 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
 
   if (mode === 'edit') {
     return (
-      <form onSubmit={save} className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
-        <label htmlFor={`edit-title-${entry.id}`} className="font-mono text-xs text-[var(--color-upside)] font-bold">
+      <form onSubmit={save} className="flex flex-col gap-4">
+        <label htmlFor={`edit-title-${entry.id}`}>
           Title
         </label>
         <input
@@ -105,25 +102,25 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={200}
-          className="bg-[var(--color-void)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-upside)] focus:outline-none"
+          className="field"
         />
-        <div className="flex items-center justify-between">
-          <label htmlFor={`edit-body-${entry.id}`} className="font-mono text-xs text-[var(--color-text-secondary)]">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <label htmlFor={`edit-body-${entry.id}`}>
             Your response
           </label>
-          <span className={`font-mono text-xs font-bold ${inRange ? 'text-[var(--color-upside)]' : 'text-[var(--color-ember)]'}`}>
-            {words} words · {minRequired} to {WORD_LIMIT}
+          <span className={`${inRange ? 'text-[var(--color-upside)]' : 'text-[var(--color-ember)]'}`}>
+            {words} words ({minRequired} to {WORD_LIMIT})
           </span>
         </div>
-        <Suspense fallback={<div className="min-h-[14rem] border border-[var(--color-line)] bg-[var(--color-void)]" aria-busy="true" />}>
+        <Suspense fallback={<div className="min-h-[14rem] rounded-md bg-[var(--color-surface)]" aria-busy="true" />}>
           <RitualEditor id={`edit-body-${entry.id}`} value={content} onChange={setContent} disabled={busy} />
         </Suspense>
-        {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
-        <div className="flex items-center gap-2">
-          <button type="submit" disabled={!canSave} className="btn-vhs disabled:opacity-40 cursor-pointer">
+        {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+        <div className="flex items-center gap-3">
+          <button type="submit" disabled={!canSave} className="btn btn-primary">
             {busy ? 'Saving…' : 'Save changes'}
           </button>
-          <button type="button" disabled={busy} onClick={() => setMode('idle')} className={LINK}>
+          <button type="button" disabled={busy} onClick={() => setMode('idle')} className="btn">
             Cancel
           </button>
         </div>
@@ -152,30 +149,30 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
 
   if (mode === 'delete') {
     return (
-      <div role="alertdialog" aria-label="Delete this entry" className="flex flex-col gap-3 border border-[var(--color-ember)] bg-[var(--color-surface)] p-4">
-        <p className="font-serif text-sm text-[var(--color-text-primary)]">
+      <div role="alertdialog" aria-label="Delete this entry" className="flex flex-col gap-4 rounded-md bg-[var(--color-surface)] p-5 sm:p-8">
+        <p>
           <strong>Delete forever</strong> can&rsquo;t be undone.
           {critiqueCount > 0 && ` Its ${critiqueCount} ${critiqueCount === 1 ? 'critique goes' : 'critiques go'} with it.`}
           {' '}If it&rsquo;s the last entry for this prompt, the thread leaves the Forum too.
         </p>
-        <p className="font-serif text-sm text-[var(--color-text-primary)]">
+        <p>
           <strong>Keep it</strong> takes it out of the thread too, but locks it away where only your recovery code opens it,
           so you can bring it back later.
         </p>
-        {error && <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">{error}</p>}
-        <div className="flex flex-wrap items-center gap-2">
+        {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             disabled={busy}
             onClick={remove}
-            className="btn-vhs btn-vhs-danger disabled:opacity-40 cursor-pointer"
+            className="btn btn-danger"
           >
             {busy ? 'Deleting…' : 'Delete forever'}
           </button>
-          <button type="button" disabled={busy} onClick={() => { setError(null); setMode('keep') }} className="btn-vhs disabled:opacity-40 cursor-pointer">
+          <button type="button" disabled={busy} onClick={() => { setError(null); setMode('keep') }} className="btn">
             Keep it
           </button>
-          <button type="button" disabled={busy} onClick={() => setMode('idle')} className={LINK}>
+          <button type="button" disabled={busy} onClick={() => setMode('idle')} className="btn">
             Cancel
           </button>
         </div>
@@ -185,8 +182,8 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
 
   return (
     <div className="flex items-center gap-3">
-      <button type="button" onClick={startEdit} className={ACTION}>Edit</button>
-      <button type="button" onClick={() => { setError(null); setMode('delete') }} className={ACTION}>Delete</button>
+      <button type="button" onClick={startEdit} className="btn">Edit</button>
+      <button type="button" onClick={() => { setError(null); setMode('delete') }} className="btn">Delete</button>
     </div>
   )
 }

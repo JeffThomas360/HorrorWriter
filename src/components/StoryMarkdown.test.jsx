@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/react'
-import StoryMarkdown from './StoryMarkdown'
+import StoryMarkdown, { dropCapClass } from './StoryMarkdown'
 
 // Author-supplied story bodies are rendered with raw HTML enabled so the
 // editor's <u> and <mark> survive. Everything else that raw HTML allows must
@@ -94,5 +94,36 @@ describe('StoryMarkdown sanitization', () => {
   it('strips inline style attributes', () => {
     const c = renderStory('<span style="position:fixed;inset:0">overlay</span>')
     expect(c.querySelector('[style]')).toBeNull()
+  })
+})
+
+// The drop cap is decoration: any opening it could spoil must stay plain.
+describe('dropCapClass', () => {
+  const prose = 'he lamp was lit before the house was built, and it went on burning. '.repeat(6)
+
+  it('enlarges a plain capital at the start of a long paragraph', () => {
+    expect(dropCapClass(`T${prose}`)).toContain('initial-letter')
+    expect(dropCapClass(`É${prose}`)).toContain('initial-letter')
+    expect(dropCapClass(`# One\n\nT${prose}`)).toContain('initial-letter')
+  })
+
+  it.each([
+    ['a quote mark', `“T${prose}`],
+    ['a dash', `—T${prose}`],
+    ['a number', `9 t${prose}`],
+    ['emphasis', `*T${prose}*`],
+    ['a list', `- T${prose}`],
+    ['a lower-case letter', `t${prose}`],
+    ['another script', `Ж${prose}`],
+    ['a short line', `The end.\n\nT${prose}`],
+    ['nothing', undefined],
+  ])('leaves an opening with %s plain', (_, content) => {
+    expect(dropCapClass(content)).toBe('')
+  })
+
+  it('answers at once for a story made to stall it', () => {
+    const start = performance.now()
+    expect(dropCapClass(`${'## a\n\n'.repeat(5000)}${'x'.repeat(400)}`)).toBe('')
+    expect(performance.now() - start).toBeLessThan(500)
   })
 })

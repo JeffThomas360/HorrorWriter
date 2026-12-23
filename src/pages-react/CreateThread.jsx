@@ -12,6 +12,7 @@ import { threadPath } from '../lib/urls'
 import { getCategoryMeta, categoryOptionLabel } from '../lib/forumCategories'
 import { isMod } from '../lib/moderation'
 import { noteStep } from '../lib/steps'
+import { ART } from '../lib/coverArt'
 
 function CreateThread() {
   const { session, profile, isLoading: authLoading } = useAuth()
@@ -111,96 +112,98 @@ function CreateThread() {
   const isSubmitting = mutation.isPending
 
   if (authLoading || !session) return (
-    <div className="flex flex-col items-center justify-center min-h-[40vh]">
-      <p className="font-mono text-xs text-[var(--color-text-secondary)] animate-pulse">Checking your sign-in…</p>
-    </div>
+    <p className="py-24 text-[var(--color-ash)]">Checking your sign-in…</p>
   )
 
   return (
-    <div className="mt-8 max-w-2xl mx-auto">
-      <span className="block font-mono text-xs text-[var(--color-text-secondary)] mb-2">The Forum</span>
-      <h2 className="text-3xl font-serif font-black mb-8">Start <em className="italic text-[var(--color-accent-crimson)] font-serif">a thread</em></h2>
+    <div className="grid lg:grid-cols-[minmax(0,44rem)_minmax(0,17rem)] justify-between gap-x-14 pt-8">
+      <div className="min-w-0">
+        <h1 className="title mb-10">Start a thread</h1>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="thread-category" className="text-xs font-mono text-[var(--color-text-secondary)]">Category</label>
-          <select
-            id="thread-category"
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-          >
-            {categories.map(c => (
-              <option key={c.id} value={c.id}>{categoryOptionLabel(c)}</option>
-            ))}
-          </select>
-          {selectedCategoryMeta?.mission && (
-            <div className="mt-1 p-3 border border-[var(--color-line)] bg-[var(--color-surface)] text-xs font-serif text-[var(--color-text-secondary)] leading-relaxed" data-testid="create-thread-category-guide">
-              <p className="text-[var(--color-text-primary)]">{selectedCategoryMeta.mission}</p>
-              {selectedCategoryMeta.starterPrompt && (
-                <p className="font-mono text-xs text-[var(--color-text-secondary)] mt-1.5">
-                  {selectedCategoryMeta.starterPrompt}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="thread-category" className="text-lg font-semibold">Category</label>
+            <select
+              id="thread-category"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="field"
+            >
+              {categories.map(c => (
+                <option key={c.id} value={c.id}>{categoryOptionLabel(c)}</option>
+              ))}
+            </select>
+            {selectedCategoryMeta?.mission && (
+              <div className="mt-2" data-testid="create-thread-category-guide">
+                <p>{selectedCategoryMeta.mission}</p>
+                {selectedCategoryMeta.starterPrompt && (
+                  <p className="mt-1 text-[var(--color-ash)]">{selectedCategoryMeta.starterPrompt}</p>
+                )}
+              </div>
+            )}
+          </div>
 
-        <div className="flex flex-col gap-2">
-          <label className="text-xs font-mono text-[var(--color-text-secondary)]">Title</label>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            placeholder="A chilling subject…"
-            className="bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] border border-[var(--color-line)] px-3 py-2 text-sm focus:border-[var(--color-accent-crimson)] focus:outline-none"
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-xs font-mono text-[var(--color-text-secondary)]">Initial Post</label>
-          <CommunityGuidelines />
-          <MarkdownEditor
-            value={content}
-            onChange={(e) => {
-              setContent(e.target.value)
-              noteStep(userId, 'post', 'started')
-            }}
-            placeholder={selectedCategoryMeta?.starterPrompt || 'What is on your mind?'}
-            rows={10}
-            disabled={isSubmitting}
-          />
-          <div className="mt-2">
-            <TranscribeButton
-              onTranscribed={(text) => {
-                setContent(prev => prev ? `${prev}\n\n${text}` : text)
-                noteStep(userId, 'post', 'started')
-              }}
+          <div className="flex flex-col gap-2">
+            <label className="text-lg font-semibold">Title</label>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              placeholder="A chilling subject…"
+              className="field"
             />
           </div>
-        </div>
 
-        <div className="flex items-center gap-4 mt-4 border-t border-[var(--color-line)] pt-6">
-          <button 
-            type="submit" 
-            // On the press: the browser stops a form with no title before handleSubmit.
-            onClick={() => noteStep(userId, 'post', 'submitted')}
-            className="bg-[var(--color-accent-crimson)] text-white font-mono text-xs px-5 py-3 hover:bg-red-700 transition-colors cursor-pointer"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Posting…' : 'Post Thread'}
-          </button>
-          <button 
-            type="button" 
-            className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs px-4 py-3 transition-colors cursor-pointer"
-            onClick={() => window.location.replace('/forum/')} 
-            disabled={isSubmitting}
-          >
-            Cancel
-          </button>
-          {error && <span className="form-err font-mono text-xs text-[var(--color-ember)]">{error}</span>}
-        </div>
-      </form>
+          <div className="flex flex-col gap-2">
+            <label className="text-lg font-semibold">Initial post</label>
+            <CommunityGuidelines />
+            <MarkdownEditor
+              value={content}
+              onChange={(e) => {
+                setContent(e.target.value)
+                noteStep(userId, 'post', 'started')
+              }}
+              placeholder={selectedCategoryMeta?.starterPrompt || 'What is on your mind?'}
+              rows={10}
+              disabled={isSubmitting}
+            />
+            <div className="mt-2">
+              <TranscribeButton
+                onTranscribed={(text) => {
+                  setContent(prev => prev ? `${prev}\n\n${text}` : text)
+                  noteStep(userId, 'post', 'started')
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              // On the press: the browser stops a form with no title before handleSubmit.
+              onClick={() => noteStep(userId, 'post', 'submitted')}
+              className="btn btn-primary"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Posting…' : 'Post thread'}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => window.location.replace('/forum/')}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            {error && <span className="form-err text-[var(--color-ember)]">{error}</span>}
+          </div>
+        </form>
+      </div>
+
+      <div className="arch hidden lg:block aspect-[3/4] sticky top-28 self-start">
+        {/* Scaled past the plate's paper margin. */}
+        <img src={ART.door.src} width="440" height="600" alt="" loading="lazy" />
+      </div>
     </div>
   )
 }

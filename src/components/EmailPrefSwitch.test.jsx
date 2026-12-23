@@ -32,7 +32,7 @@ test('saves a change and says so', async () => {
   render(<EmailPrefSwitch />)
   fireEvent.click(await screen.findByRole('checkbox'))
   expect(api.saveEmailPref).toHaveBeenCalledWith(false)
-  expect(await screen.findByText('✓ Saved')).toBeInTheDocument()
+  expect(await screen.findByText('Saved')).toBeInTheDocument()
   expect(screen.getByRole('checkbox')).not.toBeChecked()
 })
 

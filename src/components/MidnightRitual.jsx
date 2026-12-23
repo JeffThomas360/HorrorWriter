@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from './AuthContext'
+import { ART } from '../lib/coverArt'
 import { withProviders } from './Providers'
 import { supabase } from '../supabaseClient'
 import { formatSlot, isThisWeeks } from '../lib/ritualSchedule'
@@ -38,9 +39,9 @@ const ROTATING_FALLBACK_PROMPTS = [
 ]
 
 /**
- * The Midnight Ritual home box: 5 weekly rotating prompt frequencies (CH 13.0–13.4).
+ * The Midnight Ritual home box: the five most recent weekly prompts.
  * Each prompt stays active for 5 weeks as new ones unlock weekly.
- * Writers can tune frequencies, autosave drafts locally per channel, save to account,
+ * Writers can switch prompts, autosave drafts locally per channel, save to account,
  * and publish directly to the Forum for community feedback and critique.
  */
 function MidnightRitual() {
@@ -71,7 +72,7 @@ function MidnightRitual() {
         freq,
         name: weekLabel,
         prompt: dbP?.body || ROTATING_FALLBACK_PROMPTS[i],
-        category: i === 0 ? (fresh ? "This week's prompt" : 'Latest prompt') : `Still open · prompt ${i + 1}`,
+        category: i === 0 ? (fresh ? "This week's prompt" : 'Latest prompt') : `Prompt ${i + 1}, still open`,
         // An older date on the newest prompt reads as an abandoned site.
         showLiveSince: isDbPrompt && Boolean(dbP.goes_live_at) && (i > 0 || fresh),
         isDbPrompt,
@@ -232,7 +233,7 @@ function MidnightRitual() {
   const handleStartPublish = () => {
     if (!activeChannel || wordCount === 0 || overLimit || tooShort) return
     if (!activeChannel.isDbPrompt) {
-      setStatus({ kind: 'error', message: "This channel's prompt isn't live yet. Save your draft; you can publish once it airs." })
+      setStatus({ kind: 'error', message: "This prompt isn't live yet. Save your draft; you can publish once it opens." })
       return
     }
     if (!user) {
@@ -268,7 +269,7 @@ function MidnightRitual() {
           })
         }
       } else {
-        throw new Error("This channel's prompt isn't live yet, so it can't take entries.")
+        throw new Error("This prompt isn't live yet, so it can't take entries.")
       }
 
       const entryId = await fetchMyLatestEntryId(threadId, user.id)
@@ -284,93 +285,59 @@ function MidnightRitual() {
   }
 
   return (
-    <div id="midnight-ritual" className="midnight-ritual relative border border-[var(--color-upside)] bg-[var(--color-void)] p-6 my-10">
-      {/* Terminal Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-4 mb-5">
-        <div className="flex items-center gap-3">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-ember)]" />
-          <span className="font-mono text-xs text-[var(--color-upside)] font-bold">
-            The Midnight Ritual · weekly writing prompt
-          </span>
+    <section id="midnight-ritual" className="midnight-ritual my-16 scroll-mt-24">
+      <div className="grid md:grid-cols-[minmax(0,17rem)_1fr] lg:grid-cols-[minmax(0,22rem)_1fr] gap-8 lg:gap-16 items-center">
+        <div className="arch hidden md:block aspect-[3/4]">
+          <img src={ART.bell.src} width="440" height="600" alt="" loading="lazy" />
         </div>
 
-        {/* Multi-Channel Frequencies Tuner */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="font-mono text-xs text-[var(--color-text-secondary)] mr-1">
-            Prompts:
-          </span>
-          {channels.map((ch, idx) => {
-            const count = ch.dbPromptId ? entryCounts[ch.dbPromptId] || 0 : 0
-            return (
-            <button
-              key={ch.freq}
-              type="button"
-              onClick={() => handleTune(idx)}
-              aria-label={count ? `${ch.name}, ${count} ${count === 1 ? 'entry' : 'entries'}` : ch.name}
-              title={idx === 0 ? ch.category : `Prompt from ${idx} ${idx === 1 ? 'week' : 'weeks'} ago, still open`}
-              className={`font-mono text-xs px-3 py-2 min-h-[36px] border transition-all cursor-pointer ${
-                activeChannelIndex === idx
-                  ? 'bg-[var(--color-upside)] text-[var(--color-void)] border-[var(--color-upside)] font-black'
-                  : 'bg-[var(--color-surface)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'
-              }`}
-            >
-              {ch.name}
-              {count > 0 && (
-                <>
-                  {' '}
-                  <span aria-hidden="true" className="ml-1 px-1 bg-[var(--color-void)] text-[var(--color-ember)] font-bold">
-                    {count}
-                  </span>
-                </>
-              )}
-            </button>
-            )
-          })}
-        </div>
-      </div>
+        <div>
+          <h2 className="text-5xl lg:text-6xl mb-2">The Midnight Ritual</h2>
+          <p className="text-[var(--color-ash)] mb-6">
+            {activeChannel.showLiveSince
+              ? `Live since ${formatSlot(activeChannel.goes_live_at)}. `
+              : 'A new writing prompt every week. '}
+            {`${MIN_WORDS} to ${WORD_LIMIT} words to publish.`}
+            {activeChannelIndex === 0 && nextUnlock && ` Next: ${formatSlot(nextUnlock)}.`}
+          </p>
 
-      {/* Main Broadcast Box */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-        <div className="md:col-span-8">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="font-mono text-xs text-[var(--color-ember)] bg-[var(--color-ember)]/10 px-2 py-0.5 border border-[var(--color-ember)]/30">
-              {activeChannel.category}
-            </span>
-            <span className="font-mono text-xs text-[var(--color-text-secondary)]">
-              {activeChannel.showLiveSince
-                ? `Live since ${formatSlot(activeChannel.goes_live_at)} · ${MIN_WORDS} to ${WORD_LIMIT} words to publish`
-                : `${MIN_WORDS} to ${WORD_LIMIT} words to publish`}
-            </span>
-            {activeChannelIndex === 0 && nextUnlock && (
-              <span className="font-mono text-xs text-[var(--color-text-secondary)]">
-                (Next: {formatSlot(nextUnlock)})
-              </span>
-            )}
-          </div>
-          <blockquote
-            className="text-lg sm:text-xl font-serif italic text-[var(--color-text-primary)] leading-relaxed my-3"
-            style={{ textShadow: '0 0 12px rgba(25,165,184,0.2)' }}
-          >
+          <blockquote className="text-2xl lg:text-[2rem] italic leading-[1.35] mb-8 max-w-[34ch] lg:max-w-[38ch]">
             &ldquo;{activeChannel.prompt}&rdquo;
           </blockquote>
-          <p className="font-mono text-xs text-[var(--color-text-secondary)] mt-3">
-            Written by a human. Save private drafts to your account or publish for critique in the Forum.
-          </p>
-        </div>
 
-        <div className="md:col-span-4 flex flex-col gap-3 justify-center">
-          <button
-            type="button"
-            onClick={() => setIsWriting(!isWriting)}
-            className="border border-[var(--color-ember)] text-[var(--color-ember)] font-mono text-xs px-5 py-3 hover:bg-[var(--color-ember)] hover:text-[var(--color-void)] transition-all cursor-pointer text-center font-bold"
-          >
-            {isWriting ? 'Close the editor' : 'Write your response'}
-          </button>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-8">
+            <button type="button" onClick={() => setIsWriting(!isWriting)} className="btn btn-primary btn-lg">
+              {isWriting ? 'Close the editor' : 'Write your response'}
+            </button>
+            <p className="text-[var(--color-ash)] max-w-xs text-xs">
+              Written by a human. Save private drafts to your account or publish for critique in the Forum.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap" role="group" aria-label="Choose a prompt">
+            {channels.map((ch, idx) => {
+              const count = ch.dbPromptId ? entryCounts[ch.dbPromptId] || 0 : 0
+              return (
+                <button
+                  key={ch.freq}
+                  type="button"
+                  onClick={() => handleTune(idx)}
+                  aria-pressed={activeChannelIndex === idx}
+                  aria-label={count ? `${ch.name}, ${count} ${count === 1 ? 'entry' : 'entries'}` : ch.name}
+                  title={idx === 0 ? ch.category : `Prompt from ${idx} ${idx === 1 ? 'week' : 'weeks'} ago, still open`}
+                  className="chip"
+                >
+                  {ch.name}{' '}
+                  {count > 0 && <span aria-hidden="true" className="ml-2 font-semibold">{count}</span>}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
       {isWriting && (
-        <form onSubmit={handleSave} className="mt-6 border-t border-[var(--color-line)] pt-6 flex flex-col gap-3">
+        <form onSubmit={handleSave} className="mt-10 p-5 sm:p-8 rounded-md bg-[var(--color-surface)] flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <label htmlFor="ritual-text" className="font-mono text-xs text-[var(--color-text-secondary)]">
               Your response to prompt {activeChannelIndex + 1}
@@ -396,7 +363,7 @@ function MidnightRitual() {
           </div>
 
           {isPublishing ? (
-            <div className="p-4 bg-[var(--color-surface)] border border-[var(--color-upside)] mt-2">
+            <div className="p-5 rounded-md bg-[var(--color-raised)] mt-2">
               <div className="flex items-center justify-between mb-2">
                 <label htmlFor="ritual-title" className="font-mono text-xs text-[var(--color-upside)] font-bold">
                   Title your story:
@@ -410,7 +377,7 @@ function MidnightRitual() {
                 onChange={(e) => setStoryTitle(e.target.value)}
                 placeholder="Enter a story title…"
                 maxLength={200}
-                className="w-full bg-[var(--color-void)] text-[var(--color-text-primary)] border border-[var(--color-line)] p-3 font-serif text-sm focus:border-[var(--color-upside)] outline-none mb-3"
+                className="field mb-3"
               />
               <p className="font-serif italic text-xs text-[var(--color-text-secondary)] mb-4">
                 Your piece will be published as an open critique thread under Midnight Rituals in the Forum. Community writers can read and comment on your submission.
@@ -420,7 +387,7 @@ function MidnightRitual() {
                   type="button"
                   onClick={() => setIsPublishing(false)}
                   disabled={status.kind === 'saving'}
-                  className="font-mono text-xs px-4 py-2 border border-[var(--color-line)] text-[var(--color-text-secondary)] hover:border-white cursor-pointer"
+                  className="btn"
                 >
                   Cancel
                 </button>
@@ -428,7 +395,7 @@ function MidnightRitual() {
                   type="button"
                   onClick={handleConfirmPublish}
                   disabled={!storyTitle.trim() || status.kind === 'saving'}
-                  className="btn-vhs bg-[var(--color-accent-crimson)] text-white hover:bg-red-700 border-red-800 disabled:opacity-40 cursor-pointer"
+                  className="btn btn-primary"
                 >
                   {status.kind === 'saving' ? 'Publishing…' : 'Post to the Forum →'}
                 </button>
@@ -449,7 +416,7 @@ function MidnightRitual() {
                 <button
                   type="submit"
                   disabled={wordCount === 0 || overLimit || status.kind === 'saving'}
-                  className="btn-vhs disabled:opacity-40 cursor-pointer"
+                  className="btn"
                 >
                   Save draft
                 </button>
@@ -457,7 +424,7 @@ function MidnightRitual() {
                   type="button"
                   onClick={handleStartPublish}
                   disabled={wordCount === 0 || overLimit || tooShort || status.kind === 'saving'}
-                  className="btn-vhs bg-[var(--color-accent-crimson)] text-white hover:bg-red-700 border-red-800 disabled:opacity-40 cursor-pointer"
+                  className="btn btn-primary"
                 >
                   Publish for Critique →
                 </button>
@@ -466,7 +433,7 @@ function MidnightRitual() {
           )}
         </form>
       )}
-    </div>
+    </section>
   )
 }
 

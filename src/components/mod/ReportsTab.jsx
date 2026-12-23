@@ -10,9 +10,6 @@ import { toast } from '../../lib/notify'
 const MOD_MACROS = ['Spam', 'House Rules Violation', 'Plagiarism', 'False Flag']
 const TARGET_TYPES = ['story', 'critique', 'thread', 'post', 'user']
 
-const GHOST = 'border border-[var(--color-line-hi)] px-2 py-1 text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
-const FIELD = 'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none'
-
 export default function ReportsTab() {
   const queryClient = useQueryClient()
   const [reports, setReports] = useState([])
@@ -88,13 +85,13 @@ export default function ReportsTab() {
 
   const renderTargetLink = (type, id) => {
     const href = contentHref(type, id)
-    if (href) return <a href={href} className="underline hover:text-[var(--color-blood)]">View Content</a>
-    if (type === 'user') return <button className={GHOST} onClick={() => setActiveContextUserId(id)}>View User Context</button>
+    if (href) return <a href={href} className="link">View content</a>
+    if (type === 'user') return <button className="link cursor-pointer" onClick={() => setActiveContextUserId(id)}>View user context</button>
     return id
   }
 
-  if (loading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading reports…</p>
-  if (error) return <p className="text-sm text-[var(--color-blood)]">{error}</p>
+  if (loading) return <p className="text-[var(--color-ash)] animate-pulse">Loading reports…</p>
+  if (error) return <p className="text-sm text-[var(--color-ember)]">{error}</p>
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -112,13 +109,13 @@ export default function ReportsTab() {
       />
 
       <div className="flex flex-col gap-4 flex-[2] w-full min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={FIELD} aria-label="Filter by content type">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="field w-auto! cursor-pointer" aria-label="Filter by content type">
             <option value="all">All types</option>
             {TARGET_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          <label className="flex items-center gap-1.5 font-mono text-xs text-[var(--color-ash)] cursor-pointer">
-            <input type="checkbox" checked={urgentOnly} onChange={(e) => setUrgentOnly(e.target.checked)} />
+          <label className="flex min-h-11 items-center gap-2.5 text-sm cursor-pointer">
+            <input type="checkbox" className="size-5 accent-[var(--color-ember)]" checked={urgentOnly} onChange={(e) => setUrgentOnly(e.target.checked)} />
             Urgent only
           </label>
           <input
@@ -126,49 +123,46 @@ export default function ReportsTab() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search reporter, category, details…"
-            className={`${FIELD} flex-1 min-w-[10rem]`}
+            className="field flex-1 min-w-[14rem]"
             aria-label="Search reports"
           />
-          <span className="font-mono text-xs text-[var(--color-ash)]">{filtered.length} of {reports.length}</span>
+          <span className="text-sm tabular-nums text-[var(--color-ash)]">{filtered.length} of {reports.length}</span>
         </div>
 
         {reports.length === 0 ? (
-          <p className="text-sm text-[var(--color-ash)] italic font-serif">The queue is quiet. No open reports.</p>
+          <p className="text-sm text-[var(--color-ash)]">The queue is quiet. No open reports.</p>
         ) : filtered.length === 0 ? (
-          <p className="text-sm text-[var(--color-ash)] italic font-serif">No reports match these filters.</p>
+          <p className="text-sm text-[var(--color-ash)]">No reports match these filters.</p>
         ) : (
           filtered.map((r) => (
             <div
               key={r.id}
-              className={`card-surface p-4 ${r.category === 'urgent' ? 'border-[var(--color-blood)] bg-[rgba(200,16,46,0.06)]' : ''}`}
+              className={`flex flex-col gap-3 rounded-md border bg-[var(--color-surface)] p-5 ${r.category === 'urgent' ? 'border-[var(--color-blood)]' : 'border-transparent'}`}
             >
-              <div className="flex justify-between mb-2">
-                <strong className="font-mono text-sm text-[var(--color-bone)]">{r.target_type.toUpperCase()} — {categoryLabel(r.category)}</strong>
-                <span className="font-mono text-xs text-[var(--color-ash)]">{new Date(r.created_at).toLocaleString()}</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                <h3 className="text-lg"><span className="capitalize">{r.target_type}</span> — <span className={r.category === 'urgent' ? 'text-[var(--color-ember)]' : ''}>{categoryLabel(r.category)}</span></h3>
+                <span className="text-sm tabular-nums text-[var(--color-ash)]">{new Date(r.created_at).toLocaleString()}</span>
               </div>
-              <p className="text-sm text-[var(--color-bone)] my-2 flex items-center gap-2">
-                <span><strong>Reporter:</strong> {r.source === 'automated' ? 'Automated check' : r.profiles?.handle ? `@${r.profiles.handle}` : 'Unknown'}</span>
+              <p className="text-base">{r.details || <span className="text-[var(--color-ash)]">No details provided</span>}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                <span><span className="text-[var(--color-ash)]">Reporter</span> {r.source === 'automated' ? 'Automated check' : r.profiles?.handle ? `@${r.profiles.handle}` : 'Unknown'}</span>
                 {r.reporter_id && (
                   <button
                     type="button"
-                    className={GHOST}
+                    className="link cursor-pointer"
                     onClick={() => setActiveContextUserId(r.reporter_id)}
                   >
-                    Reporter Case File
+                    Reporter case file
                   </button>
                 )}
-              </p>
-              <p className="text-sm text-[var(--color-bone)] my-2">
-                <strong>Details:</strong> {r.details || 'None provided'}
-              </p>
-              <div className="flex flex-wrap items-center gap-2 mt-3">
                 {renderTargetLink(r.target_type, r.target_id)}
-                <div className="flex-1" />
-                <button className={GHOST} onClick={() => handleResolve(r.id, 'dismissed', 'Dismissed without action')}>Dismiss</button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <button className="btn" onClick={() => handleResolve(r.id, 'dismissed', 'Dismissed without action')}>Dismiss</button>
                 {MOD_MACROS.map((m) => (
-                  <button key={m} className={GHOST} onClick={() => handleResolve(r.id, 'actioned', m)}>{m}</button>
+                  <button key={m} className="btn" onClick={() => handleResolve(r.id, 'actioned', m)}>{m}</button>
                 ))}
-                <button className="btn-vhs" onClick={() => setCustomTarget(r.id)}>Custom Action…</button>
+                <button className="btn" onClick={() => setCustomTarget(r.id)}>Custom action…</button>
               </div>
             </div>
           ))
@@ -176,7 +170,7 @@ export default function ReportsTab() {
       </div>
 
       {activeContextUserId && (
-        <div className="flex-1 w-full lg:sticky lg:top-6 lg:max-w-sm">
+        <div className="flex-1 w-full rounded-md lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:max-w-md lg:overflow-y-auto">
           <UserModProfile userId={activeContextUserId} onClose={() => setActiveContextUserId(null)} />
         </div>
       )}

@@ -46,11 +46,11 @@ function TicketReplyBanner() {
   return (
     <div
       role="status"
-      className="border-b border-[var(--color-ember)] bg-[var(--color-surface)] font-mono text-xs text-[var(--color-ember)]"
+      className="border-b border-[var(--color-ember)] bg-[var(--color-surface)] text-sm text-[var(--color-ember)]"
     >
       <a
         href={`/my-tickets/#${encodeURIComponent(unseen.id)}`}
-        className="flex min-h-[44px] items-center justify-center px-6 py-2 text-center underline-offset-4 hover:underline focus-visible:underline"
+        className="flex min-h-[44px] items-center justify-center px-6 py-2 text-center underline underline-offset-4"
       >
         The Keeper answered your ticket: {unseen.subject}
       </a>

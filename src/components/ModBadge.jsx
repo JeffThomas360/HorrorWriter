@@ -8,7 +8,7 @@ export default function ModBadge({ role }) {
   const badge = badges?.find((b) => b.role === role)
   if (!badge) return null
   return (
-    <span className="mod-badge" title={`${badge.label} · site moderator`}>
+    <span className="mod-badge text-[var(--color-upside)]" title={`${badge.label}, site moderator`}>
       <span aria-hidden="true">{badge.emoji}</span> {badge.label}
     </span>
   )

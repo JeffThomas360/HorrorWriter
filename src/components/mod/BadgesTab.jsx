@@ -3,9 +3,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useModBadges } from '../../lib/useModBadges'
 import { setRoleBadge } from '../../lib/modActions'
 
-const FIELD = 'bg-[var(--color-void)] text-[var(--color-bone)] border border-[var(--color-line)] px-2 py-1.5 text-sm focus:border-[var(--color-ember)] outline-none'
-const GHOST_BTN = 'border border-[var(--color-line-hi)] px-3 py-1.5 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
-
 export default function BadgesTab() {
   const { data: badges, isLoading } = useModBadges()
   const qc = useQueryClient()
@@ -13,7 +10,7 @@ export default function BadgesTab() {
   const [busy, setBusy] = useState(null)        // role currently saving
   const [error, setError] = useState(null)
 
-  if (isLoading) return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading badges…</p>
+  if (isLoading) return <p className="text-[var(--color-ash)] animate-pulse">Loading badges…</p>
 
   const valueFor = (b) => draft[b.role] ?? { emoji: b.emoji, label: b.label }
 
@@ -30,18 +27,18 @@ export default function BadgesTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      {error && <p className="text-sm text-[var(--color-blood)]">{error}</p>}
-      <ul className="flex flex-col">
+      {error && <p className="text-sm text-[var(--color-ember)]">{error}</p>}
+      <ul className="divide-y divide-[var(--color-line)]">
         {(badges ?? []).map((b) => {
           const v = valueFor(b)
           const set = (patch) => setDraft((d) => ({ ...d, [b.role]: { ...v, ...patch } }))
           return (
-            <li key={b.role} className="mod-user-row flex items-center justify-between gap-3 border-b border-[var(--color-line)] py-3">
-              <span className="font-mono text-sm text-[var(--color-bone)]">{b.role}</span>
-              <span className="flex items-center gap-2">
-                <input value={v.emoji} onChange={(e) => set({ emoji: e.target.value })} aria-label={`Emoji for ${b.role}`} className={`${FIELD} w-14 text-center`} />
-                <input value={v.label} onChange={(e) => set({ label: e.target.value })} aria-label={`Label for ${b.role}`} className={FIELD} />
-                <button type="button" className={GHOST_BTN} disabled={busy === b.role || !draft[b.role]} onClick={() => save(b.role)}>Save</button>
+            <li key={b.role} className="mod-user-row grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[9rem_1fr] sm:items-center">
+              <span className="text-base font-medium capitalize">{b.role}</span>
+              <span className="flex items-center gap-3">
+                <input value={v.emoji} onChange={(e) => set({ emoji: e.target.value })} aria-label={`Emoji for ${b.role}`} className="field w-16! shrink-0 px-2! text-center" />
+                <input value={v.label} onChange={(e) => set({ label: e.target.value })} aria-label={`Label for ${b.role}`} className="field min-w-0 max-w-xs" />
+                <button type="button" className="btn" disabled={busy === b.role || !draft[b.role]} onClick={() => save(b.role)}>Save</button>
               </span>
             </li>
           )

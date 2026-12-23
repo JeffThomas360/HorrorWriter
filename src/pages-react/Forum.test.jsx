@@ -139,15 +139,15 @@ test('renders purposeful category labels, room banner, and real Ritual entry cou
   const ritualsItem = await findByText('Midnight Rituals')
   expect(ritualsItem.closest('li').textContent).toContain('7')
 
-  // Selecting 'First Lines & Snags' reveals its purpose banner and New Thread ?cat=crypt link
+  // Selecting 'First Lines & Snags' reveals its purpose banner and New thread ?cat=crypt link
   fireEvent.click(workshopItem.closest('li'))
   expect(getByTestId('category-purpose-banner').textContent).toMatch(/opening 250 words/i)
-  expect(await findByText('New Thread')).toHaveAttribute('href', '/forum/new/?cat=crypt')
+  expect(await findByText('New thread')).toHaveAttribute('href', '/forum/new/?cat=crypt')
 
-  // Selecting 'Notice Board' (coven) as a regular member hides New Thread
+  // Selecting 'Notice Board' (coven) as a regular member hides New thread
   const noticeItem = await findByText('Notice Board')
   fireEvent.click(noticeItem.closest('li'))
-  expect(queryByText('New Thread')).toBeNull()
+  expect(queryByText('New thread')).toBeNull()
   expect(await findByText(/Official dispatches from the Keeper appear here/i)).toBeTruthy()
 
   categoryRows = []

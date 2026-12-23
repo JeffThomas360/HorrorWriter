@@ -112,7 +112,7 @@ test.describe('Admin panel', () => {
         await page.route('**/rest/v1/rpc/mod_user_submissions*', (route) => route.fulfill({ json: [STORY, HIDDEN] }))
       })
 
-      test('the directory shows counts, red when something is hidden', async ({ page }) => {
+      test('the directory shows counts, marked when something is hidden', async ({ page }) => {
         await page.goto('/admin?tab=users')
         const row = page.locator('.admin-user-row', { hasText: 'sample_writer' })
         await expect(row.locator('td').nth(3)).toHaveText(/^2/)

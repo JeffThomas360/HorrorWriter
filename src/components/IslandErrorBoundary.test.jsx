@@ -26,14 +26,14 @@ describe('IslandErrorBoundary', () => {
     expect(screen.getByText('Normal content')).toBeInTheDocument()
   })
 
-  test('catches child component error and renders VHS fallback panel', () => {
+  test('catches child component error and renders the fallback panel', () => {
     render(
       <IslandErrorBoundary>
         <ProblemChild />
       </IslandErrorBoundary>
     )
-    expect(screen.getByText(/SIGNAL LOST/i)).toBeInTheDocument()
+    expect(screen.getByText(/stopped working/i)).toBeInTheDocument()
     expect(screen.getByText(/Test explosion!/i)).toBeInTheDocument()
-    expect(screen.getByText(/Re-establish Link/i)).toBeInTheDocument()
+    expect(screen.getByText(/Reload the page/i)).toBeInTheDocument()
   })
 })

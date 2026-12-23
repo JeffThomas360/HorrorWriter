@@ -1,12 +1,12 @@
-import VhsSleeveCard from './VhsSleeveCard'
+import BookCover from './BookCover'
 
-// The four covers VhsSleeveCard draws; `cover` is the only look the writer picks
-// that is saved. Stickers (New / Vol N / Archive) are set by the card itself.
+// The four covers BookCover draws; `cover` is the only look the writer picks
+// that is saved. The ribbon (New / Vol N) is set by the card itself.
 export const COVER_CHOICES = [
-  { id: 'blood', label: 'Blood Cut' },
-  { id: 'cyan', label: 'Channel 13' },
-  { id: 'bone', label: 'Grimoire Bone' },
-  { id: 'void', label: 'Midnight Void' },
+  { id: 'blood', label: 'Blood' },
+  { id: 'cyan', label: 'Verdigris' },
+  { id: 'bone', label: 'Bone' },
+  { id: 'void', label: 'Midnight' },
 ]
 
 /**
@@ -33,39 +33,34 @@ export default function StoryCardPreview({
   }
 
   return (
-    <div className="flex flex-col gap-5 p-5 bg-[var(--color-surface)] border border-[var(--color-line)]">
-      <div className="border-b border-[var(--color-line)] pb-3">
-        <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-[var(--color-upside)]">Live preview</span>
-        <p className="font-serif italic text-[12px] text-[var(--color-text-secondary)] mt-1">
-          Your story&rsquo;s card, as it will sit on the Library shelf.
-        </p>
+    <div className="flex items-start gap-6 lg:flex-col lg:gap-8">
+      <div className="w-[9.5rem] shrink-0 sm:w-52 lg:w-72">
+        <BookCover story={story} preview />
       </div>
 
-      <div className="w-[220px] max-w-full mx-auto">
-        <VhsSleeveCard story={story} preview />
-      </div>
-
-      <fieldset className="border-t border-[var(--color-line)] pt-4">
-        <legend className="block font-mono text-[11px] uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">
-          Cover colour
-        </legend>
-        <div className="flex flex-wrap gap-1.5">
+      <fieldset>
+        <legend className="mb-3 font-semibold">Cover colour</legend>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:flex sm:gap-2.5">
           {COVER_CHOICES.map((c) => (
             <button
               key={c.id}
               type="button"
               aria-pressed={cover === c.id}
               onClick={() => onCoverChange?.(c.id)}
-              className={`px-2.5 py-1 font-mono text-[12px] uppercase border transition-colors cursor-pointer ${
-                cover === c.id
-                  ? 'bg-[var(--color-blood)] text-white border-[var(--color-blood)]'
-                  : 'bg-[var(--color-void)] text-[var(--color-text-secondary)] border-[var(--color-line)] hover:border-white'
-              }`}
+              className="group flex w-16 cursor-pointer flex-col items-start gap-2.5 text-left text-xs text-[var(--color-ash)] hover:text-[var(--color-bone)] aria-pressed:text-[var(--color-bone)]"
             >
+              <span
+                aria-hidden="true"
+                className={`book-${c.id} block h-16 w-11 rounded-[2px_4px_4px_2px] outline-2 outline-offset-4 outline-transparent transition-[outline-color] group-hover:outline-[var(--color-line-hi)] group-aria-pressed:outline-[var(--color-ember)]!`}
+                style={{ background: 'linear-gradient(to top, var(--book-face) 34%, var(--book) 34%)' }}
+              />
               {c.label}
             </button>
           ))}
         </div>
+        {!storyId && (
+          <p className="mt-5 text-xs text-[var(--color-ash)]">The engraving is chosen for you when the story is published.</p>
+        )}
       </fieldset>
     </div>
   )
