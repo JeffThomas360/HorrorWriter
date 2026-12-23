@@ -11,8 +11,10 @@ function titleSize(title) {
 
 // Keeps a short hyphenated word on one line ("Tell-Tale", not "Tell- / Tale").
 function titleWords(title) {
-  return title.split(/(\S+-\S+)/).map((part, i) => (
-    i % 2 && part.length <= 14 ? <span key={i} className="whitespace-nowrap">{part}</span> : part
+  return title.split(/(\s+)/).map((part, i) => (
+    part.length <= 14 && part.slice(1, -1).includes('-')
+      ? <span key={i} className="whitespace-nowrap">{part}</span>
+      : part
   ))
 }
 

@@ -120,4 +120,10 @@ describe('dropCapClass', () => {
   ])('leaves an opening with %s plain', (_, content) => {
     expect(dropCapClass(content)).toBe('')
   })
+
+  it('answers at once for a story made to stall it', () => {
+    const start = performance.now()
+    expect(dropCapClass(`${'## a\n\n'.repeat(5000)}${'x'.repeat(400)}`)).toBe('')
+    expect(performance.now() - start).toBeLessThan(500)
+  })
 })
