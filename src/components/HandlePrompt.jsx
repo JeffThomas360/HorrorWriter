@@ -116,8 +116,8 @@ function HandlePrompt() {
             Choose your handle
           </h2>
           <p className="mt-5">
-            This is the name other writers see beside your stories and critiques, like a pen name.
-            You can change it later in your profile.
+            Pick a name you&rsquo;d be proud to see on a horror story. It&rsquo;s how other writers will know you,
+            beside everything you write here. You can change it later in your profile.
           </p>
           {fromEmail && (
             <p className="mt-4">
