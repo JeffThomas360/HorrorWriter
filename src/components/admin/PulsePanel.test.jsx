@@ -1,5 +1,5 @@
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { test, expect, vi, afterEach } from 'vitest'
 
 let result
@@ -30,7 +30,7 @@ const base = () => ({
   topErrors: [],
 })
 
-afterEach(() => { cleanup(); fail = false; fetchPulse.mockClear() })
+afterEach(() => { cleanup(); onlineManager.setOnline(true); fail = false; fetchPulse.mockClear() })
 
 test('shows this week with the change from last week', async () => {
   result = base()
@@ -95,4 +95,12 @@ test('no tickets and no errors read as good news', async () => {
   expect(await screen.findByText('No one is waiting on you.')).toBeInTheDocument()
   expect(screen.getByText('Nothing reported this week.')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Open Site Errors' })).toHaveAttribute('href', '/admin/?tab=errors')
+})
+
+// React Query pauses a query while the browser is offline: no data, no error, not loading.
+test('offline says it could not read the pulse, instead of crashing', async () => {
+  onlineManager.setOnline(false)
+  renderIt()
+  expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't read the pulse/i)
+  expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
 })

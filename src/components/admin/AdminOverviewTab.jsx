@@ -45,7 +45,7 @@ function StatTile({ label, value, tone = 'default', onJump }) {
 }
 
 export default function AdminOverviewTab({ onNavigate }) {
-  const { data: stats, isLoading, error: statsError } = useQuery({
+  const { data: stats, isLoading, error: statsError, refetch: refetchStats } = useQuery({
     queryKey: ['admin', 'site-stats'],
     queryFn: fetchSiteStats,
     refetchInterval: 60_000,
@@ -69,8 +69,6 @@ export default function AdminOverviewTab({ onNavigate }) {
     refetchInterval: 60_000,
   })
   const waiting = queueTasks ? openCount(queueTasks) : 0
-
-  const s = stats ?? { totalUsers: 0, liveStories: 0, liveThreads: 0, liveCritiques: 0, reportsHandled: 0, activeSanctions: 0 }
 
   return (
     <div className="flex flex-col gap-8">
@@ -134,15 +132,18 @@ export default function AdminOverviewTab({ onNavigate }) {
         <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Site stats</h3>
         {isLoading ? (
           <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the ledger…</p>
-        ) : statsError ? (
-          <p role="alert" className="font-mono text-xs text-[var(--color-ember)]">Couldn't read the site stats: {statsError.message}</p>
+        ) : statsError || !stats ? ( // no error while offline: the read is only paused
+          <div role="alert" className="flex flex-col items-start gap-2">
+            <p className="font-mono text-xs text-[var(--color-ember)]">Couldn't read the site stats{statsError?.message ? `: ${statsError.message}` : '.'}</p>
+            <button type="button" onClick={() => refetchStats()} className="font-mono text-xs underline text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer">Try again</button>
+          </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {STAT_TILES.map((t) => (
               <StatTile
                 key={t.key}
                 label={t.label}
-                value={s[t.key]}
+                value={stats[t.key]}
                 tone={t.tone}
                 onJump={t.jump ? () => onNavigate?.(t.jump) : undefined}
               />

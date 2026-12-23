@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { searchUsers, fetchActiveSanctions } from '../../lib/modActions'
 import { isPermanentBan } from '../../lib/moderation'
 import UserModProfile from './UserModProfile'
+import LoadError from '../LoadError'
 
 const GHOST = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs text-[var(--color-bone)] transition-colors hover:border-[var(--color-bone)] cursor-pointer disabled:opacity-50'
 const FIELD = 'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none'
@@ -13,7 +14,8 @@ const FIELD = 'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-
  * sanction state, not two copies of the same logic drifting apart.
  */
 export default function SanctionsTab() {
-  const [roster, setRoster] = useState([])
+  const [roster, setRoster] = useState(null) // null until it loads, and when it fails: not "nobody"
+  const [rosterError, setRosterError] = useState(null)
   const [rosterLoading, setRosterLoading] = useState(true)
   const [q, setQ] = useState('')
   const [results, setResults] = useState(null)
@@ -25,8 +27,10 @@ export default function SanctionsTab() {
     setRosterLoading(true)
     try {
       setRoster(await fetchActiveSanctions())
+      setRosterError(null)
     } catch (err) {
-      setError(err.message)
+      setRoster(null)
+      setRosterError(err)
     } finally {
       setRosterLoading(false)
     }
@@ -95,10 +99,17 @@ export default function SanctionsTab() {
 
         <div>
           <h4 className="font-mono text-xs text-[var(--color-ash)] mb-2">
-            Currently sanctioned ({roster.length})
+            Currently sanctioned{roster && ` (${roster.length})`}
           </h4>
           {rosterLoading ? (
             <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
+          ) : !roster ? (
+            <LoadError
+              title="Couldn't load the sanctions list"
+              message="The request failed, so someone may be suspended without showing here."
+              onRetry={loadRoster}
+              error={rosterError}
+            />
           ) : roster.length === 0 ? (
             <p className="text-sm text-[var(--color-ash)] italic font-serif">Nobody is currently suspended.</p>
           ) : (

@@ -9,6 +9,7 @@ import ConfirmDialog from './ConfirmDialog'
 import CaseFileTabs from './CaseFileTabs'
 import UserSubmissions from './UserSubmissions'
 import UserDossier from './UserDossier'
+import LoadError from '../LoadError'
 
 const CASE_FILE_TABS = [
   { id: 'admin', label: 'Administrative' },
@@ -28,6 +29,10 @@ const SANCTION_OPTIONS = [
 
 const ROLE_OPTIONS = ['sentinel', 'moderator', 'warden']
 const SCOPE_OPTIONS = ['all', 'forum', 'library']
+
+// fetchUserCaseFile gives null for a list whose request failed: no count, and not "none on file".
+const countLabel = (list) => (list ? ` (${list.length})` : '')
+const LIST_FAILED = <p className="text-xs text-[var(--color-ember)]">Couldn't load.</p>
 
 /** How long a logged sanction was for, from the metadata mod_apply_sanction wrote. */
 function sanctionDuration(a) {
@@ -95,14 +100,17 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
     if (error) toast.error(error.message)
     else {
-      setCaseFile((cf) => ({ ...cf, notes: [data, ...(cf?.notes ?? [])] }))
       setNewNote('')
+      if (caseFile?.notes) setCaseFile((cf) => ({ ...cf, notes: [data, ...cf.notes] }))
+      else await load() // the earlier notes never loaded: don't show this one as if it were all of them
     }
   }
 
   const tabs = isKeeper ? [...CASE_FILE_TABS, DOSSIER_TAB] : CASE_FILE_TABS
   // A tab this viewer has no right to (or a name that is no tab) falls back to the first.
   const activeTab = tabs.some((t) => t.id === tab) ? tab : 'admin'
+
+  const listFailed = !!caseFile && Object.values(caseFile).includes(null)
 
   const isSanctioned = profile?.banned_until && new Date(profile.banned_until) > new Date()
   const isPermanent = isPermanentBan(profile?.banned_until)
@@ -183,6 +191,14 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
           <UserDossier userId={userId} handle={profile.handle} />
         ) : (
           <div className="flex flex-col gap-6">
+            {listFailed && (
+              <LoadError
+                title="Part of this case file didn't load"
+                message="Check the full record before you act on it."
+                onRetry={load}
+              />
+            )}
+
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <span className="block font-mono text-xs text-[var(--color-ash)]">Joined</span>
@@ -264,9 +280,9 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
             <section>
               <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
-                Reports against this user ({caseFile?.reportsAgainst.length ?? 0})
+                Reports against this user{countLabel(caseFile?.reportsAgainst)}
               </h4>
-              {(caseFile?.reportsAgainst.length ?? 0) === 0 ? (
+              {!caseFile?.reportsAgainst ? LIST_FAILED : caseFile.reportsAgainst.length === 0 ? (
                 <p className="text-xs text-[var(--color-ash)] italic font-serif">None on file.</p>
               ) : (
                 <ul className="flex flex-col gap-2">
@@ -283,9 +299,9 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
             <section>
               <h4 className="font-mono text-xs text-[var(--color-ash)] border-b border-[var(--color-line)] pb-2 mb-2">
-                Reports filed by this user ({caseFile?.reportsFiled.length ?? 0})
+                Reports filed by this user{countLabel(caseFile?.reportsFiled)}
               </h4>
-              {(caseFile?.reportsFiled.length ?? 0) === 0 ? (
+              {!caseFile?.reportsFiled ? LIST_FAILED : caseFile.reportsFiled.length === 0 ? (
                 <p className="text-xs text-[var(--color-ash)] italic font-serif">None on file.</p>
               ) : (
                 <ul className="flex flex-col gap-2">
@@ -310,7 +326,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
               </h4>
               {!canReadAudit ? (
                 <p className="text-xs text-[var(--color-ash)]">Requires Warden access.</p>
-              ) : (caseFile?.actionsAgainst.length ?? 0) === 0 ? (
+              ) : !caseFile?.actionsAgainst ? LIST_FAILED : caseFile.actionsAgainst.length === 0 ? (
                 <p className="text-xs text-[var(--color-ash)] italic font-serif">None on file.</p>
               ) : (
                 <ul className="flex flex-col gap-2">
@@ -332,7 +348,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                 Mod notes
               </h4>
               <div className="flex flex-col gap-2 mb-3">
-                {(caseFile?.notes.length ?? 0) === 0 ? (
+                {!caseFile?.notes ? LIST_FAILED : caseFile.notes.length === 0 ? (
                   <p className="text-xs text-[var(--color-ash)] italic font-serif">No internal notes on this user.</p>
                 ) : caseFile.notes.map((n) => (
                   <div key={n.id} className="card-surface p-3 text-xs">

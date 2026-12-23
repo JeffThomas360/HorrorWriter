@@ -1,16 +1,25 @@
 import { supabase } from '../supabaseClient'
 
+// A failed request must never read as "none". Checking `error` is not enough: a HEAD
+// count that gets a 404 has no body to parse, so supabase-js returns error: null and
+// count: null. Only a real number, or a real array, counts as an answer; anything else is null.
+const countOf = (res) => (!res.error && Number.isInteger(res.count) ? res.count : null)
+const listOf = (res) => (!res.error && Array.isArray(res.data) ? res.data : null)
+const listOrThrow = (res) => {
+  const list = listOf(res)
+  if (!list) throw new Error(res.error?.message || 'The list did not load')
+  return list
+}
+
 /** Search profiles by handle substring (for the Registry). */
 export async function searchUsers(query) {
   if (!supabase) throw new Error('Supabase not configured')
-  const { data, error } = await supabase
+  return listOrThrow(await supabase
     .from('profiles')
     .select('id, handle, display_name, avatar_url, mod_role, mod_scope')
     .ilike('handle', `%${query}%`)
     .order('handle')
-    .limit(20)
-  if (error) throw new Error(error.message)
-  return data ?? []
+    .limit(20))
 }
 
 /** Keeper-only: assign (or with role=null, revoke) a moderation role. */
@@ -160,6 +169,7 @@ export function contentHref(targetType, targetId) {
  * against them. Each list is capped; this is a triage view, not a full export.
  * Queries are RLS-scoped to the caller already, so a lower-privileged caller
  * simply gets an empty actionsAgainst array rather than an error.
+ * A list whose request failed is null, never [] ("none on file").
  */
 export async function fetchUserCaseFile(userId, { includeAudit = false } = {}) {
   if (!supabase) throw new Error('Supabase not configured')
@@ -187,19 +197,18 @@ export async function fetchUserCaseFile(userId, { includeAudit = false } = {}) {
 
   let actionsAgainst = []
   if (includeAudit) {
-    const { data } = await supabase
+    actionsAgainst = listOf(await supabase
       .from('mod_actions')
       .select('id, action, target_type, target_id, reason, metadata, created_at, profiles!actor_id(handle)')
       .eq('target_user_id', userId)
       .order('created_at', { ascending: false })
-      .limit(10)
-    actionsAgainst = data ?? []
+      .limit(10))
   }
 
   return {
-    reportsAgainst: reportsAgainstRes.data ?? [],
-    reportsFiled: reportsFiledRes.data ?? [],
-    notes: notesRes.data ?? [],
+    reportsAgainst: listOf(reportsAgainstRes),
+    reportsFiled: listOf(reportsFiledRes),
+    notes: listOf(notesRes),
     actionsAgainst,
   }
 }
@@ -208,6 +217,7 @@ export async function fetchUserCaseFile(userId, { includeAudit = false } = {}) {
  * Counts for the Overview tab's stat row. Every query here is scoped by the
  * same RLS the individual tabs already rely on, so a lower-privileged mod
  * just sees the numbers their role can see — nothing new is exposed.
+ * A count whose request failed is null, so one failure doesn't hide the others.
  */
 export async function fetchOverviewCounts() {
   if (!supabase) throw new Error('Supabase not configured')
@@ -220,31 +230,27 @@ export async function fetchOverviewCounts() {
   ])
 
   return {
-    openReports: reports.count ?? 0,
-    openAppeals: appeals.count ?? 0,
-    pendingStorms: storms.count ?? 0,
-    activeSanctions: sanctioned.data?.length ?? 0,
+    openReports: countOf(reports),
+    openAppeals: countOf(appeals),
+    pendingStorms: countOf(storms),
+    activeSanctions: listOf(sanctioned)?.length ?? null,
   }
 }
 
 /** Recent audit trail — requires read_audit (warden/keeper); callers should gate on modCan first. */
 export async function fetchRecentModActions(limit = 12) {
   if (!supabase) throw new Error('Supabase not configured')
-  const { data, error } = await supabase
+  return listOrThrow(await supabase
     .from('mod_actions')
     .select('id, action, target_type, target_id, target_user_id, reason, created_at, profiles!actor_id(handle), target_user:profiles!target_user_id(handle)')
     .order('created_at', { ascending: false })
-    .limit(limit)
-  if (error) throw new Error(error.message)
-  return data ?? []
+    .limit(limit))
 }
 
 /** All currently-active sanctions, for the Sanctions tab's roster view. */
 export async function fetchActiveSanctions() {
   if (!supabase) throw new Error('Supabase not configured')
-  const { data, error } = await supabase.rpc('mod_active_sanctions')
-  if (error) throw new Error(error.message)
-  return data ?? []
+  return listOrThrow(await supabase.rpc('mod_active_sanctions'))
 }
 
 /**
@@ -271,12 +277,14 @@ export async function fetchSiteStats() {
   const failed = [users, stories, threads, critiques, reportsHandled, sanctioned].find((r) => r.error)
   if (failed) throw failed.error
 
-  return {
-    totalUsers: users.count ?? 0,
-    liveStories: stories.count ?? 0,
-    liveThreads: threads.count ?? 0,
-    liveCritiques: critiques.count ?? 0,
-    reportsHandled: reportsHandled.count ?? 0,
-    activeSanctions: sanctioned.data?.length ?? 0,
+  const stats = {
+    totalUsers: countOf(users),
+    liveStories: countOf(stories),
+    liveThreads: countOf(threads),
+    liveCritiques: countOf(critiques),
+    reportsHandled: countOf(reportsHandled),
+    activeSanctions: listOf(sanctioned)?.length ?? null,
   }
+  if (Object.values(stats).includes(null)) throw new Error('a count came back empty')
+  return stats
 }

@@ -9,12 +9,18 @@ const h = vi.hoisted(() => {
     for (const m of ['select', 'eq', 'order', 'limit', 'single']) q[m] = () => q
     return q
   }
-  return { query, viewer: null, target: null, actions: [], rpcError: null, rpcs: [], onRpc: null }
+  return { query, viewer: null, target: null, actions: [], rpcError: null, rpcs: [], onRpc: null, failTables: [], notes: [] }
 })
 
 vi.mock('../../supabaseClient', () => ({
   supabase: {
-    from: (table) => h.query({ data: table === 'mod_actions' ? h.actions : [], error: null }),
+    from: (table) => {
+      const q = h.query(h.failTables.includes(table)
+        ? { data: null, error: { message: 'Bad Gateway' } }
+        : { data: { mod_actions: h.actions, mod_notes: h.notes }[table] ?? [], error: null })
+      q.insert = () => h.query({ data: h.notes[0] ?? null, error: null })
+      return q
+    },
     rpc: (name, args) => {
       if (name === 'mod_get_profile') return h.query({ data: h.target, error: null })
       h.rpcs.push({ name, args })
@@ -51,6 +57,8 @@ beforeEach(() => {
   h.rpcError = null
   h.rpcs = []
   h.onRpc = null
+  h.failTables = []
+  h.notes = []
   toast.success.mockClear()
   toast.error.mockClear()
 })
@@ -234,4 +242,51 @@ test('a Keeper can assign a moderation role directly from the case file', async 
     name: 'set_mod_role',
     args: { p_target: 'target', p_role: 'moderator', p_scope: 'forum' },
   })
+})
+
+// ── A list that failed to load is not an empty list ──────
+test('lists that are really empty say so, with no failure notice', async () => {
+  await openCaseFile()
+  expect(screen.getByText('Reports against this user (0)')).toBeInTheDocument()
+  expect(screen.getAllByText('None on file.')).toHaveLength(3)
+  expect(screen.getByText('No internal notes on this user.')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('failed lists are named, show no count, and load on a retry', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.failTables = ['reports', 'mod_notes', 'mod_actions']
+  await openCaseFile()
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  expect(screen.getAllByText("Couldn't load.")).toHaveLength(4)
+  expect(screen.queryByText('None on file.')).toBeNull()
+  expect(screen.queryByText('No internal notes on this user.')).toBeNull()
+  expect(screen.queryByText(/this user \(\d/)).toBeNull()
+  h.failTables = []
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByText('Reports against this user (0)')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('one failed list leaves the others readable', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.failTables = ['mod_actions']
+  await openCaseFile()
+  expect(screen.getAllByText("Couldn't load.")).toHaveLength(1)
+  expect(screen.getByText('Reports against this user (0)')).toBeInTheDocument()
+})
+
+test('adding a note while the notes are unread re-reads them, so one note never looks like all of them', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.failTables = ['mod_notes']
+  await openCaseFile()
+  h.failTables = []
+  h.notes = [
+    { id: 'n2', note: 'Second warning', created_at: '2026-11-07T00:00:00Z', profiles: { handle: 'warden_wendy' } },
+    { id: 'n1', note: 'First warning', created_at: '2026-11-06T00:00:00Z', profiles: { handle: 'warden_wendy' } },
+  ]
+  fireEvent.change(screen.getByPlaceholderText(/behavioral note/i), { target: { value: 'Second warning' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+  expect(await screen.findByText('First warning')).toBeInTheDocument()
+  expect(screen.getByText('Second warning')).toBeInTheDocument()
 })
