@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useModBadges } from '../../lib/useModBadges'
 import { setRoleBadge } from '../../lib/modActions'
 import { MEMBER_BADGES_KEY, useMemberBadges, saveMemberBadge, deleteMemberBadge } from '../../lib/memberBadges'
 import { toast } from '../../lib/notify'
 import ConfirmDialog from './ConfirmDialog'
+import EmojiChoices from './EmojiChoices'
 import LoadError from '../LoadError'
 
 // The database returns staff badges in no set order, and a rename moves one to the end.
@@ -129,6 +130,8 @@ const Loading = () => <p className="text-[var(--color-ash)] animate-pulse">Loadi
 function BadgeRow({ name, badge, saveLabel = 'Save', onSave, onRemove, children }) {
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const emojiButton = useRef(null)
   const value = draft ?? { emoji: badge.emoji, label: badge.label }
   const set = (patch) => setDraft({ ...value, ...patch })
   const ready = draft && value.emoji.trim() && value.label.trim()
@@ -136,6 +139,7 @@ function BadgeRow({ name, badge, saveLabel = 'Save', onSave, onRemove, children 
   const submit = async (e) => {
     e.preventDefault()
     if (!ready || busy) return
+    setPicking(false)
     setBusy(true)
     try {
       await onSave(value)
@@ -149,10 +153,27 @@ function BadgeRow({ name, badge, saveLabel = 'Save', onSave, onRemove, children 
   }
 
   return (
-    <li className="mod-user-row grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[9rem_1fr] sm:items-center">
+    <li className="mod-user-row grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[9rem_1fr] sm:items-baseline">
       {children}
       <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
-        <input value={value.emoji} onChange={(e) => set({ emoji: e.target.value })} aria-label={`Emoji for ${name}`} placeholder="Emoji" className="field w-16! shrink-0 px-2! text-center" />
+        <button
+          ref={emojiButton}
+          type="button"
+          aria-label={`Emoji for ${name}: ${value.emoji || 'none yet'}`}
+          aria-expanded={picking}
+          onClick={() => setPicking(!picking)}
+          className="field w-16! shrink-0 cursor-pointer px-2! text-center"
+        >
+          {value.emoji || <span className="text-[var(--color-ash)]">Emoji</span>}
+        </button>
+        {picking && (
+          <EmojiChoices
+            name={name}
+            value={value.emoji}
+            onChange={(emoji) => set({ emoji })}
+            onClose={() => { setPicking(false); emojiButton.current?.focus() }}
+          />
+        )}
         <input value={value.label} onChange={(e) => set({ label: e.target.value })} aria-label={`Label for ${name}`} placeholder="Name" maxLength={40} className="field min-w-0 max-w-xs flex-1 basis-40" />
         <button type="submit" className="btn" disabled={busy || !ready}>{saveLabel}</button>
         {onRemove && <button type="button" className="btn" disabled={busy} onClick={onRemove} aria-label={`Remove ${name}`}>Remove</button>}
