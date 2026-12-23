@@ -56,6 +56,8 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
+const emojiBox = (name) => screen.getByRole('button', { name: new RegExp(`^Emoji for ${name}`) })
+
 // ── The Badges tab ───────────────────────────────────────
 test('staff badges stay in rank order and can be renamed but not removed', async () => {
   show(<BadgesTab />)
@@ -70,7 +72,10 @@ test('adding a badge sends it, shows it, and empties the form for the next', asy
   show(<BadgesTab />)
   const add = await screen.findByRole('button', { name: 'Add badge' })
   expect(add).toBeDisabled()
-  fireEvent.change(screen.getByLabelText('Emoji for the new badge'), { target: { value: '🦇' } })
+  fireEvent.click(emojiBox('the new badge'))
+  fireEvent.click(screen.getByRole('button', { name: 'bat' }))
+  expect(emojiBox('the new badge')).toHaveTextContent('🦇')
+  expect(screen.queryByRole('group', { name: /choose an emoji/i })).toBeNull() // picking one closes the set
   expect(add).toBeDisabled() // no name yet
   fireEvent.change(screen.getByLabelText('Label for the new badge'), { target: { value: 'Night Owl' } })
   fireEvent.click(add)
@@ -82,12 +87,27 @@ test('adding a badge sends it, shows it, and empties the form for the next', asy
 test('a refused badge says why and keeps what was typed', async () => {
   h.rpcError = { message: '"Keeper" is a staff badge. Choose another name.' }
   show(<BadgesTab />)
-  fireEvent.change(await screen.findByLabelText('Emoji for the new badge'), { target: { value: '🦇' } })
+  await screen.findByRole('button', { name: 'Add badge' })
+  fireEvent.click(emojiBox('the new badge'))
+  fireEvent.click(screen.getByRole('button', { name: 'bat' }))
   fireEvent.change(screen.getByLabelText('Label for the new badge'), { target: { value: 'Keeper' } })
   fireEvent.click(screen.getByRole('button', { name: 'Add badge' }))
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith(h.rpcError.message))
   expect(screen.getByLabelText('Label for the new badge')).toHaveValue('Keeper')
   expect(toast.success).not.toHaveBeenCalled()
+})
+
+test('an emoji that is not in the set can be pasted, and Escape closes the set', async () => {
+  show(<BadgesTab />)
+  await screen.findByLabelText('Label for keeper')
+  fireEvent.click(emojiBox('keeper'))
+  const own = screen.getByLabelText('Or paste your own')
+  expect(own).toHaveValue('🗝️')
+  fireEvent.change(own, { target: { value: '🏰' } })
+  expect(emojiBox('keeper')).toHaveTextContent('🏰')
+  fireEvent.keyDown(own, { key: 'Escape' })
+  expect(screen.queryByLabelText('Or paste your own')).toBeNull()
+  expect(emojiBox('keeper')).toHaveFocus()
 })
 
 test('renaming a member badge keeps its id, so everyone who has it keeps it', async () => {
