@@ -164,3 +164,14 @@ test('a thread in the list carries its author\'s badges, emoji only', async () =
   expect([...badges].map((b) => [b.dataset.user, b.dataset.compact])).toEqual([['u7', 'true']])
   threadRows = []
 })
+
+// Presence is whatever each browser says about itself: a visitor can claim any id and name.
+test('writers online carry no badges, so nobody can claim someone else\'s', async () => {
+  const { container, findByText } = render(<Forum />)
+  const lobby = channel.mock.results.at(-1).value
+  lobby.presenceState = () => ({ 'keepers-id': [{ handle: 'impostor' }], 'x': [{ handle: { not: 'a name' } }] })
+  act(() => lobby.on.mock.calls[0][2]())
+  const row = await findByText('@impostor')
+  expect(row.querySelector('[data-testid=badges]')).toBeNull()
+  expect(container.textContent).toContain('Writers online (1)')
+})

@@ -51,7 +51,7 @@ function CountCell({ tally }) {
 
 /** The badges a member has been given. A failed read says so: a dash would mean they have none. */
 function BadgesCell({ badges, userId }) {
-  const held = badges.data?.[userId]
+  const held = badges.data?.get(userId)
   return (
     <td className="py-3 pr-5">
       {badges.isError ? (

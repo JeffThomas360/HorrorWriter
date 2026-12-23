@@ -447,7 +447,8 @@ function Forum() {
             <p className="text-[var(--color-ash)]">No one else is here right now.</p>
           ) : (
             <ul className="flex flex-wrap gap-x-4 text-[var(--color-upside)]">
-              {writersOnline.map((u) => <li key={u.id}>@{u.handle} <NameBadges userId={u.id} compact /></li>)}
+              {/* No badges here: presence is each browser's own claim about who it is. */}
+              {writersOnline.map((u) => <li key={u.id}>@{u.handle}</li>)}
             </ul>
           )}
           {readersOnline > 0 && <p className="mt-1 text-[var(--color-ash)]">+ {readersOnline} reading</p>}

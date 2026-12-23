@@ -75,3 +75,10 @@ test.each([
   await new Promise((r) => setTimeout(r, 20))
   expect(container).toBeEmptyDOMElement()
 })
+
+test.each(['constructor', '__proto__', 'toString'])('an id that is really "%s" shows nothing and does not crash the page', async (userId) => {
+  const { container } = show(<><NameBadges userId={userId} /><NameBadges userId="jc" /></>)
+  await screen.findByText('Writer')
+  expect(container.querySelectorAll('.mod-badge')).toHaveLength(0)
+  expect(container.querySelectorAll('.member-badge')).toHaveLength(2)
+})
