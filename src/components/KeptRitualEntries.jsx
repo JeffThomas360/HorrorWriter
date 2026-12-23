@@ -3,6 +3,8 @@ import { useAuth } from './AuthContext'
 import { loadSealModules } from '../lib/sealLoader'
 import { saveTextFile } from '../lib/writingExport'
 import { reportClientError } from '../lib/errorReporter'
+import { screenContent } from '../lib/screenContent'
+import { supabase } from '../supabaseClient'
 import { listKeptEntries, restoreKeptEntry, openKeptEntry, keptEntryFile, deleteKeptEntry } from '../lib/ritualKeep'
 
 const WRONG_CODE_ERROR = "That code doesn't open this entry."
@@ -33,6 +35,8 @@ function KeptRow({ item, onGone }) {
     try {
       const api = await loadSealModules()
       const result = await restoreKeptEntry({ vaultId: item.id, code, sealApi: api })
+      // Back in its thread: screen it again, as a new entry would be. A hidden one is left as it is.
+      await screenContent(supabase, 'post', result?.entry_id)
       setRestored(result)
     } catch (err) {
       // The typed code never reaches an error message: only these fixed strings do.
@@ -93,8 +97,10 @@ function KeptRow({ item, onGone }) {
   const kept = new Date(item.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
 
   if (restored) {
-    const skipped = restored.critiques_skipped > 0
-      ? ` ${restored.critiques_skipped} ${restored.critiques_skipped === 1 ? 'critique was' : 'critiques were'} left out because ${restored.critiques_skipped === 1 ? 'its writer has' : 'their writers have'} left the site.`
+    // Skipped items are critiques or replies whose writer has left, and replies under such a critique.
+    const n = restored.critiques_skipped
+    const skipped = n > 0
+      ? ` ${n} ${n === 1 ? 'critique or reply was' : 'critiques and replies were'} left out because ${n === 1 ? 'its writer, or the writer it answered, has' : 'their writers, or the writers they answered, have'} left the site.`
       : ''
     return (
       <li role="status" className="border border-[var(--color-upside)] p-4 flex flex-col gap-2">

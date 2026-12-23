@@ -65,6 +65,18 @@ describe('keepRitualEntry', () => {
     })
   })
 
+  it('seals replies with the critique they answer as parent, not the entry', async () => {
+    const reply = { id: 'r-1', author_id: 'u-1', parent_post_id: 'c-1', content: 'Reply', created_at: '2026-10-04T00:00:00+00:00', mod_status: 'live' }
+    const prep = { ...PREP, posts: [...PREP.posts, reply], seals: { ...PREP.seals, 'r-1': 'sr' } }
+    rpc.mockImplementation(async (name) => (name === 'ritual_vault_prepare' ? { data: prep } : { data: 'v-1' }))
+    await keepRitualEntry({ postId: 'e-1', threadId: 't-1', code: 'CODE', sealApi })
+    const [payload] = sealApi.sealWriting.mock.calls[0]
+    expect(payload.critiques).toEqual([
+      expect.objectContaining({ key: 'c-1', parent_key: 'e-1', seal: 'sc' }),
+      expect.objectContaining({ key: 'r-1', parent_key: 'c-1', content: 'Reply', seal: 'sr' }),
+    ])
+  })
+
   it('retries once when something arrived between prepare and commit', async () => {
     let commits = 0
     rpc.mockImplementation(async (name) => {

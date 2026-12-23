@@ -25,6 +25,8 @@ vi.mock('./Turnstile', () => ({
   },
 }))
 
+const steps = vi.hoisted(() => ({ noteJoinStep: vi.fn() }))
+vi.mock('../lib/steps', () => steps)
 const SignInModal = (await import('./SignInModal')).default
 
 const NEUTRAL = 'If that email has an account, a sign-in link is on its way. Check your inbox (and spam).'
@@ -669,5 +671,59 @@ describe('SignInModal marks this browser as having asked for an email link', () 
     await sendLink()
     expect(await screen.findByText(NEUTRAL)).toBeInTheDocument()
     setItem.mockRestore()
+  })
+})
+
+// Where people give up while joining (lib/steps.js). Signing in is not joining.
+describe('Join steps', () => {
+  const noted = () => steps.noteJoinStep.mock.calls.map(([step]) => step)
+  const has = (step) => noted().includes(step)
+  beforeEach(() => steps.noteJoinStep.mockClear())
+
+  test('opening sign-in, and signing in, notes nothing', async () => {
+    localStorage.setItem(GATE_KEY, PASSED)
+    open()
+    await sendLink()
+    await waitFor(() => expect(signInWithOtp).toHaveBeenCalled())
+    expect(noted()).toEqual([])
+  })
+
+  test('opening Join is noted; the age check only once it is passed', async () => {
+    open({ initialMode: 'signup' })
+    await screen.findByLabelText('Month')
+    expect(has('opened')).toBe(true)
+    expect(has('age_passed')).toBe(false)
+    passGate()
+    await waitFor(() => expect(has('age_passed')).toBe(true))
+    expect(has('method_chosen')).toBe(false)
+  })
+
+  test('a visitor who fails the age check is not noted as passing it', async () => {
+    open({ initialMode: 'signup' })
+    fireEvent.change(await screen.findByLabelText('Month'), { target: { value: '1' } })
+    fireEvent.change(screen.getByLabelText('Year'), { target: { value: String(new Date().getFullYear() - 5) } })
+    fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+    await screen.findByText(/you must be at least/i)
+    expect(has('age_passed')).toBe(false)
+  })
+
+  test.each([[/continue with google/i], [/continue with email/i]])('choosing %s while joining is noted', async (name) => {
+    localStorage.setItem(GATE_KEY, PASSED)
+    open({ initialMode: 'signup' })
+    const button = await screen.findByRole('button', { name })
+    expect(has('method_chosen')).toBe(false)
+    fireEvent.click(button)
+    expect(has('method_chosen')).toBe(true)
+  })
+
+  test('reopening on sign-in after Join does not note Join again', async () => {
+    localStorage.setItem(GATE_KEY, PASSED)
+    const { rerender } = open({ initialMode: 'signup' })
+    await waitFor(() => expect(has('opened')).toBe(true))
+    rerender(<SignInModal isOpen={false} onClose={() => {}} initialMode="signup" />)
+    steps.noteJoinStep.mockClear()
+    rerender(<SignInModal isOpen onClose={() => {}} initialMode="signin" />)
+    await screen.findByRole('button', { name: /sign in with passkey/i })
+    expect(noted()).toEqual([])
   })
 })

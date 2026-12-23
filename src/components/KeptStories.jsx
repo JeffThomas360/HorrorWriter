@@ -30,7 +30,7 @@ function KeptStoryRow({ item, onGone }) {
     try {
       const api = await loadSealModules()
       const out = await restoreKeptStory({ vaultId: item.id, code, sealApi: api })
-      // Back in public: screen it again before anyone reads it, as a new story would be.
+      // Back in public: screen it again, as a new story would be.
       await screenContent(supabase, 'story', out.result?.book_id)
       setRestored(out)
     } catch (err) {

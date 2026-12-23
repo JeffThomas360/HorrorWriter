@@ -8,7 +8,7 @@ const COPY_FAILED = 'Copy failed — select the code and copy it'
 
 /**
  * "Keep it" from the delete dialog: shows a fresh recovery code, makes the writer tick that
- * they saved it, then locks the entry (and its critiques and mentor conversation) away.
+ * they saved it, then locks the entry (and its critiques, their replies and mentor conversation) away.
  * The code never leaves the browser.
  */
 export default function KeepRitualEntry({ entry, critiqueCount = 0, code, onCode, onBack, onKept }) {
@@ -86,8 +86,11 @@ export default function KeepRitualEntry({ entry, critiqueCount = 0, code, onCode
   return (
     <div role="alertdialog" aria-label="Keep this entry" className="flex flex-col gap-3 border border-[var(--color-upside)] bg-[var(--color-surface)] p-4">
       <p className="font-serif text-sm text-[var(--color-text-primary)]">
-        {what} the thread and {critiqueCount === 0 ? 'is' : 'are'} locked with the recovery code below.
-        Nobody can open them without it, including us. Restore any time and it all returns to its place.
+        {what} the thread{critiqueCount === 0 ? ' and is' : ', along with any replies, and are'} locked with the recovery code below.
+        Nobody can open {critiqueCount === 0 ? 'it' : 'them'} without it, including us. Restore any time and
+        {critiqueCount === 0
+          ? ' it returns to its place.'
+          : ' it all returns to its place, except anything by members who have since left, and replies to their critiques.'}
       </p>
       <p className="font-serif text-sm font-bold text-[var(--color-ember)]">
         Lose this code and the piece is gone for good. We can&rsquo;t reset it.
