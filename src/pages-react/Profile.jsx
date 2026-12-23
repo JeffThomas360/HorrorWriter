@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback, useId, cloneElement } from 'react'
 import { useAuth } from '../components/AuthContext'
-import { updateProfile, uploadAvatar } from '../lib/profile'
+import { updateProfile } from '../lib/profile'
 import { HANDLE_RE } from '../lib/handleChoice'
 import { registerPasskey, deletePasskey } from '../lib/passkey'
 import { supabase } from '../supabaseClient'
 import ProfileHead from '../components/ProfileHead'
+import ProfilePicture from '../components/ProfilePicture'
 import DeleteAccount from '../components/DeleteAccount'
 import EmailPrefSwitch from '../components/EmailPrefSwitch'
 import SealedWritingPrompt from '../components/SealedWritingPrompt'
@@ -33,7 +34,6 @@ function Profile() {
     website_url: '',
   })
   const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
   const [status, setStatus] = useState(null)
 
   const [passkeys, setPasskeys] = useState([])
@@ -70,7 +70,10 @@ function Profile() {
         website_url: profile.website_url || '',
       })
     }
-  }, [profile])
+    // Only when a saved field really changes: a new picture also reloads the profile, and must not
+    // wipe what is typed but not saved yet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.handle, profile?.display_name, profile?.bio, profile?.location, profile?.pronouns, profile?.website_url])
 
   if (!profile) {
     return (
@@ -120,26 +123,6 @@ function Profile() {
       toast.error(msg)
     } finally {
       setSaving(false)
-    }
-  }
-
-  const onAvatarPick = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    setStatus(null)
-    try {
-      const url = await uploadAvatar(user.id, file)
-      await updateProfile(user.id, { avatar_url: url })
-      await refreshProfile()
-      setStatus('saved')
-      toast.success('Avatar updated')
-    } catch (err) {
-      setStatus({ error: err?.message || 'Avatar upload failed.' })
-      toast.error(err?.message || 'Avatar upload failed.')
-    } finally {
-      setUploading(false)
-      e.target.value = ''
     }
   }
 
@@ -210,16 +193,7 @@ function Profile() {
         <ProfileHead profile={profile} />
         <div className="text-right flex flex-col gap-2 items-center sm:items-end">
           {joinedFmt && <p className="font-mono text-xs text-[var(--color-text-secondary)]">Joined {joinedFmt}</p>}
-          <label className="border border-[var(--color-line)] hover:border-white text-[var(--color-text-primary)] font-mono text-xs px-4 py-2 cursor-pointer transition-colors text-center inline-block">
-            {uploading ? 'Uploading…' : 'Change Avatar'}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
-              onChange={onAvatarPick}
-              className="hidden"
-              disabled={uploading}
-            />
-          </label>
+          <ProfilePicture userId={user.id} hasPicture={!!profile.avatar_url} onChanged={refreshProfile} />
         </div>
       </div>
 
