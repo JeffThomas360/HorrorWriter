@@ -24,6 +24,7 @@ import {
   fetchMyLatestEntryId,
   fetchEntryCounts,
 } from '../lib/ritualDraft'
+import { noteStep } from '../lib/steps'
 
 // The visual editor is only needed once the box opens.
 const RitualEditor = lazy(() => import('./RitualEditor'))
@@ -189,6 +190,8 @@ function MidnightRitual() {
     if (!local || countRitualWords(local) === 0 || countRitualWords(local) > WORD_LIMIT) return
     setText(local)
     setIsWriting(true)
+    // Written before they signed in, so handleChange had no member to note it for.
+    noteStep(user.id, 'ritual', 'started')
     const targetChannel = channels[chIdx]
     if (targetChannel.isDbPrompt) {
       saveRitualDraft({ promptId: targetChannel.dbPromptId, userId: user.id, content: local })
@@ -201,8 +204,14 @@ function MidnightRitual() {
     }
   }, [activePrompts, user, authLoading, channels, activeChannelIndex])
 
+  // However the box came to be open: the button, a link to this prompt, or sign-in.
+  useEffect(() => {
+    if (isWriting) noteStep(user?.id, 'ritual', 'opened')
+  }, [isWriting, user?.id])
+
   const handleChange = (value) => {
     setText(value)
+    noteStep(user?.id, 'ritual', 'started')
     if (activeChannel?.id) writeLocalDraft(activeChannel.id, value)
     if (status.kind !== 'idle') setStatus({ kind: 'idle' })
   }
@@ -240,6 +249,7 @@ function MidnightRitual() {
     const trimmedTitle = storyTitle.trim()
     if (!trimmedTitle || trimmedTitle.length > 200 || !user || !activeChannel) return
     if (savingRef.current) return
+    noteStep(user.id, 'ritual', 'submitted')
     savingRef.current = true
     setStatus({ kind: 'saving', message: 'Posting to the Forum…' })
 

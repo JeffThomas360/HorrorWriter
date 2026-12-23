@@ -6,6 +6,7 @@ import { MIN_AGE, PASSED, BLOCKED, meetsMinimumAge, selectableYears, readGate, w
 import Turnstile from './Turnstile'
 import { TURNSTILE_FAILED } from '../lib/turnstile'
 import { markEmailLinkRequested } from '../lib/passkeyPrompt'
+import { noteJoinStep } from '../lib/steps'
 
 // What a stranger is told after asking for a link. It must read the same whether or
 // not the address has an account, so it never says which.
@@ -37,6 +38,16 @@ const saveEmailCookie = (emailToSave) => {
 // The switch between Join and Sign in, and the collapsed email option: full-size
 // tap targets (44px), not small text links.
 const SWITCH_CLASS = 'inline-flex items-center justify-center min-h-11 px-3 underline cursor-pointer bg-transparent'
+
+// The Join screen is coming up. A browser that passed the age check before isn't asked
+// again, so it counts as past it. (Google on a browser with no verdict comes this way
+// too, returning members included: until they sign in there is no telling them apart.)
+function noteJoinOpened() {
+  const verdict = readGate()
+  if (verdict === BLOCKED) return
+  noteJoinStep('opened')
+  if (verdict === PASSED) noteJoinStep('age_passed')
+}
 
 // `initialMode` is the screen it opens on: 'signup' (Join) or 'signin'.
 export default function SignInModal({ isOpen, onClose, initialMode = 'signin' }) {
@@ -136,6 +147,7 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
   useEffect(() => {
     if (isOpen) {
       setMode(initialMode)
+      if (initialMode === 'signup') noteJoinOpened()
     } else {
       setEmail(getEmailCookie())
       setError(null)
@@ -166,6 +178,7 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
       writeGate(PASSED)
       setGate(PASSED)
       setGateError(null)
+      noteJoinStep('age_passed')
     } else {
       writeGate(BLOCKED)
       setGate(BLOCKED)
@@ -200,8 +213,10 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
     // sign-up path: a browser that hasn't passed the gate takes it first.
     if (gate !== PASSED) {
       setMode('signup')
+      noteJoinOpened()
       return
     }
+    if (joining) noteJoinStep('method_chosen')
     setIsGoogleSubmitting(true)
     setError(null)
     setMessage(null)
@@ -269,6 +284,9 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
       }, 500)
       return
     }
+
+    // Again here: the email field may have been opened on the sign-in screen.
+    if (joining) noteJoinStep('method_chosen')
 
     // The button is disabled without a token (unless the widget failed); this covers a
     // submit that gets around it.
@@ -496,7 +514,10 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
           ) : (
             <button
               type="button"
-              onClick={() => setShowEmail(true)}
+              onClick={() => {
+                setShowEmail(true)
+                if (joining) noteJoinStep('method_chosen')
+              }}
               disabled={anyBusy}
               className="w-full min-h-11 border border-[var(--color-line)] text-[var(--color-text-primary)] font-mono text-xs py-3 flex items-center justify-center gap-2 cursor-pointer hover:border-white"
             >
@@ -512,7 +533,10 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
         <p className="text-center text-xs font-serif mt-4">
           <button
             type="button"
-            onClick={() => setMode(joining ? 'signin' : 'signup')}
+            onClick={() => {
+              setMode(joining ? 'signin' : 'signup')
+              if (!joining) noteJoinOpened()
+            }}
             className={`${SWITCH_CLASS} text-[var(--color-text-primary)] hover:text-[var(--color-ember)]`}
           >
             {joining ? 'Already a member? Sign in' : 'New here? Create an account'}

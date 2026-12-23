@@ -35,6 +35,8 @@ vi.mock('../supabaseClient', () => ({
   },
 }))
 
+const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
+vi.mock('../lib/steps', () => steps)
 const CreateThread = (await import('./CreateThread')).default
 
 afterEach(() => {
@@ -79,4 +81,21 @@ test('allows a moderator to select Notice Board (coven) and pre-fills ?seed= int
 
   const textarea = container.querySelector('textarea.md-textarea')
   expect(textarea.value).toContain('> "The wood bled"')
+})
+
+// Where people give up (lib/steps.js). A ?seed= line is ours, not their writing.
+test('notes opening the form, the first writing, and pressing Post', async () => {
+  steps.noteStep.mockClear()
+  window.history.replaceState({}, '', '/forum/new/?seed=The+wood+bled')
+  authState = { session: { user: { id: 'u1' } }, profile: { handle: 'writer', mod_role: null }, isLoading: false }
+  const { findByText, container } = render(<CreateThread />)
+  await findByText('First Lines & Snags · Workshop')
+  const noted = () => steps.noteStep.mock.calls.map((c) => c.join('.'))
+  expect(noted()).toContain('u1.post.opened')
+  expect(noted()).not.toContain('u1.post.started')
+  fireEvent.change(container.querySelector('textarea'), { target: { value: 'Has anyone else heard it?' } })
+  expect(noted()).toContain('u1.post.started')
+  // No title yet, so the browser refuses the form. Still a press.
+  fireEvent.click(container.querySelector('button[type="submit"]'))
+  expect(noted()).toContain('u1.post.submitted')
 })
