@@ -3,6 +3,8 @@ import { useAuth } from './AuthContext'
 import { loadSealModules } from '../lib/sealLoader'
 import { saveTextFile } from '../lib/writingExport'
 import { reportClientError } from '../lib/errorReporter'
+import { screenContent } from '../lib/screenContent'
+import { supabase } from '../supabaseClient'
 import { listKeptEntries, restoreKeptEntry, openKeptEntry, keptEntryFile, deleteKeptEntry } from '../lib/ritualKeep'
 
 const WRONG_CODE_ERROR = "That code doesn't open this entry."
@@ -33,6 +35,8 @@ function KeptRow({ item, onGone }) {
     try {
       const api = await loadSealModules()
       const result = await restoreKeptEntry({ vaultId: item.id, code, sealApi: api })
+      // Back in its thread: screen it again, as a new entry would be. A hidden one is left as it is.
+      await screenContent(supabase, 'post', result?.entry_id)
       setRestored(result)
     } catch (err) {
       // The typed code never reaches an error message: only these fixed strings do.
