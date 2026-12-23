@@ -1,6 +1,7 @@
--- Behaviour test for 20261024000000_ritual_vault.sql. Rolls back; nothing is kept.
+-- Behaviour test for 20261024000000_ritual_vault.sql and 20261222000000_ritual_vault_replies.sql.
+-- Rolls back; nothing is kept.
 -- Success = final row 'ALL PASS'. Any failure raises 'FAIL: ...'.
--- Before merge: powershell -File scripts/sql/rehearse.ps1 -Test scripts/sql/test-ritual-vault.sql -Migration supabase/migrations/20261024000000_ritual_vault.sql
+-- Before merge: powershell -File scripts/sql/rehearse.ps1 -Test scripts/sql/test-ritual-vault.sql -Migration supabase/migrations/20261222000000_ritual_vault_replies.sql
 -- Uses throwaway users (…e2xx) and prompt (…f2xx); local dev points at PRODUCTION, so only run it this way.
 begin;
 
@@ -308,6 +309,225 @@ do $$ begin
   if exists (select 1 from public.ritual_vault where id = current_setting('test.vault3')::uuid) then raise exception 'FAIL: owner could not delete a vault row'; end if;
 end $$;
 reset role;
+
+-- ── Replies to critiques (20261222000000) ──────────────────────────────────
+-- entry 2101 (A)
+--   2102 critique (X)          -> 2103 reply (A), 2104 reply (Y), 2105 hidden reply (Y)
+--   2106 hidden critique (X)   -> 2107 visible reply (A)
+--   2108 critique (Y)          -> 2109 reply (X)
+-- Kept: 2102, 2103, 2104, 2108, 2109.
+select set_config('request.jwt.claims', '', true);
+insert into auth.users (id, email, aud, role, instance_id) values
+  ('00000000-0000-4000-8000-00000000e204', 'vault-critic-x@example.test', 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000'),
+  ('00000000-0000-4000-8000-00000000e205', 'vault-critic-y@example.test', 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000');
+insert into public.ritual_prompts (id, body, status, goes_live_at, source) values
+  ('00000000-0000-4000-8000-0000000f2002', 'A second vault prompt, for testing only.', 'scheduled', now() - interval '4 days', 'keeper');
+insert into public.threads (id, title, category_id, author_id, prompt_id) values
+  ('00000000-0000-4000-8000-0000000d2002', 'A second vault prompt, for testing only.', 'rituals', null, '00000000-0000-4000-8000-0000000f2002');
+insert into public.posts (id, thread_id, author_id, content, created_at) values
+  ('00000000-0000-4000-8000-0000000b2100', '00000000-0000-4000-8000-0000000d2002', null, 'A second vault prompt, for testing only.', now() - interval '2 days');
+insert into public.posts (id, thread_id, author_id, title, content, created_at, updated_at) values
+  ('00000000-0000-4000-8000-0000000b2101', '00000000-0000-4000-8000-0000000d2002', '00000000-0000-4000-8000-00000000e201',
+   'The Answered Entry', 'An entry whose critiques were answered.', now() - interval '36 hours', now() - interval '36 hours');
+insert into public.posts (id, thread_id, author_id, parent_post_id, content, created_at, updated_at, mod_status)
+select ('00000000-0000-4000-8000-0000000b' || v.id)::uuid, '00000000-0000-4000-8000-0000000d2002',
+       ('00000000-0000-4000-8000-00000000' || v.author)::uuid, ('00000000-0000-4000-8000-0000000b' || v.parent)::uuid,
+       'Text ' || v.id, now() - v.age, now() - v.age, v.status
+from (values
+  (1, '2102', 'e204', '2101', interval '30 hours', 'live'),
+  (2, '2103', 'e201', '2102', interval '29 hours', 'live'),
+  (3, '2104', 'e205', '2102', interval '28 hours', 'live'),
+  (4, '2105', 'e205', '2102', interval '27 hours', 'hidden'),
+  (5, '2106', 'e204', '2101', interval '26 hours', 'hidden'),
+  (6, '2107', 'e201', '2106', interval '25 hours', 'live'),
+  (7, '2108', 'e205', '2101', interval '24 hours', 'live'),
+  (8, '2109', 'e204', '2108', interval '23 hours', 'live')
+) v(n, id, author, parent, age, status) order by v.n;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000e201","role":"authenticated"}', true);
+set local role authenticated;
+select set_config('test.prep', public.ritual_vault_prepare('00000000-0000-4000-8000-0000000b2101')::text, true);
+reset role;
+do $$
+declare p jsonb := current_setting('test.prep')::jsonb; v_got text;
+begin
+  select string_agg(right(x->>'id', 4) || '<' || right(x->>'parent_post_id', 4), ' ' order by x->>'id') into v_got
+  from jsonb_array_elements(p->'posts') x;
+  if v_got is distinct from '2102<2101 2103<2102 2104<2102 2108<2101 2109<2108' then
+    raise exception 'FAIL: prepare must collect critiques and replies with their real parents, and nothing hidden or under hidden; got %', v_got; end if;
+  -- entry + 5
+  if (select count(*) from jsonb_object_keys(p->'seals')) <> 6 then raise exception 'FAIL: expected 6 seals, got %', p->'seals'; end if;
+end $$;
+
+-- A reply arriving between prepare and commit must make commit refuse, like a critique does.
+select set_config('request.jwt.claims', '', true);
+insert into public.posts (id, thread_id, author_id, parent_post_id, content) values
+  ('00000000-0000-4000-8000-0000000b2110', '00000000-0000-4000-8000-0000000d2002', '00000000-0000-4000-8000-00000000e204',
+   '00000000-0000-4000-8000-0000000b2102', 'A reply that arrived too late.');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000e201","role":"authenticated"}', true);
+set local role authenticated;
+do $$
+declare p jsonb := current_setting('test.prep')::jsonb;
+begin
+  begin perform public.ritual_vault_commit('00000000-0000-4000-8000-0000000b2101', (p->>'nonce')::uuid, 1, p->>'snapshot', current_setting('test.bundle'));
+    raise exception 'FAIL: commit ignored a reply added after prepare';
+  exception when sqlstate 'HW033' then null; end;
+end $$;
+reset role;
+select set_config('request.jwt.claims', '', true);
+delete from public.posts where id = '00000000-0000-4000-8000-0000000b2110';
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000e201","role":"authenticated"}', true);
+set local role authenticated;
+select set_config('test.prep', public.ritual_vault_prepare('00000000-0000-4000-8000-0000000b2101')::text, true);
+select set_config('test.vault4', public.ritual_vault_commit('00000000-0000-4000-8000-0000000b2101',
+  (current_setting('test.prep')::jsonb->>'nonce')::uuid, 1, current_setting('test.prep')::jsonb->>'snapshot', current_setting('test.bundle'))::text, true);
+reset role;
+
+-- The payload lists replies BEFORE their critiques: restore must sort that out itself.
+select set_config('test.payload', jsonb_set(pl, '{critiques}',
+  (select jsonb_agg(c order by c->>'created_at' desc) from jsonb_array_elements(pl->'critiques') c))::text, true)
+from (select pg_temp.mk_payload(current_setting('test.prep')::jsonb) as pl) s;
+
+-- ── Forged, orphaned and repeated replies are refused ──────────────────────
+create or replace function pg_temp.reparent(pl jsonb, p_id text, p_parent text) returns jsonb language sql as $f$
+  select jsonb_set(pl, '{critiques}', (select jsonb_agg(
+    case when right(c->>'key', 4) = p_id
+         then jsonb_set(c, '{parent_key}', to_jsonb('00000000-0000-4000-8000-0000000b' || p_parent)) else c end)
+    from jsonb_array_elements(pl->'critiques') c))
+$f$;
+-- Runs as postgres because the helper above is not callable by authenticated; restore goes by auth.uid().
+do $$
+declare pl jsonb := current_setting('test.payload')::jsonb; v uuid := current_setting('test.vault4')::uuid;
+begin
+  begin perform public.ritual_vault_restore(v, pg_temp.reparent(pl, '2103', '2108')); raise exception 'FAIL: a reply moved under another critique was restored';
+  exception when sqlstate 'HW036' then null; end;
+  begin perform public.ritual_vault_restore(v, pg_temp.reparent(pl, '2103', '2101')); raise exception 'FAIL: a reply promoted to a critique was restored';
+  exception when sqlstate 'HW036' then null; end;
+  begin perform public.ritual_vault_restore(v, pg_temp.reparent(pl, '2108', '2102')); raise exception 'FAIL: a critique demoted to a reply was restored';
+  exception when sqlstate 'HW036' then null; end;
+  -- the critique taken out, its genuinely sealed replies left in
+  begin perform public.ritual_vault_restore(v, jsonb_set(pl, '{critiques}',
+      (select jsonb_agg(c) from jsonb_array_elements(pl->'critiques') c where right(c->>'key', 4) <> '2102')));
+    raise exception 'FAIL: replies restored without the critique they answer';
+  exception when sqlstate 'HW036' then null; end;
+  begin perform public.ritual_vault_restore(v, jsonb_set(pl, '{critiques}', (pl->'critiques') || (pl#>'{critiques,0}'))); raise exception 'FAIL: a repeated item was accepted';
+  exception when sqlstate 'HW035' then null; end;
+end $$;
+
+-- ── Keep and restore a critique with replies ───────────────────────────────
+select set_config('test.notified', (select count(*) from public.notifications
+  where user_id in ('00000000-0000-4000-8000-00000000e204', '00000000-0000-4000-8000-00000000e205'))::text, true);
+set local role authenticated;
+select set_config('test.result', public.ritual_vault_restore(current_setting('test.vault4')::uuid, current_setting('test.payload')::jsonb)::text, true);
+reset role;
+do $$
+declare r jsonb := current_setting('test.result')::jsonb; v_got text;
+begin
+  if (r->>'critiques_restored')::int <> 5 or (r->>'critiques_skipped')::int <> 0 then raise exception 'FAIL: reply restore counts %', r; end if;
+  select string_agg(right(id::text, 4) || '<' || right(parent_post_id::text, 4) || ' ' || right(author_id::text, 4) || ' '
+           || content || ' ' || (extract(epoch from now() - created_at) / 3600)::int, ', ' order by id) into v_got
+  from public.posts where thread_id = (r->>'thread_id')::uuid and parent_post_id is not null;
+  if v_got is distinct from '2102<2101 e204 Text 2102 30, 2103<2102 e201 Text 2103 29, 2104<2102 e205 Text 2104 28, 2108<2101 e205 Text 2108 24, 2109<2108 e204 Text 2109 23' then
+    raise exception 'FAIL: replies not back in place with author, text and date; got %', v_got; end if;
+  -- the entry + 5
+  if not exists (select 1 from public.threads where id = (r->>'thread_id')::uuid and replies_count = 6) then raise exception 'FAIL: wrong replies_count after a restore with replies'; end if;
+  if (select count(*) from public.notifications where user_id in ('00000000-0000-4000-8000-00000000e204', '00000000-0000-4000-8000-00000000e205'))
+     <> current_setting('test.notified')::int then
+    raise exception 'FAIL: restoring old replies notified the critics again'; end if;
+end $$;
+
+-- A new reply afterwards still notifies the critic.
+insert into public.posts (id, thread_id, author_id, parent_post_id, content)
+select '00000000-0000-4000-8000-0000000b2111', (current_setting('test.result')::jsonb->>'thread_id')::uuid,
+       '00000000-0000-4000-8000-00000000e201', '00000000-0000-4000-8000-0000000b2102', 'A new reply.';
+do $$ begin
+  if (select count(*) from public.notifications where user_id in ('00000000-0000-4000-8000-00000000e204', '00000000-0000-4000-8000-00000000e205'))
+     <> current_setting('test.notified')::int + 1 then
+    raise exception 'FAIL: an ordinary reply no longer notifies the critic'; end if;
+end $$;
+select set_config('request.jwt.claims', '', true);
+delete from public.posts where id = '00000000-0000-4000-8000-0000000b2111';
+
+-- ── A critic whose account is gone takes the replies under their critique with them ──
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000e201","role":"authenticated"}', true);
+set local role authenticated;
+select set_config('test.prep', public.ritual_vault_prepare('00000000-0000-4000-8000-0000000b2101')::text, true);
+select set_config('test.vault5', public.ritual_vault_commit('00000000-0000-4000-8000-0000000b2101',
+  (current_setting('test.prep')::jsonb->>'nonce')::uuid, 1, current_setting('test.prep')::jsonb->>'snapshot', current_setting('test.bundle'))::text, true);
+reset role;
+select set_config('request.jwt.claims', '', true);
+delete from public.profiles where id = '00000000-0000-4000-8000-00000000e205';
+select set_config('test.payload', pg_temp.mk_payload(current_setting('test.prep')::jsonb)::text, true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000e201","role":"authenticated"}', true);
+set local role authenticated;
+select set_config('test.result', public.ritual_vault_restore(current_setting('test.vault5')::uuid, current_setting('test.payload')::jsonb)::text, true);
+reset role;
+do $$
+declare r jsonb := current_setting('test.result')::jsonb; v_got text;
+begin
+  -- gone: 2104 and 2108 (Y's own) and 2109 (X's reply to 2108)
+  if (r->>'critiques_restored')::int <> 2 or (r->>'critiques_skipped')::int <> 3 then raise exception 'FAIL: skipped critic with a reply, counts %', r; end if;
+  select string_agg(right(id::text, 4), ' ' order by id) into v_got
+  from public.posts where thread_id = (r->>'thread_id')::uuid and parent_post_id is not null;
+  if v_got is distinct from '2102 2103' then raise exception 'FAIL: expected only 2102 and 2103 back, got %', v_got; end if;
+end $$;
+
+-- ── A bundle kept before replies were collected still restores ─────────────
+-- Built by hand, without collect: critiques only, each sealed with the entry as parent.
+select set_config('request.jwt.claims', '', true);
+delete from public.posts where id = '00000000-0000-4000-8000-0000000b2101';
+insert into public.ritual_vault (id, owner_id, prompt_id, entry_id, nonce, key_version, bundle) values
+  ('00000000-0000-4000-8000-0000000c2001', '00000000-0000-4000-8000-00000000e201', '00000000-0000-4000-8000-0000000f2002',
+   '00000000-0000-4000-8000-0000000b2101', '00000000-0000-4000-8000-0000000c2002', 1, decode(repeat('00', 64), 'hex'));
+select set_config('test.payload', jsonb_build_object(
+  'v', 1, 'kind', 'ritual-entry', 'thread', jsonb_build_object('prompt_id', '00000000-0000-4000-8000-0000000f2002'),
+  'entry', jsonb_build_object('key', '00000000-0000-4000-8000-0000000b2101', 'parent_key', null,
+    'author_id', '00000000-0000-4000-8000-00000000e201', 'title', 'Old', 'content', 'An old bundle.',
+    'created_at', t, 'updated_at', t, 'edited_at', null, 'mod_status', 'live',
+    'seal', public.ritual_vault_seal_post(1, 'entry', '00000000-0000-4000-8000-0000000c2002', '00000000-0000-4000-8000-0000000b2101',
+      '00000000-0000-4000-8000-00000000e201', '00000000-0000-4000-8000-0000000f2002', null, 'Old', 'An old bundle.', t, t, null, 'live')),
+  'critiques', jsonb_build_array(jsonb_build_object('key', '00000000-0000-4000-8000-0000000b2102', 'parent_key', '00000000-0000-4000-8000-0000000b2101',
+    'author_id', '00000000-0000-4000-8000-00000000e204', 'content', 'An old critique.',
+    'created_at', t, 'updated_at', t, 'edited_at', null, 'mod_status', 'live',
+    'seal', public.ritual_vault_seal_post(1, 'critique', '00000000-0000-4000-8000-0000000c2002', '00000000-0000-4000-8000-0000000b2102',
+      '00000000-0000-4000-8000-00000000e204', '00000000-0000-4000-8000-0000000f2002', '00000000-0000-4000-8000-0000000b2101', null, 'An old critique.', t, t, null, 'live'))),
+  'feedback', '[]'::jsonb, 'revision', null)::text, true)
+from (select now() - interval '40 hours' as t) s;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000e201","role":"authenticated"}', true);
+set local role authenticated;
+select set_config('test.result', public.ritual_vault_restore('00000000-0000-4000-8000-0000000c2001', current_setting('test.payload')::jsonb)::text, true);
+reset role;
+do $$
+declare r jsonb := current_setting('test.result')::jsonb;
+begin
+  if (r->>'critiques_restored')::int <> 1 or (r->>'critiques_skipped')::int <> 0 then raise exception 'FAIL: old bundle counts %', r; end if;
+  if not exists (select 1 from public.posts where id = '00000000-0000-4000-8000-0000000b2102'
+                 and parent_post_id = '00000000-0000-4000-8000-0000000b2101' and content = 'An old critique.') then
+    raise exception 'FAIL: an old one-level bundle did not restore'; end if;
+end $$;
+
+-- ── More than 1000 items: what can be kept can be restored ─────────────────
+select set_config('request.jwt.claims', '', true);
+insert into public.posts (thread_id, author_id, parent_post_id, content, created_at)
+select (current_setting('test.result')::jsonb->>'thread_id')::uuid, '00000000-0000-4000-8000-00000000e201',
+       '00000000-0000-4000-8000-0000000b2101', 'Critique ' || g, now() - interval '20 hours'
+from generate_series(1, 1000) g;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000e201","role":"authenticated"}', true);
+set local role authenticated;
+select set_config('test.prep', public.ritual_vault_prepare('00000000-0000-4000-8000-0000000b2101')::text, true);
+select set_config('test.vault6', public.ritual_vault_commit('00000000-0000-4000-8000-0000000b2101',
+  (current_setting('test.prep')::jsonb->>'nonce')::uuid, 1, current_setting('test.prep')::jsonb->>'snapshot', current_setting('test.bundle'))::text, true);
+reset role;
+select set_config('test.payload', pg_temp.mk_payload(current_setting('test.prep')::jsonb)::text, true);
+set local role authenticated;
+select set_config('test.result', public.ritual_vault_restore(current_setting('test.vault6')::uuid, current_setting('test.payload')::jsonb)::text, true);
+reset role;
+do $$
+declare r jsonb := current_setting('test.result')::jsonb;
+begin
+  if (r->>'critiques_restored')::int <> 1001 then raise exception 'FAIL: an entry with 1001 critiques did not come back whole: %', r; end if;
+end $$;
 
 select 'ALL PASS' as result;
 rollback;

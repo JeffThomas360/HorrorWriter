@@ -93,8 +93,10 @@ function KeptRow({ item, onGone }) {
   const kept = new Date(item.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
 
   if (restored) {
-    const skipped = restored.critiques_skipped > 0
-      ? ` ${restored.critiques_skipped} ${restored.critiques_skipped === 1 ? 'critique was' : 'critiques were'} left out because ${restored.critiques_skipped === 1 ? 'its writer has' : 'their writers have'} left the site.`
+    // Skipped items are critiques or replies whose writer has left, and replies under such a critique.
+    const n = restored.critiques_skipped
+    const skipped = n > 0
+      ? ` ${n} ${n === 1 ? 'critique or reply was' : 'critiques and replies were'} left out because ${n === 1 ? 'its writer, or the writer it answered, has' : 'their writers, or the writers they answered, have'} left the site.`
       : ''
     return (
       <li role="status" className="border border-[var(--color-upside)] p-4 flex flex-col gap-2">
