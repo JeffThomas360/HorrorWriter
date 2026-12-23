@@ -215,32 +215,33 @@ test.describe('Authentication Flows', () => {
     await expect(modal.getByRole('button', { name: EMAIL_LINK_BUTTON, exact: true })).toBeVisible();
   });
 
-  test('"New here? Create an account" is always on offer and leads to the age gate', async ({ page }) => {
+  test('"New here? Create an account" is always on offer and leads to the birth year', async ({ page }) => {
     await page.goto('/');
     await page.getByText('Sign In', { exact: true }).first().click();
 
     const modal = page.locator('.modal-content');
     await modal.getByRole('button', { name: 'New here? Create an account' }).click();
 
-    await expect(modal.getByRole('heading', { name: /Before you/ })).toBeVisible();
-    await expect(modal.getByText('When were you born?')).toBeVisible();
+    await expect(modal.getByRole('heading', { name: /Join Horror Writer/ })).toBeVisible();
+    await expect(modal.getByLabel('Birth year')).toBeVisible();
   });
 
-  test('"Join free" opens the Join path: birth-date check, then Join Horror Writer', async ({ page }) => {
+  test('"Join free" opens the Join screen, where the birth year turns the buttons on', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Join free and start writing' }).first().click();
 
     const modal = page.locator('.modal-content');
-    await expect(modal.getByRole('heading', { name: /Before you/ })).toBeVisible();
-    await modal.getByLabel('Month').selectOption('1');
-    await modal.getByLabel('Year').selectOption('1980');
-    await modal.getByRole('button', { name: 'Continue' }).click();
-
     await expect(modal.getByRole('heading', { name: /Join Horror Writer/ })).toBeVisible();
-    await expect(modal.getByRole('button', { name: 'Continue with email' })).toBeVisible();
+    await expect(modal.getByRole('button', { name: 'Continue with email' })).toBeDisabled();
+    await modal.getByLabel('Birth year').fill('1980');
+    await expect(modal.getByRole('button', { name: 'Continue with email' })).toBeEnabled();
     // A newcomer has no passkey yet.
     await expect(modal.getByRole('button', { name: 'Sign in with passkey' })).toHaveCount(0);
     await expect(modal.getByRole('button', { name: 'Already a member? Sign in' })).toBeVisible();
+
+    await modal.getByRole('button', { name: 'Continue with email' }).click();
+    await expect(page.locator('#email')).toBeVisible();
+    await expect(modal.getByLabel('Birth year')).toHaveCount(0);
   });
 
   test('Disposable email address is rejected', async ({ page }) => {
