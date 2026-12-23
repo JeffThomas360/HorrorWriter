@@ -5,7 +5,7 @@ import { GATE_KEY, PASSED, BLOCKED } from '../lib/ageGate'
 // The age gate exists so the site collects nothing from an under-13 before it
 // knows their age. It must stand in front of every path that can CREATE an
 // account, and nothing else: an established member signing in on a new browser
-// should not be asked for a birth date they already gave (or never needed to).
+// should not be asked for a birth year they already gave (or never needed to).
 
 const signInWithOtp = vi.fn()
 const signInWithOAuth = vi.fn()
@@ -58,11 +58,8 @@ async function sendLink(address = 'member@example.com') {
   fireEvent.click(sendButton())
 }
 
-function passGate() {
-  fireEvent.change(screen.getByLabelText('Month'), { target: { value: '1' } })
-  fireEvent.change(screen.getByLabelText('Year'), { target: { value: '1980' } })
-  fireEvent.click(screen.getByRole('button', { name: /continue/i }))
-}
+const YEAR = 'Birth year'
+const typeYear = (value) => fireEvent.change(screen.getByLabelText(YEAR), { target: { value: String(value) } })
 
 beforeEach(() => {
   localStorage.clear()
@@ -79,12 +76,12 @@ afterEach(() => {
 })
 
 describe('SignInModal age gate', () => {
-  test('a browser with no verdict opens on sign-in, not the birth-date screen', async () => {
+  test('a browser with no verdict opens on sign-in, and is not asked for a birth year', async () => {
     open()
     expect(await screen.findByRole('button', { name: /continue with google/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /sign in with passkey/i })).toBeInTheDocument()
     expect(screen.queryByLabelText(/email address/i)).toBeNull()
-    expect(screen.queryByLabelText('Month')).toBeNull()
+    expect(screen.queryByLabelText(YEAR)).toBeNull()
   })
 
   test('without a verdict, the email link can only sign in, never create an account', async () => {
@@ -97,19 +94,79 @@ describe('SignInModal age gate', () => {
   test('Google goes through the age gate first on a browser with no verdict', async () => {
     open()
     fireEvent.click(await screen.findByRole('button', { name: /continue with google/i }))
-    expect(await screen.findByLabelText('Month')).toBeInTheDocument()
+    expect(await screen.findByLabelText(YEAR)).toBeInTheDocument()
     expect(signInWithOAuth).not.toHaveBeenCalled()
+    typeYear(1980)
+    fireEvent.click(screen.getByRole('button', { name: /continue with google/i }))
+    await waitFor(() => expect(signInWithOAuth).toHaveBeenCalledTimes(1))
   })
 
-  test('creating an account asks for a birth date, then allows account creation', async () => {
+  test('creating an account asks for a birth year, then allows account creation', async () => {
     open()
     fireEvent.click(await screen.findByRole('button', { name: /create an account/i }))
-    expect(await screen.findByLabelText('Month')).toBeInTheDocument()
-    passGate()
+    expect(await screen.findByLabelText(YEAR)).toBeInTheDocument()
+    typeYear(1980)
     await sendLink('new@example.com')
     await waitFor(() => expect(signInWithOtp).toHaveBeenCalled())
     expect(signInWithOtp.mock.calls[0][0].options.shouldCreateUser).toBe(true)
     expect(localStorage.getItem(GATE_KEY)).toBe(PASSED)
+  })
+
+  test('the join buttons are off until the birth year is a real one', async () => {
+    open({ initialMode: 'signup' })
+    await screen.findByLabelText(YEAR)
+    const buttons = () => [/continue with google/i, 'Continue with email'].map((name) => screen.getByRole('button', { name }))
+    buttons().forEach((b) => expect(b).toBeDisabled())
+    typeYear('198')
+    buttons().forEach((b) => expect(b).toBeDisabled())
+    typeYear('1980')
+    buttons().forEach((b) => expect(b).toBeEnabled())
+  })
+
+  // A failed check shuts the browser out, so a slip of the finger must not count as one.
+  test('a mistyped year is questioned, not judged', async () => {
+    open({ initialMode: 'signup' })
+    await screen.findByLabelText(YEAR)
+    typeYear('1089')
+    expect(screen.getByText(/check the year/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue with email' })).toBeDisabled()
+    expect(localStorage.getItem(GATE_KEY)).toBeNull()
+    typeYear('1989')
+    expect(screen.queryByText(/check the year/i)).toBeNull()
+  })
+
+  // Buttons that only woke up for an old enough year would give the answer away.
+  test('an under-age year turns the buttons on like any other, and is refused only when one is pressed', async () => {
+    open({ initialMode: 'signup' })
+    await screen.findByLabelText(YEAR)
+    const year = new Date().getUTCFullYear() - 5
+    typeYear(year)
+    const google = screen.getByRole('button', { name: /continue with google/i })
+    expect(google).toBeEnabled()
+    expect(localStorage.getItem(GATE_KEY)).toBeNull()
+    fireEvent.click(google)
+    expect(await screen.findByText(/can.t join yet/i)).toBeInTheDocument()
+    expect(signInWithOAuth).not.toHaveBeenCalled()
+    // Shut, and nothing about the visitor kept.
+    expect(localStorage.getItem(GATE_KEY)).toMatch(/^blocked/)
+    expect(JSON.stringify({ ...localStorage })).not.toContain(String(year))
+  })
+
+  test('an email form opened on the sign-in screen does not carry over past the birth year', async () => {
+    open()
+    fireEvent.change(await revealEmail(), { target: { value: 'new@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'New here? Create an account' }))
+    expect(await screen.findByLabelText(YEAR)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/email address/i)).toBeNull()
+  })
+
+  test('a birth year typed and then abandoned is gone when the modal reopens', async () => {
+    const { rerender } = open({ initialMode: 'signup' })
+    await screen.findByLabelText(YEAR)
+    typeYear(1980)
+    rerender(<SignInModal isOpen={false} onClose={() => {}} initialMode="signup" />)
+    rerender(<SignInModal isOpen onClose={() => {}} initialMode="signup" />)
+    expect(await screen.findByLabelText(YEAR)).toHaveValue('')
   })
 
   test('a browser that failed the gate stays shut, sign-in included', async () => {
@@ -181,22 +238,22 @@ describe('SignInModal age gate', () => {
 // A newcomer must land on a screen that is about joining, and a member on one that is
 // about signing in. Each offers the other, as a full-size button.
 describe('SignInModal Join and Sign in screens', () => {
-  test('opened to join, a browser with no verdict starts at the birth-date check', async () => {
+  test('opened to join, the newcomer gets one screen: the birth year and the ways to join', async () => {
     open({ initialMode: 'signup' })
-    expect(await screen.findByLabelText('Month')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /sign in with passkey/i })).toBeNull()
-  })
-
-  test('after the birth-date check the newcomer gets the Join screen, not the sign-in one', async () => {
-    open({ initialMode: 'signup' })
-    await screen.findByLabelText('Month')
-    passGate()
+    expect(await screen.findByLabelText(YEAR)).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: /join horror writer/i })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: /^sign in$/i })).toBeNull()
     expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue with email' })).toBeInTheDocument()
     // A newcomer has no passkey yet.
     expect(screen.queryByRole('button', { name: /sign in with passkey/i })).toBeNull()
+  })
+
+  test('a browser that already passed is not asked for its birth year again', async () => {
+    localStorage.setItem(GATE_KEY, PASSED)
+    open({ initialMode: 'signup' })
+    expect(await screen.findByRole('button', { name: 'Continue with email' })).toBeEnabled()
+    expect(screen.queryByLabelText(YEAR)).toBeNull()
   })
 
   test('joining by email creates the account and says the link is sent', async () => {
@@ -292,7 +349,7 @@ describe('SignInModal email sign-in link', () => {
     expect(create).toBeVisible()
     expect(screen.getAllByText('New here? Create an account')).toHaveLength(1)
     fireEvent.click(create)
-    expect(await screen.findByLabelText('Month')).toBeInTheDocument()
+    expect(await screen.findByLabelText(YEAR)).toBeInTheDocument()
   })
 
   test('the neutral answer leaves New here? Create an account as the one way to a new account', async () => {
@@ -690,21 +747,20 @@ describe('Join steps', () => {
 
   test('opening Join is noted; the age check only once it is passed', async () => {
     open({ initialMode: 'signup' })
-    await screen.findByLabelText('Month')
-    expect(has('opened')).toBe(true)
-    expect(has('age_passed')).toBe(false)
-    passGate()
-    await waitFor(() => expect(has('age_passed')).toBe(true))
-    expect(has('method_chosen')).toBe(false)
+    await screen.findByLabelText(YEAR)
+    typeYear(1980)
+    expect(noted()).toEqual(['opened'])
+    fireEvent.click(screen.getByRole('button', { name: /continue with email/i }))
+    expect(noted()).toEqual(['opened', 'age_passed', 'method_chosen'])
   })
 
   test('a visitor who fails the age check is not noted as passing it', async () => {
     open({ initialMode: 'signup' })
-    fireEvent.change(await screen.findByLabelText('Month'), { target: { value: '1' } })
-    fireEvent.change(screen.getByLabelText('Year'), { target: { value: String(new Date().getFullYear() - 5) } })
-    fireEvent.click(screen.getByRole('button', { name: /continue/i }))
+    await screen.findByLabelText(YEAR)
+    typeYear(new Date().getUTCFullYear() - 5)
+    fireEvent.click(screen.getByRole('button', { name: /continue with email/i }))
     await screen.findByText(/you must be at least/i)
-    expect(has('age_passed')).toBe(false)
+    expect(noted()).toEqual(['opened'])
   })
 
   test.each([[/continue with google/i], [/continue with email/i]])('choosing %s while joining is noted', async (name) => {

@@ -71,10 +71,11 @@ File: `how-do-i-sign-in.md`
   only if the link was asked for from the same browser less than an hour before, and only to the account that
   signed in. A link opened on another device gets no prompt. It stays on each page until one of the two buttons
   is pressed.
-- New accounts: "New here? Create an account" asks for a birth month and year first. The minimum age is 13
-  (`MIN_AGE`, `src/lib/ageGate.js`). The modal says "We use this once, to check you are old enough. It is not
-  stored." Only a pass/fail verdict is kept in the browser's local storage (`hw_age_gate`). A failed check is
-  remembered in that browser.
+- New accounts: "New here? Create an account" asks for a birth year above the join buttons, which stay off until
+  it has one. The minimum age is 13 (`MIN_AGE`, `src/lib/ageGate.js`). With only the year to go on, someone who
+  turns 13 this year has to wait until January. The modal says "We use this once, to check you are old enough. It
+  is not stored." Only a pass/fail verdict is kept in the browser's local storage (`hw_age_gate`). A failed check
+  is remembered in that browser until New Year.
 - Disposable email domains are refused: "Temporary or disposable email addresses are not allowed."
   (`DISPOSABLE_DOMAINS` in `SignInModal.jsx`).
 - Signing in to an existing account needs no age check; only paths that can create an account are gated

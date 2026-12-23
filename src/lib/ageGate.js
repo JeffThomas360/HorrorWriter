@@ -7,15 +7,16 @@
  * with account creation off) needs no gate: that account was gated when made.
  *
  * Deliberate design notes:
- * - The screen is **neutral**: it asks for a birth month and year rather than
- *   "are you over 13?", so it doesn't telegraph the answer that gets you in.
- * - **Nothing is stored anywhere.** The birth date is used to compute a
- *   pass/fail and then discarded. Retaining the birth date of someone we just
- *   rejected as under-age would itself be collecting a child's personal
- *   information — the exact thing the gate exists to prevent. Only the verdict
- *   is persisted, in localStorage.
+ * - The question is **neutral**: it asks for a birth year rather than "are you
+ *   over 13?", so it doesn't telegraph the answer that gets you in.
+ * - **The birth year is stored nowhere.** It is used to compute a pass/fail and
+ *   then discarded. Retaining the birth year of someone we just rejected as
+ *   under-age would itself be collecting a child's personal information — the
+ *   exact thing the gate exists to prevent. Only the verdict is persisted, in
+ *   localStorage.
  * - A failed check is remembered, so a rejection can't be retried immediately
- *   with a different year.
+ *   with a different year. It lapses at New Year, when the answer can change; the
+ *   year kept with it is the year of the check, not of the birth.
  */
 
 export const MIN_AGE = 13
@@ -23,44 +24,33 @@ export const GATE_KEY = 'hw_age_gate'
 export const PASSED = 'ok'
 export const BLOCKED = 'blocked'
 
-/**
- * Does a birth month/year clear the minimum age?
- *
- * Only month and year are collected, so the exact birthday is unknown. We
- * assume the **last day** of the birth month — the youngest the person could
- * be — so the gate never lets an under-age user through on a rounding
- * assumption.
- *
- * @param {number} year  four-digit year
- * @param {number} month 1-12
- * @param {Date}   now   injectable for tests
- */
-export function meetsMinimumAge(year, month, now = new Date()) {
-  if (!Number.isInteger(year) || !Number.isInteger(month)) return false
-  if (month < 1 || month > 12) return false
-
+/** Could someone alive have been born in this year? False for a half-typed or mistyped one. */
+export function isPlausibleYear(year, now = new Date()) {
   const currentYear = now.getUTCFullYear()
-  if (year > currentYear || year < currentYear - 120) return false
-
-  // Date.UTC(y, month, 0) → last day of `month` (month is 1-based here, and
-  // day 0 rolls back to the final day of the previous month).
-  const lastDayOfBirthMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
-  const eligibleAt = Date.UTC(year + MIN_AGE, month - 1, lastDayOfBirthMonth)
-
-  return now.getTime() >= eligibleAt
+  return Number.isInteger(year) && year <= currentYear && year >= currentYear - 120
 }
 
-/** Years offered in the picker, newest first. */
-export function selectableYears(now = new Date()) {
-  const currentYear = now.getUTCFullYear()
-  return Array.from({ length: 101 }, (_, i) => currentYear - i)
+/**
+ * Does a birth year clear the minimum age?
+ *
+ * Only the year is collected, so the birthday is unknown. We assume the end of
+ * the year — the youngest the person could be — so the gate never lets an
+ * under-age user through on a rounding assumption. The cost: in the year someone
+ * turns 13 they wait until January.
+ *
+ * @param {number} year four-digit year
+ * @param {Date}   now  injectable for tests
+ */
+export function meetsMinimumAge(year, now = new Date()) {
+  return isPlausibleYear(year, now) && now.getUTCFullYear() - year > MIN_AGE
 }
 
 /** Stored verdict: PASSED, BLOCKED, or null. Storage can throw — never let it. */
 export function readGate() {
   try {
-    const v = window.localStorage.getItem(GATE_KEY)
-    return v === PASSED || v === BLOCKED ? v : null
+    const [verdict, checkedIn] = (window.localStorage.getItem(GATE_KEY) ?? '').split(':')
+    if (verdict === BLOCKED) return Number(checkedIn) < new Date().getUTCFullYear() ? null : BLOCKED
+    return verdict === PASSED ? PASSED : null
   } catch {
     return null
   }
@@ -68,7 +58,7 @@ export function readGate() {
 
 export function writeGate(verdict) {
   try {
-    window.localStorage.setItem(GATE_KEY, verdict)
+    window.localStorage.setItem(GATE_KEY, verdict === BLOCKED ? `${BLOCKED}:${new Date().getUTCFullYear()}` : verdict)
   } catch {
     /* private mode / storage disabled — the gate still holds for this session */
   }
