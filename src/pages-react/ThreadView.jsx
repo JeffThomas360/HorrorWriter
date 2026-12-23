@@ -24,6 +24,7 @@ import { promptShareTitle } from '../lib/share'
 import { threadPath } from '../lib/urls'
 import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
+import { noteStep } from '../lib/steps'
 
 const PAGE_SIZE = 15
 
@@ -272,6 +273,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
 
   const handleReply = (e) => {
     e.preventDefault()
+    noteStep(userId, 'post', 'submitted')
     setReplyError(null)
     if (!replyContent.trim()) {
       setReplyError('Cannot speak nothingness.')
@@ -280,8 +282,10 @@ function ThreadView({ id, initialThread, initialPosts }) {
     replyMutation.mutate({ content: replyContent })
   }
 
+  // Only Ritual threads have these: a critique of an entry, or an answer to one.
   const handleComment = (e, entryId) => {
     e.preventDefault()
+    noteStep(userId, 'critique', 'submitted')
     setCommentError(null)
     if (!commentContent.trim()) {
       setCommentError('Cannot speak nothingness.')
@@ -432,7 +436,10 @@ function ThreadView({ id, initialThread, initialPosts }) {
       {guide && <CritiqueGuide text={commentContent} />}
       <MarkdownEditor
         value={commentContent}
-        onChange={(e) => setCommentContent(e.target.value)}
+        onChange={(e) => {
+          setCommentContent(e.target.value)
+          noteStep(userId, 'critique', 'started')
+        }}
         placeholder={placeholder}
         rows={3}
         disabled={isSubmitting}
@@ -854,10 +861,15 @@ function ThreadView({ id, initialThread, initialPosts }) {
           </h3>
           <form onSubmit={handleReply}>
             <CommunityGuidelines />
-            <div className="mb-4">
+            {/* "Opened" is the box being used, not drawn: it is on every thread, and
+                noting it on sight would record that a member read one. */}
+            <div className="mb-4" onFocus={() => noteStep(userId, 'post', 'opened')}>
               <MarkdownEditor
                 value={replyContent}
-                onChange={(e) => setReplyContent(e.target.value)}
+                onChange={(e) => {
+                  setReplyContent(e.target.value)
+                  noteStep(userId, 'post', 'started')
+                }}
                 placeholder="Write your reply…"
                 rows={5}
                 disabled={isSubmitting}

@@ -4,7 +4,7 @@ const state = vi.hoisted(() => ({ client: null }))
 const rpc = vi.fn()
 vi.mock('../supabaseClient', () => ({ get supabase() { return state.client } }))
 
-const { fetchUserDossier, fetchMemberFunnel } = await import('./dossierApi')
+const { fetchUserDossier, fetchMemberFunnel, fetchStepFunnel } = await import('./dossierApi')
 
 beforeEach(() => {
   rpc.mockReset()
@@ -38,8 +38,21 @@ test('fetchMemberFunnel throws the server message', async () => {
   await expect(fetchMemberFunnel()).rejects.toThrow('denied')
 })
 
-test('both throw when Supabase is not configured', async () => {
+test('fetchStepFunnel asks for a number of days and returns the rows', async () => {
+  const rows = [{ flow: 'join', step: 'opened', n: 40 }]
+  rpc.mockResolvedValue({ data: rows, error: null })
+  expect(await fetchStepFunnel(12)).toEqual(rows)
+  expect(rpc).toHaveBeenCalledWith('admin_step_funnel', { p_days: 12 })
+})
+
+test('fetchStepFunnel throws the server message', async () => {
+  rpc.mockResolvedValue({ data: null, error: { message: 'denied' } })
+  await expect(fetchStepFunnel(30)).rejects.toThrow('denied')
+})
+
+test('all three throw when Supabase is not configured', async () => {
   state.client = null
   await expect(fetchUserDossier('u1')).rejects.toThrow('Supabase not configured')
   await expect(fetchMemberFunnel()).rejects.toThrow('Supabase not configured')
+  await expect(fetchStepFunnel(30)).rejects.toThrow('Supabase not configured')
 })

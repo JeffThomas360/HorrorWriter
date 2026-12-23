@@ -26,6 +26,7 @@ import { isStoryOwner, copyrightNotice, authorLabel, isTombstone, TOMBSTONE_TEXT
 import { storyPath } from '../lib/urls'
 import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
+import { noteStep } from '../lib/steps'
 
 const AV_COLORS = ['', 'av-1', 'av-2', 'av-3', 'av-4', 'av-5', 'av-6']
 
@@ -196,6 +197,7 @@ function ReadStory({ id, initialBook }) {
 
   const handleCommentSubmit = (e) => {
     e.preventDefault()
+    noteStep(session?.user?.id, 'critique', 'submitted')
     setCommentError(null)
     if (!commentContent.trim()) {
       setCommentError('Cannot speak nothingness.')
@@ -616,7 +618,10 @@ function ReadStory({ id, initialBook }) {
             <div className="mb-4">
               <MarkdownEditor
                 value={commentContent}
-                onChange={(e) => setCommentContent(e.target.value)}
+                onChange={(e) => {
+                  setCommentContent(e.target.value)
+                  noteStep(session.user.id, 'critique', 'started')
+                }}
                 placeholder="What worked, what didn’t, and one thing to try…"
                 rows={5}
                 disabled={isSubmitting}

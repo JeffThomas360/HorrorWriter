@@ -31,6 +31,8 @@ const api = {
 }
 vi.mock('../lib/ritualDraft', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
 
+const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
+vi.mock('../lib/steps', () => steps)
 const MidnightRitual = (await import('./MidnightRitual')).default
 
 const LONG = Array(100).fill('wall').join(' ')
@@ -211,4 +213,40 @@ test('Publish for Critique waits for 100 words, and says how many are left', asy
   fireEvent.change(box, { target: { value: LONG } })
   expect(screen.getByRole('button', { name: /publish for critique/i })).toBeEnabled()
   expect(screen.getByRole('button', { name: /dictate/i })).toBeInTheDocument()
+})
+
+// ── Where people give up (lib/steps.js) ──────────────────
+const noted = () => steps.noteStep.mock.calls.filter(([id]) => id).map(([, flow, step]) => `${flow}.${step}`)
+
+test('a member\'s entry notes opening the box, writing, and pressing Post', async () => {
+  steps.noteStep.mockClear()
+  auth = { user: { id: 'u1' }, isLoading: false }
+  current = PROMPT
+  render(<MidnightRitual />)
+  await screen.findByText(new RegExp(PROMPT.body))
+  expect(noted()).toEqual([])
+  const box = await open()
+  expect(noted()).toContain('ritual.opened')
+  expect(noted()).not.toContain('ritual.started')
+  fireEvent.change(box, { target: { value: LONG } })
+  expect(noted()).toContain('ritual.started')
+  fireEvent.click(screen.getByRole('button', { name: /publish for critique/i }))
+  expect(noted()).not.toContain('ritual.submitted')
+  fireEvent.change(screen.getByLabelText(/title your story/i), { target: { value: 'Paper' } })
+  fireEvent.click(screen.getByRole('button', { name: /post to the forum/i }))
+  expect(noted()).toContain('ritual.submitted')
+  await waitFor(() => expect(api.shareRitualDraft).toHaveBeenCalled())
+})
+
+test('a visitor who writes and then signs in is noted from there', async () => {
+  steps.noteStep.mockClear()
+  current = PROMPT
+  const { rerender } = render(<MidnightRitual />)
+  await screen.findByText(new RegExp(PROMPT.body))
+  fireEvent.change(await open(), { target: { value: LONG } })
+  expect(noted()).toEqual([])
+  fireEvent.click(screen.getByRole('button', { name: /save draft/i }))
+  auth = { user: { id: 'u1' }, isLoading: false }
+  rerender(<MidnightRitual />)
+  await waitFor(() => expect(noted()).toEqual(expect.arrayContaining(['ritual.opened', 'ritual.started'])))
 })
