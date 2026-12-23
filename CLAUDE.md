@@ -13,7 +13,7 @@ Planning notes live outside git at `D:\CLAUDECODE\Vault\02_Projects\horrorwriter
 
 ## Git & Environments
 - Branch, commit, and open a PR; Jeff reviews and merges. Never push `main` (`main` auto-deploys; requires passing `vitest` on an up-to-date branch). Playwright is not in CI: a green PR has not run the browser tests.
-- `npm run dev` targets local Supabase (`.env.development`); never use real member data in dev. PRs verify on Workers preview against live DB. If dev shows real stories, stop: `.env.development` is missing or overridden by `.env.development.local`.
+- `npm run dev` targets local Supabase (`.env.development`); never use real member data in dev. PRs verify on Workers preview against live DB. The Cloudflare adapter copies live values from `wrangler.toml` and `.env.local` into `process.env`; `src/lib/devEnv.js` undoes that in dev and stops the server if the Supabase URL is not local (Playwright is exempt).
 - **Agent environment:** `gh` CLI and local Windows paths work only on Jeff's Windows machine; cloud sessions lack local CLI/auth state and Docker.
 
 ## High-Cost Traps
