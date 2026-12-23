@@ -5,6 +5,7 @@ import { useAuth } from '../AuthContext'
 import { modCan, isPermanentBan } from '../../lib/moderation'
 import { fetchUserCaseFile, contentHref, applyUserSanction, revokeUserSanction, assignRole, revokeRole } from '../../lib/modActions'
 import { authorLabel } from '../../lib/storyHelpers'
+import { isMissingRow } from '../../lib/loadFailure'
 import ConfirmDialog from './ConfirmDialog'
 import CaseFileTabs from './CaseFileTabs'
 import UserSubmissions from './UserSubmissions'
@@ -59,6 +60,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
   const isKeeper = viewerProfile?.mod_role === 'keeper'
 
   const [profile, setProfile] = useState(null)
+  const [profileError, setProfileError] = useState(null)
   const [caseFile, setCaseFile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [newNote, setNewNote] = useState('')
@@ -75,8 +77,11 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
       supabase.rpc('mod_get_profile', { p_id: userId }).single(),
       fetchUserCaseFile(userId, { includeAudit: canReadAudit }),
     ])
+    // Clear it on a failure: this drawer is reused, and the buttons below act on `userId`,
+    // so the last member's name must not stay above them.
+    setProfile(profRes.data ?? null)
+    setProfileError(profRes.error)
     if (profRes.data) {
-      setProfile(profRes.data)
       setRoleDraft(profRes.data.mod_role ?? '')
       setScopeDraft(profRes.data.mod_scope ?? 'all')
     }
@@ -142,6 +147,21 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
     if (pendingSanction?.key === 'revoke') return `${revokeLabel} on @${handle}?`
     if (pendingSanction?.key === 'perm') return `Permanently ban @${handle}?`
     return `Suspend @${handle} for ${pendingSanction?.label}?`
+  }
+
+  // Only the database saying "no such row" means not found; anything else is a failed read.
+  if (!loading && !profile && !isMissingRow(profileError)) {
+    return (
+      <div className="card-raised p-6">
+        <LoadError
+          title="Couldn't load this case file"
+          message="The request failed, so this member's record can't be shown."
+          onRetry={load}
+          error={profileError}
+        />
+        {onClose && <button onClick={onClose} className={`${GHOST_BTN} mt-3`}>Close</button>}
+      </div>
+    )
   }
 
   if (loading) {

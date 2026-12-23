@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../supabaseClient'
 import ConfirmDialog from './ConfirmDialog'
+import LoadError from '../LoadError'
 import { toast } from '../../lib/notify'
 
 const KIND_LABEL = {
@@ -16,6 +17,7 @@ const GHOST = 'border border-[var(--color-line-hi)] px-3 py-2 font-mono text-xs 
 export default function FilterRulesTab() {
   const [rules, setRules] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
   const [newKind, setNewKind] = useState('phrase')
   const [newValue, setNewValue] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
@@ -26,9 +28,23 @@ export default function FilterRulesTab() {
 
   const fetchRules = async () => {
     setLoading(true)
-    const { data } = await supabase.from('filter_rules').select('*').order('created_at', { ascending: false })
+    const { data, error } = await supabase.from('filter_rules').select('*').order('created_at', { ascending: false })
     if (data) setRules(data)
+    // An empty table is [], so no data is a failed read even when there is no error.
+    setLoadError(data ? null : error ?? new Error('The AutoMod rules did not load'))
     setLoading(false)
+  }
+
+  // Replaces the whole tab: adding a rule to a list you can't see invites duplicates.
+  if (!loading && loadError) {
+    return (
+      <LoadError
+        title="Couldn't load the AutoMod rules"
+        message="The request failed. Your saved rules haven't changed."
+        onRetry={fetchRules}
+        error={loadError}
+      />
+    )
   }
 
   const handleAdd = async (e) => {

@@ -3,11 +3,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '../../lib/notify'
 import { supabase } from '../../supabaseClient'
 import { resolveStorm, contentHref } from '../../lib/modActions'
+import LoadError from '../LoadError'
 
 export default function StormAlertsTab() {
   const queryClient = useQueryClient()
   const [alerts, setAlerts] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
   const [notes, setNotes] = useState({})
   const [busy, setBusy] = useState({})
 
@@ -20,9 +22,11 @@ export default function StormAlertsTab() {
         .eq('status', 'pending')
         .order('created_at', { ascending: false })
       if (error) throw error
-      setAlerts(data || [])
+      if (!data) throw new Error('The storm alerts did not load') // an empty table is [], never null
+      setAlerts(data)
+      setLoadError(null)
     } catch (err) {
-      toast.error(err.message || 'Failed to load storm alerts')
+      setLoadError(err)
     } finally {
       setLoading(false)
     }
@@ -46,6 +50,17 @@ export default function StormAlertsTab() {
     } finally {
       setBusy((prev) => ({ ...prev, [stormId]: false }))
     }
+  }
+
+  if (!loading && loadError) {
+    return (
+      <LoadError
+        title="Couldn't load storm alerts"
+        message="The request failed, so there may be an alert that isn't shown."
+        onRetry={fetchAlerts}
+        error={loadError}
+      />
+    )
   }
 
   if (loading) {

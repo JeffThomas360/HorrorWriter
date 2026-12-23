@@ -9,7 +9,7 @@ const h = vi.hoisted(() => {
     for (const m of ['select', 'eq', 'order', 'limit', 'single']) q[m] = () => q
     return q
   }
-  return { query, viewer: null, target: null, actions: [], rpcError: null, rpcs: [], onRpc: null, failTables: [], notes: [] }
+  return { query, viewer: null, target: null, actions: [], rpcError: null, rpcs: [], onRpc: null, failTables: [], notes: [], profileError: null }
 })
 
 vi.mock('../../supabaseClient', () => ({
@@ -22,7 +22,7 @@ vi.mock('../../supabaseClient', () => ({
       return q
     },
     rpc: (name, args) => {
-      if (name === 'mod_get_profile') return h.query({ data: h.target, error: null })
+      if (name === 'mod_get_profile') return h.query({ data: h.profileError ? null : h.target, error: h.profileError })
       h.rpcs.push({ name, args })
       if (!h.rpcError) h.onRpc?.()
       return h.query({ data: null, error: h.rpcError })
@@ -59,6 +59,7 @@ beforeEach(() => {
   h.onRpc = null
   h.failTables = []
   h.notes = []
+  h.profileError = null
   toast.success.mockClear()
   toast.error.mockClear()
 })
@@ -289,4 +290,43 @@ test('adding a note while the notes are unread re-reads them, so one note never 
   fireEvent.click(screen.getByRole('button', { name: 'Add' }))
   expect(await screen.findByText('First warning')).toBeInTheDocument()
   expect(screen.getByText('Second warning')).toBeInTheDocument()
+})
+
+// ── A profile that failed to load is not a missing user ──
+test('a user who really is not there reads as not found', async () => {
+  h.profileError = { code: 'PGRST116', message: 'Cannot coerce the result to a single JSON object' }
+  render(<UserModProfile userId="target" />)
+  expect(await screen.findByText('User not found.')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test.each([
+  ['a 502', { message: 'Bad Gateway' }],
+  ['a 404 with no body, which carries no error', null],
+])('after %s the profile is reported as unread, not as not found, and can be retried', async (_, error) => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const target = h.target
+  h.target = null
+  h.profileError = error
+  render(<UserModProfile userId="target" onClose={() => {}} />)
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.queryByText('User not found.')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  h.target = target
+  h.profileError = null
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByText('@spooky')).toBeInTheDocument()
+})
+
+// The drawer is reused from one member to the next. The buttons act on the new member,
+// so the last member's name must not stay above them.
+test('a failed read for the next member never leaves the last one on screen with live ban buttons', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const { rerender } = render(<UserModProfile userId="target" />)
+  await screen.findByText('@spooky')
+  h.profileError = { message: 'Bad Gateway' }
+  rerender(<UserModProfile userId="someone-else" />)
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.queryByText('@spooky')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Permanent Ban' })).toBeNull()
 })
