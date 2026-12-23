@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchSeriesWithBooks } from '../lib/series'
 import { withProviders } from '../components/Providers'
 import BookCover from '../components/BookCover'
+import NameBadges from '../components/NameBadges'
 import TitlePage from '../components/TitlePage'
 import { storyPath } from '../lib/urls'
 
@@ -57,6 +58,7 @@ function SeriesHub({ seriesId }) {
               <a href={`/u/${series.profiles.handle}/`} className="link">@{series.profiles.handle}</a>
             </span>
           )}
+          <NameBadges userId={series.author_id} />
           <span>{books.length} {books.length === 1 ? 'story' : 'stories'}</span>
         </p>
         <div className="mt-8 flex flex-wrap gap-3">

@@ -45,7 +45,7 @@ export function useBadgesHeldBy(userId) {
   })
 }
 
-/** Everyone's badges at once, as { userId: [badges] }, for a list of members. */
+/** Everyone's badges at once, as a Map of userId to badges, for any page that lists members. */
 export function useBadgesByMember() {
   return useQuery({
     queryKey: [...MEMBER_BADGES_KEY, 'by-member'],
@@ -55,10 +55,11 @@ export function useBadgesByMember() {
         .from('member_badge_grants')
         .select('user_id, granted_at, member_badges(id, emoji, label)')
         .order('granted_at'))
-      const byMember = {}
-      for (const g of grants) (byMember[g.user_id] ??= []).push(g.member_badges)
+      const byMember = new Map()
+      for (const g of grants) byMember.set(g.user_id, [...(byMember.get(g.user_id) ?? []), g.member_badges])
       return byMember
     },
+    staleTime: 1000 * 60 * 5,
   })
 }
 

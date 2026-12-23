@@ -26,6 +26,7 @@ vi.mock('../lib/ritualRevision', () => ({ fetchRevisionPlaceholders: async () =>
 const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
 
+vi.mock('../components/NameBadges', () => ({ default: ({ userId, compact }) => <i data-testid="badges" data-user={userId} data-compact={!!compact} /> }))
 const { default: ThreadView } = await import('./ThreadView')
 
 const post = (id, over = {}) => ({
@@ -68,4 +69,19 @@ test('answering a Ritual entry is a critique, not a reply', async () => {
   expect(steps.noteStep.mock.calls).toEqual([['u1', 'critique', 'started']])
   fireEvent.submit(screen.getByRole('textbox').closest('form'))
   expect(steps.noteStep).toHaveBeenCalledWith('u1', 'critique', 'submitted')
+})
+
+test('each post, entry and critique carries its own author\'s badges', async () => {
+  const badgesOf = (el) => [...el.querySelectorAll('[data-testid=badges]')].map((b) => b.dataset.user)
+  show(thread(), [post('p1'), post('p2', { author_id: 'u3', profiles: { handle: 'mary' } })])
+  await screen.findByText('@mary')
+  expect(badgesOf(document.body)).toEqual(['u2', 'u3'])
+  cleanup()
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('e1', { author_id: 'u3', profiles: { handle: 'mary' } }),
+    post('c1', { author_id: 'u4', parent_post_id: 'e1', profiles: { handle: 'edgar' } }),
+  ])
+  await screen.findByText('@edgar')
+  expect(badgesOf(document.body)).toEqual(['u3', 'u4'])
 })

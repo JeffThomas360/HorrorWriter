@@ -56,6 +56,7 @@ vi.mock('../supabaseClient', () => ({
   },
 }))
 
+vi.mock('../components/NameBadges', () => ({ default: ({ userId, compact }) => <i data-testid="badges" data-user={userId} data-compact={!!compact} /> }))
 const Forum = (await import('./Forum')).default
 
 afterEach(() => cleanup())
@@ -153,4 +154,24 @@ test('renders purposeful category labels, room banner, and real Ritual entry cou
   categoryRows = []
   threadRows = []
   entryCountRows = []
+})
+
+test('a thread in the list carries its author\'s badges, emoji only', async () => {
+  threadRows = [{ id: 't1', title: 'On dread', author_id: 'u7', category_id: 'seance', replies_count: 0, updated_at: '2026-11-01T00:00:00Z', profiles: { handle: 'bram' } }]
+  const { findByText } = render(<Forum />)
+  const row = (await findByText('On dread')).closest('li')
+  const badges = row.querySelectorAll('[data-testid=badges]')
+  expect([...badges].map((b) => [b.dataset.user, b.dataset.compact])).toEqual([['u7', 'true']])
+  threadRows = []
+})
+
+// Presence is whatever each browser says about itself: a visitor can claim any id and name.
+test('writers online carry no badges, so nobody can claim someone else\'s', async () => {
+  const { container, findByText } = render(<Forum />)
+  const lobby = channel.mock.results.at(-1).value
+  lobby.presenceState = () => ({ 'keepers-id': [{ handle: 'impostor' }], 'x': [{ handle: { not: 'a name' } }] })
+  act(() => lobby.on.mock.calls[0][2]())
+  const row = await findByText('@impostor')
+  expect(row.querySelector('[data-testid=badges]')).toBeNull()
+  expect(container.textContent).toContain('Writers online (1)')
 })

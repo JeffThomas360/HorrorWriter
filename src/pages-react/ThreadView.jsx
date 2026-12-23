@@ -17,6 +17,7 @@ import { withProviders } from '../components/Providers'
 import LoadError from '../components/LoadError'
 import { isMissingRow } from '../lib/loadFailure'
 import KindleReader, { useKindlePrefs } from '../components/KindleReader'
+import NameBadges from '../components/NameBadges'
 import { authorLabel, isTombstone, TOMBSTONE_TEXT } from '../lib/storyHelpers'
 import { categorySidebarLabel } from '../lib/forumCategories'
 import ShareBar from '../components/ShareBar'
@@ -358,6 +359,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
   const margin = (p, label, children = null) => (
     <div className="flex flex-wrap md:flex-col items-baseline md:items-start gap-x-4 gap-y-0.5 text-[var(--color-ash)]">
       <span className="text-lg text-[var(--color-bone)]">{authorName(p)}</span>
+      <NameBadges userId={p.author_id} />
       {label && <span>{label}</span>}
       <span>{timeAgo(p.created_at)}</span>
       {children}
@@ -402,6 +404,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
       <div key={p.id} id={`post-${p.id}`} className="group scroll-mt-24">
         <div className="flex flex-wrap items-center gap-x-3">
           {authorName(p)}
+          <NameBadges userId={p.author_id} />
           <span className="text-[var(--color-ash)]">{timeAgo(p.created_at)}</span>
           {isCollapsed && n > 0 && (
             <span className="text-[var(--color-ash)]">{n} {n === 1 ? 'reply' : 'replies'}</span>
