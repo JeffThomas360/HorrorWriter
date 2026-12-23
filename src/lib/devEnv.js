@@ -28,7 +28,8 @@ export function assertLocalSupabase(env) {
  * adapter's hooks before any integration's, and Vite reads the .env files after both), then
  * refuses to start if Vite still resolved a remote Supabase URL.
  *
- * `mocked` is for Playwright, which sets the live URL in the shell and mocks requests in the browser.
+ * `mocked` is for Playwright, which is compiled against hosts that do not exist (PLAYWRIGHT_ENV in
+ * testMode.js): not local, but not the live database either.
  */
 export function devEnv({ mocked = false } = {}) {
   const shell = clientVars()

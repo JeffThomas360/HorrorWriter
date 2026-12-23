@@ -18,9 +18,8 @@ test.describe('Authentication Flows', () => {
   let leaked;
 
   test.beforeEach(async ({ page }) => {
-    // Local dev points at the production Supabase project: anything the mocks do not
-    // answer is aborted and fails the test (see trapUnmockedSupabase). This must come
-    // before setupSupabaseMocks, which also stubs Turnstile's script with a token of 'tok'.
+    // Anything the mocks do not answer is aborted and fails the test (see
+    // trapUnmockedSupabase). This must come before setupSupabaseMocks, which also stubs Turnstile's script with a token of 'tok'.
     leaked = await trapUnmockedSupabase(page);
     await setupSupabaseMocks(page);
   });

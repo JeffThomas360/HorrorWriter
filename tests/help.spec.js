@@ -13,9 +13,8 @@ import {
  * /help/ and member tickets: the front door, the ticket flow, and the Keeper's
  * answer showing up as a banner.
  *
- * Local dev points at the production database, so every spec here puts a tripwire
- * under the mocks (trapUnmockedSupabase). Anything a mock does not claim is aborted
- * and fails the spec instead of reaching the real project. The Turnstile script and
+ * Every spec here puts a tripwire under the mocks (trapUnmockedSupabase): anything a mock
+ * does not claim is aborted and fails the spec. The Turnstile script and
  * the open-ticket function are mocked in setupSupabaseMocks.
  */
 
