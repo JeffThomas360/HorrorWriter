@@ -25,6 +25,7 @@ vi.mock('../lib/series', () => ({ fetchStorySeriesContext: () => Promise.resolve
 
 const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
+vi.mock('../components/NameBadges', () => ({ default: ({ userId }) => <i data-testid="badges" data-user={userId} /> }))
 const { default: ReadStory } = await import('./ReadStory')
 
 const id = '726bf613-20ea-4d2c-a0b7-f3fb044d062a'
@@ -98,4 +99,11 @@ test('reading a story notes nothing; writing and posting a critique does', async
   } finally {
     authState = { session: null, profile: null }
   }
+})
+
+test('the byline carries the author\'s badges', async () => {
+  bookResult = () => Promise.resolve({ data: book, error: null })
+  render(<ReadStory id={id} initialBook={book} />)
+  const byline = (await screen.findByText(/A story by/)).closest('p')
+  expect(byline.querySelector('[data-testid=badges]').dataset.user).toBe('u1')
 })

@@ -6,6 +6,7 @@ import { giveUpRows, giveUpWindow } from '../../lib/giveUp'
 import { useBadgesByMember } from '../../lib/memberBadges'
 import { isPermanentBan } from '../../lib/moderation'
 import { SUBMISSION_KINDS, flagText, totalSubmissions } from '../../lib/submissions'
+import { MemberBadge } from '../MemberBadges'
 import UserModProfile from '../mod/UserModProfile'
 
 /**
@@ -57,9 +58,7 @@ function BadgesCell({ badges, userId }) {
         <span className="whitespace-nowrap text-[var(--color-ember)]">Couldn't load</span>
       ) : held ? (
         <span className="flex flex-wrap gap-x-3">
-          {held.map((b) => (
-            <span key={b.id} className="whitespace-nowrap"><span aria-hidden="true">{b.emoji}</span> {b.label}</span>
-          ))}
+          {held.map((b) => <MemberBadge key={b.id} badge={b} />)}
         </span>
       ) : (
         <span className="text-[var(--color-ash)]">{badges.data ? '—' : '…'}</span>

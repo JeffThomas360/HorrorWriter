@@ -45,7 +45,7 @@ export function useBadgesHeldBy(userId) {
   })
 }
 
-/** Everyone's badges at once, as { userId: [badges] }, for a list of members. */
+/** Everyone's badges at once, as { userId: [badges] }, for any page that lists members. */
 export function useBadgesByMember() {
   return useQuery({
     queryKey: [...MEMBER_BADGES_KEY, 'by-member'],
@@ -59,6 +59,7 @@ export function useBadgesByMember() {
       for (const g of grants) (byMember[g.user_id] ??= []).push(g.member_badges)
       return byMember
     },
+    staleTime: 1000 * 60 * 5,
   })
 }
 

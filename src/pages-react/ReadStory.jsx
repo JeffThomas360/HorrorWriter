@@ -23,6 +23,7 @@ import SeriesContextBar from '../components/SeriesContextBar'
 import SeriesSidebar from '../components/SeriesSidebar'
 import TitlePage from '../components/TitlePage'
 import { readMinutes } from '../lib/readMinutes'
+import NameBadges from '../components/NameBadges'
 import { isStoryOwner, copyrightNotice, authorLabel, isTombstone, TOMBSTONE_TEXT, isArchive, storyAuthorLabel, storyKeyColumn, storyUrlKey } from '../lib/storyHelpers'
 import { storyPath } from '../lib/urls'
 import CritiqueGuide from '../components/CritiqueGuide'
@@ -289,6 +290,7 @@ function ReadStory({ id, initialBook }) {
               <span className="text-[var(--color-bone)]">{storyAuthorLabel(book)}</span>
             )}
           </span>
+          <NameBadges userId={book.author_id} />
           {rtLabel && <span>{rtLabel}</span>}
           {!isArchive(book) && (book.badge || book.is_example) && <span>{book.badge || 'Example story'}</span>}
         </p>
@@ -437,6 +439,7 @@ function ReadStory({ id, initialBook }) {
                           ) : (
                             <span className="font-semibold">{authorLabel(c.profiles)}</span>
                           )}
+                          <NameBadges userId={c.author_id} />
                           <span className="text-xs text-[var(--color-ash)]">{timeAgo(c.created_at)}</span>
                         </div>
                       </div>

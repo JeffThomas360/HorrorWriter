@@ -43,6 +43,15 @@ export async function getRoleBadges() {
     .select('role, emoji, label'))
 }
 
+/** Everyone with a role. Public, like the badge on their profile. */
+export async function getStaffRoles() {
+  if (!supabase) throw new Error('Supabase not configured')
+  return listOrThrow(await supabase
+    .from('profiles')
+    .select('id, mod_role')
+    .not('mod_role', 'is', null))
+}
+
 /** Keeper-only: edit a role's badge. */
 export async function setRoleBadge(role, emoji, label) {
   if (!supabase) throw new Error('Supabase not configured')

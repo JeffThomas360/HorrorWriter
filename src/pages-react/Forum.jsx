@@ -4,6 +4,7 @@ import { useAuth } from '../components/AuthContext'
 import { useQuery } from '@tanstack/react-query'
 import { withProviders } from '../components/Providers'
 import LoadError from '../components/LoadError'
+import NameBadges from '../components/NameBadges'
 import { authorLabel, isTombstone, TOMBSTONE_TEXT } from '../lib/storyHelpers'
 import { fetchActivePrompts, fetchEntryCounts } from '../lib/ritualDraft'
 import { splitPresence } from '../lib/presence'
@@ -417,7 +418,7 @@ function Forum() {
                     <p className="mt-2 flex flex-wrap gap-x-5 text-[var(--color-ash)]">
                       {t.pinned && <span className="text-[var(--color-ember)]">Pinned</span>}
                       {/* The site opens Ritual threads, so they have no author to name. */}
-                      {!(isRitual && !t.profiles) && <span className="text-[var(--color-bone)]">{authorLabel(t.profiles)}</span>}
+                      {!(isRitual && !t.profiles) && <span className="text-[var(--color-bone)]">{authorLabel(t.profiles)} <NameBadges userId={t.author_id} compact /></span>}
                       {activeCat === 'all' && <span>{catLabels[t.category_id] || getCategoryMeta(t.category_id).badgeLabel}</span>}
                       <span>{timeAgo(t.updated_at)}</span>
                     </p>
@@ -446,7 +447,7 @@ function Forum() {
             <p className="text-[var(--color-ash)]">No one else is here right now.</p>
           ) : (
             <ul className="flex flex-wrap gap-x-4 text-[var(--color-upside)]">
-              {writersOnline.map((u) => <li key={u.id}>@{u.handle}</li>)}
+              {writersOnline.map((u) => <li key={u.id}>@{u.handle} <NameBadges userId={u.id} compact /></li>)}
             </ul>
           )}
           {readersOnline > 0 && <p className="mt-1 text-[var(--color-ash)]">+ {readersOnline} reading</p>}

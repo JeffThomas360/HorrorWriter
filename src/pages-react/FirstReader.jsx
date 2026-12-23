@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../components/AuthContext'
 import { withProviders } from '../components/Providers'
 import LoadError from '../components/LoadError'
+import NameBadges from '../components/NameBadges'
 import { fetchWaiting } from '../lib/firstReader'
 
 function waitedFor(days) {
@@ -62,7 +63,7 @@ function FirstReader({ initialItems = null }) {
           <a href={w.href} className="group block py-6">
             <span className="block text-[1.375rem] sm:text-2xl font-semibold leading-snug text-pretty break-words group-hover:text-[var(--color-ember)] transition-colors">{w.title}</span>
             <span className="mt-2 flex flex-wrap gap-x-5 text-[var(--color-ash)]">
-              <span className="text-[var(--color-bone)]">{w.handle ? `by @${w.handle}` : 'by a member'}</span>
+              <span className="text-[var(--color-bone)]">{w.handle ? `by @${w.handle}` : 'by a member'} <NameBadges userId={w.author_id} compact /></span>
               <span>{w.kind.charAt(0).toUpperCase() + w.kind.slice(1)}</span>
               <span className="text-[var(--color-upside)]">{waitedFor(w.days)}</span>
             </span>
