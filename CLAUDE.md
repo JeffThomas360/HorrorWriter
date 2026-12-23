@@ -30,6 +30,7 @@ npx supabase db reset
 npm run dev              # http://localhost:5173 — test accounts: keeper@ / writer@ / reader@horrorwriter.local (magic link in local mailbox)
 npm run build
 npm run test:unit
+npm run test:quick       # only tests that import what changed since origin/main; source-scanning guards run in test:unit and CI
 cmd /c npx playwright test
 
 # Manual deploys after site change is live on main:
