@@ -249,6 +249,19 @@ describe('SignInModal Join and Sign in screens', () => {
     expect(screen.queryByRole('button', { name: /sign in with passkey/i })).toBeNull()
   })
 
+  // "No password needed" read as if joining needed nothing. It names only the ways that work.
+  test.each([
+    ['true', 'Use Google or your email to start'],
+    ['false', 'Use your email to start'],
+  ])('the Join screen says how to join, and that a passkey comes next (Google on: %s)', async (google, start) => {
+    vi.stubEnv('VITE_ENABLE_GOOGLE_LOGIN', google)
+    open({ initialMode: 'signup' })
+    const line = await screen.findByText(/^joining is free/i)
+    expect(line).toHaveTextContent(start)
+    expect(line).toHaveTextContent(/then add a passkey/)
+    expect(screen.queryByText(/no password needed/i)).toBeNull()
+  })
+
   test('a browser that already passed is not asked for its birth year again', async () => {
     localStorage.setItem(GATE_KEY, PASSED)
     open({ initialMode: 'signup' })

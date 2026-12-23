@@ -378,7 +378,9 @@ export default function SignInModal({ isOpen, onClose, initialMode = 'signin' })
 
             {gate !== BLOCKED && (<>
             <h2 className="text-5xl mb-3">{joining ? 'Join Horror Writer' : 'Sign in'}</h2>
-            <p className="mb-6 text-[var(--color-ash)]">{joining ? 'Free, and no password needed.' : 'No password needed.'}</p>
+            <p className="mb-6 text-[var(--color-ash)]">{joining
+              ? `Joining is free. Use ${enableGoogle ? 'Google or your email' : 'your email'} to start, then add a passkey: it's the best way to sign in.`
+              : 'No password needed.'}</p>
             {error   && <div className="card-error rounded-md px-4 py-3 mb-5">{error}</div>}
             {message && <div className="rounded-md bg-[var(--color-raised)] px-4 py-3 mb-5">{message}</div>}
 
