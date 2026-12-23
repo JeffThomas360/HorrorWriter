@@ -6,28 +6,29 @@ import ModBadge from './ModBadge'
  * Profile page and the public UserProfile page.
  *
  * Falls back to the initial letter when avatar_url is missing OR fails to
- * load (broken image, 404, CORS). The fallback survives even after the URL
- * gets set, as long as the image element keeps erroring.
+ * load (broken image, 404, CORS). A new avatar_url gets a fresh try.
  */
 // `as` sets the name's heading level: the public profile page makes it the h1.
 export default function ProfileHead({ profile, children, as: Heading = 'h3' }) {
-  const [imageBroken, setImageBroken] = useState(false)
+  const [brokenUrl, setBrokenUrl] = useState(null)
   const initial = (profile.display_name?.[0] || profile.handle?.[0] || '?').toUpperCase()
-  const showImage = profile.avatar_url && !imageBroken
+  const showImage = profile.avatar_url && profile.avatar_url !== brokenUrl
 
   return (
-    <div className="profile-head">
+    <div className="flex items-center gap-4 min-w-0">
       {showImage ? (
         <img
           src={profile.avatar_url}
           alt=""
-          className="profile-avatar-img"
-          onError={() => setImageBroken(true)}
+          width="80"
+          height="80"
+          className="w-20 h-20 shrink-0 rounded-full object-cover border border-[var(--color-line)]"
+          onError={() => setBrokenUrl(profile.avatar_url)}
         />
       ) : (
-        <div className="profile-avatar">{initial}</div>
+        <div aria-hidden="true" className="w-20 h-20 shrink-0 rounded-full border border-[var(--color-line)] bg-[var(--color-bg-surface)] flex items-center justify-center font-serif text-3xl">{initial}</div>
       )}
-      <div className="profile-info">
+      <div className="min-w-0">
         <Heading>
           {profile.display_name || profile.handle}
           <ModBadge role={profile.mod_role} />
