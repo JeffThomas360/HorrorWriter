@@ -24,8 +24,9 @@ function memberFromUrl() {
   }
 }
 
-const SELECT = 'card-surface min-h-[44px] px-3 py-2 text-xs font-mono border border-[var(--color-line-hi)] cursor-pointer'
-const LABEL = 'block font-mono text-xs text-[var(--color-ash)]'
+const SELECT = 'field w-auto! max-w-full cursor-pointer'
+const LABEL = 'block text-xs text-[var(--color-ash)]'
+const CODE = 'font-[IBM_Plex_Mono] text-xs'
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const shortDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
@@ -41,28 +42,28 @@ function whoLine(problem) {
 
 function Occurrence({ row, nameOf, onOpenMember }) {
   return (
-    <li data-testid="occurrence" className="card-surface flex flex-col gap-1 px-3 py-2 text-xs">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-mono text-[var(--color-ash)]">{fullDate(row.created_at)}</span>
+    <li data-testid="occurrence" className="flex flex-col py-2 text-sm">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <span className="tabular-nums text-[var(--color-ash)]">{fullDate(row.created_at)}</span>
         {row.user_id ? (
           <button
             type="button"
             aria-label={`Open case file for ${nameOf(row.user_id)}`}
             onClick={() => onOpenMember(row.user_id)}
-            className="min-h-[44px] underline text-[var(--color-upside)] hover:text-[var(--color-ember)] cursor-pointer"
+            className="link min-h-[44px] cursor-pointer"
           >
             {nameOf(row.user_id)}
           </button>
         ) : (
           <span className="text-[var(--color-ash)]">signed out</span>
         )}
-        <span className="font-mono text-[var(--color-bone)] break-all">{pagePath(row.url)}</span>
+        <span className="break-all">{pagePath(row.url)}</span>
         <span className="text-[var(--color-ash)]">{describeDevice(row.user_agent)}</span>
       </div>
       {row.stack && (
         <details>
-          <summary className="min-h-[44px] flex items-center cursor-pointer font-mono text-[var(--color-ash)] hover:text-[var(--color-bone)]">Stack trace</summary>
-          <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-[var(--color-ash)]">{row.stack}</pre>
+          <summary className="min-h-[44px] w-fit content-center cursor-pointer text-[var(--color-ash)] hover:text-[var(--color-bone)]">Stack trace</summary>
+          <pre className={`mb-2 whitespace-pre-wrap break-words text-[var(--color-ash)] ${CODE}`}>{row.stack}</pre>
         </details>
       )}
     </li>
@@ -71,25 +72,25 @@ function Occurrence({ row, nameOf, onOpenMember }) {
 
 function ProblemDetail({ problem, nameOf, onOpenMember }) {
   return (
-    <div data-testid="problem-detail" className="flex flex-col gap-3 border-t border-[var(--color-line)] px-3 py-3 text-xs">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div data-testid="problem-detail" className="flex flex-col gap-5 px-4 pt-2 pb-4 text-sm">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <span className={LABEL}>First seen</span>
-          <span className="text-[var(--color-bone)]">{fullDate(problem.firstSeen)}</span>
+          <span className="tabular-nums">{fullDate(problem.firstSeen)}</span>
         </div>
         <div>
           <span className={LABEL}>Last seen</span>
-          <span className="text-[var(--color-bone)]">{fullDate(problem.lastSeen)}</span>
+          <span className="tabular-nums">{fullDate(problem.lastSeen)}</span>
         </div>
         <div>
           <span className={LABEL}>Pages</span>
-          <ul className="font-mono text-[var(--color-bone)]">
+          <ul>
             {problem.pages.map((p) => <li key={p.path} className="break-all">{p.path} ({p.count})</li>)}
           </ul>
         </div>
         <div>
           <span className={LABEL}>Devices</span>
-          <ul className="text-[var(--color-bone)]">
+          <ul>
             {problem.devices.map((d) => <li key={d.label}>{d.label} ({d.count})</li>)}
           </ul>
         </div>
@@ -98,15 +99,17 @@ function ProblemDetail({ problem, nameOf, onOpenMember }) {
       {problem.kind === 'request' && (
         <div>
           <span className={LABEL}>Request</span>
-          <span className="font-mono text-[var(--color-bone)] break-all">
-            {problem.action ?? 'unnamed'} · status {problem.status ?? 'none'} · code {problem.code ?? 'none'}
+          <span className={`flex flex-wrap gap-x-6 break-all ${CODE}`}>
+            <span>{problem.action ?? 'unnamed'}</span>
+            <span>status {problem.status ?? 'none'}</span>
+            <span>code {problem.code ?? 'none'}</span>
           </span>
         </div>
       )}
 
       <div>
         <span className={LABEL}>Message</span>
-        <p className="whitespace-pre-wrap break-words font-mono text-[var(--color-bone)]">{problem.message}</p>
+        <p className={`whitespace-pre-wrap break-words ${CODE}`}>{problem.message}</p>
       </div>
 
       <div>
@@ -115,7 +118,7 @@ function ProblemDetail({ problem, nameOf, onOpenMember }) {
             ? `Most recent ${problem.occurrences.length} of ${problem.count}`
             : 'Each time it happened'}
         </span>
-        <ul className="mt-1 flex flex-col gap-2">
+        <ul className="mt-1 divide-y divide-[var(--color-line)]">
           {problem.occurrences.map((row) => (
             <Occurrence key={row.id} row={row} nameOf={nameOf} onOpenMember={onOpenMember} />
           ))}
@@ -163,7 +166,7 @@ export default function SiteErrorsTab() {
   const totals = useMemo(() => summarize(problems), [problems])
 
   const capNotice = data?.capped ? (
-    <p className="text-xs text-[var(--color-ash)] font-mono">
+    <p className="text-sm text-[var(--color-ash)]">
       Showing the most recent {rows.length} of {data.total} entries in this window; older ones are not counted.
     </p>
   ) : null
@@ -175,7 +178,7 @@ export default function SiteErrorsTab() {
         <button
           type="button"
           onClick={back}
-          className="self-start min-h-[44px] font-mono text-xs text-[var(--color-ash)] hover:text-[var(--color-bone)] cursor-pointer"
+          className="btn self-start"
         >
           ← Back to Site Errors
         </button>
@@ -185,7 +188,7 @@ export default function SiteErrorsTab() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
         <select aria-label="Time window" value={windowId} onChange={(e) => { setWindowId(e.target.value); setOpenKey(null) }} className={SELECT}>
           {WINDOWS.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
@@ -201,40 +204,42 @@ export default function SiteErrorsTab() {
       </div>
 
       {isLoading ? (
-        <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the error log…</p>
+        <p className="text-[var(--color-ash)] animate-pulse">Reading the error log…</p>
       ) : error ? (
         <div className="card-error p-4 text-sm">Could not load the error log: {error.message}</div>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-[var(--color-ash)] italic font-serif py-6 text-center">Nothing went wrong in this window.</p>
+        <p className="py-6 text-sm text-[var(--color-ash)]">Nothing went wrong in this window.</p>
       ) : problems.length === 0 ? (
         <>
-          <p className="text-sm text-[var(--color-ash)] italic font-serif py-6 text-center">Nothing matches those filters.</p>
+          <p className="py-6 text-sm text-[var(--color-ash)]">Nothing matches those filters.</p>
           {capNotice}
         </>
       ) : (
         <>
-          <p className="font-mono text-xs text-[var(--color-bone)]">
-            {plural(totals.problems, 'problem', 'problems')} · {plural(totals.members, 'member', 'members')} affected · {plural(totals.occurrences, 'occurrence', 'occurrences')}
+          <p data-testid="errors-summary" className="flex flex-wrap gap-x-6 text-base font-medium tabular-nums">
+            <span>{plural(totals.problems, 'problem', 'problems')}</span>{' '}
+            <span>{plural(totals.members, 'member', 'members')} affected</span>{' '}
+            <span>{plural(totals.occurrences, 'occurrence', 'occurrences')}</span>
           </p>
           {capNotice}
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
             {problems.map((p) => {
               const open = openKey === p.key
               return (
-                <li key={p.key} className="card-surface">
+                <li key={p.key} className={open ? 'bg-[var(--color-surface)]' : ''}>
                   <button
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpenKey(open ? null : p.key)}
-                    className="flex w-full min-h-[44px] flex-col gap-1 px-3 py-2 text-left cursor-pointer hover:bg-[var(--color-raised)]"
+                    className="flex w-full min-h-[44px] flex-col gap-1 px-4 py-3 text-left cursor-pointer hover:bg-[var(--color-raised)]"
                   >
-                    <span className="flex w-full items-baseline gap-3">
-                      <span data-testid="problem-title" className="min-w-0 flex-1 break-words text-sm text-[var(--color-bone)]">{p.title}</span>
-                      <span className="shrink-0 font-mono text-xs text-[var(--color-ember)]">{p.count}×</span>
-                      <span className="shrink-0 font-mono text-xs text-[var(--color-ash)]">{shortDate(p.lastSeen)}</span>
+                    <span className="flex w-full items-baseline gap-5">
+                      <span data-testid="problem-title" className="min-w-0 flex-1 break-words text-base">{p.title}</span>
+                      <span className="shrink-0 text-sm tabular-nums text-[var(--color-ember)]">{p.count}×</span>
+                      <span className="shrink-0 text-sm tabular-nums text-[var(--color-ash)]">{shortDate(p.lastSeen)}</span>
                     </span>
-                    <span className="break-words text-xs text-[var(--color-ash)]">
-                      {[whoLine(p), p.pages[0]?.path, p.devices[0]?.label].filter(Boolean).join(' · ')}
+                    <span className="flex flex-wrap gap-x-5 break-words text-xs text-[var(--color-ash)]">
+                      {[whoLine(p), p.pages[0]?.path, p.devices[0]?.label].filter(Boolean).map((part) => <span key={part}>{part}</span>)}
                     </span>
                   </button>
                   {open && <ProblemDetail problem={p} nameOf={nameOf} onOpenMember={setCaseFileFor} />}

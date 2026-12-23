@@ -4,6 +4,7 @@ import { withProviders } from '../Providers'
 import Turnstile from '../Turnstile'
 import { TURNSTILE_FAILED } from '../../lib/turnstile'
 import { TOPICS, openTicket, ticketErrorMessage } from '../../lib/tickets'
+import { noteStep } from '../../lib/steps'
 
 /**
  * The Help page's front door to a ticket: topic -> that topic's FAQ -> form.
@@ -21,17 +22,10 @@ import { TOPICS, openTicket, ticketErrorMessage } from '../../lib/tickets'
 const SUBJECT = { min: 5, max: 120 }
 const BODY = { min: 25, max: 2000 }
 
-const FIELD =
-  'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-base text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none w-full'
-const LABEL = 'font-mono text-xs text-[var(--color-ash)]'
-const COUNT = 'self-end font-mono text-xs text-[var(--color-ash)]'
-const HINT = 'font-serif text-sm text-[var(--color-ash)]'
-const PRIMARY = 'btn-vhs items-center min-h-[44px] disabled:opacity-40 disabled:cursor-not-allowed'
-const SECONDARY =
-  'inline-flex items-center font-mono text-xs px-4 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer'
-const TOPIC_BUTTON =
-  'font-mono text-sm px-4 py-3 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer'
-const HEADING = 'font-serif font-bold text-xl text-[var(--color-bone)] outline-none'
+const COUNT = 'self-end text-xs text-[var(--color-ash)]'
+const HINT = 'text-xs text-[var(--color-ash)]'
+const LEAD = 'btn btn-primary btn-lg'
+const HEADING = 'text-4xl sm:text-5xl outline-none'
 
 function OpenTicket({ faq = [] }) {
   const { session, user, isLoading } = useAuth()
@@ -112,6 +106,7 @@ function OpenTicket({ faq = [] }) {
   async function submit(event) {
     event.preventDefault()
     if (!token || sending) return
+    noteStep(userId, 'ticket', 'submitted')
     const cleanSubject = subject.trim()
     const cleanBody = body.trim()
     if (cleanSubject.length < SUBJECT.min || cleanSubject.length > SUBJECT.max) {
@@ -149,32 +144,39 @@ function OpenTicket({ faq = [] }) {
     if (isLoading) {
       // Same visible link the server rendered, so hydration matches and nothing jumps.
       content = (
-        <a href="#open-ticket" className={PRIMARY}>
+        <a href="#open-ticket" className={LEAD}>
           Open a ticket
         </a>
       )
     } else if (!signedIn) {
       content = (
-        <button type="button" className={PRIMARY} onClick={startSignin}>
+        <button type="button" className={LEAD} onClick={startSignin}>
           Sign in to open a ticket
         </button>
       )
     } else {
       content = (
-        <button type="button" className={PRIMARY} onClick={() => goTo('topic')}>
+        <button
+          type="button"
+          className={LEAD}
+          onClick={() => {
+            noteStep(userId, 'ticket', 'opened')
+            goTo('topic')
+          }}
+        >
           Open a ticket
         </button>
       )
     }
   } else if (active === 'topic') {
     content = (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <h2 ref={focusRef} tabIndex={-1} className={HEADING}>
           What's it about?
         </h2>
         <div className="flex flex-wrap gap-3">
           {TOPICS.map((t) => (
-            <button key={t.id} type="button" className={TOPIC_BUTTON} onClick={() => pickTopic(t.id)}>
+            <button key={t.id} type="button" className="btn" onClick={() => pickTopic(t.id)}>
               {t.label}
             </button>
           ))}
@@ -188,16 +190,16 @@ function OpenTicket({ faq = [] }) {
           {topicLabel}
         </h2>
         {answers.map((item) => (
-          <article key={item.question} className="border-t border-[var(--color-line)] pt-4">
-            <h3 className="font-serif font-bold text-lg text-[var(--color-bone)]">{item.question}</h3>
-            <div className="prose mt-2" dangerouslySetInnerHTML={{ __html: item.html }} />
+          <article key={item.question} className="border-t border-[var(--color-line)] pt-5">
+            <h3 className="text-xl">{item.question}</h3>
+            <div className="prose mt-2 [&_a]:text-[var(--color-ember)] [&_a]:underline [&_a]:underline-offset-4 [&_li]:text-base" dangerouslySetInnerHTML={{ __html: item.html }} />
           </article>
         ))}
         <div className="flex flex-wrap gap-3">
-          <button type="button" className={SECONDARY} onClick={back}>
+          <button type="button" className="btn" onClick={back}>
             Back
           </button>
-          <button type="button" className={PRIMARY} onClick={() => goTo('form')}>
+          <button type="button" className="btn btn-primary" onClick={() => goTo('form')}>
             Still need help?
           </button>
         </div>
@@ -205,12 +207,12 @@ function OpenTicket({ faq = [] }) {
     )
   } else if (active === 'form') {
     content = (
-      <form onSubmit={submit} className="flex flex-col gap-5">
+      <form onSubmit={submit} className="flex flex-col gap-6">
         <h2 ref={focusRef} tabIndex={-1} className={HEADING}>
           {topicLabel}
         </h2>
         <div className="flex flex-col gap-1">
-          <label htmlFor="ticket-subject" className={LABEL}>
+          <label htmlFor="ticket-subject" className="font-semibold">
             Subject
           </label>
           <span id="ticket-subject-hint" className={HINT}>{`At least ${SUBJECT.min} characters`}</span>
@@ -224,12 +226,12 @@ function OpenTicket({ faq = [] }) {
               setError(null)
             }}
             aria-describedby="ticket-subject-hint ticket-subject-count"
-            className={FIELD}
+            className="field"
           />
           <span id="ticket-subject-count" className={COUNT}>{`${subject.length} / ${SUBJECT.max}`}</span>
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="ticket-body" className={LABEL}>
+          <label htmlFor="ticket-body" className="font-semibold">
             Message
           </label>
           <span id="ticket-body-hint" className={HINT}>{`At least ${BODY.min} characters`}</span>
@@ -243,21 +245,21 @@ function OpenTicket({ faq = [] }) {
               setError(null)
             }}
             aria-describedby="ticket-body-hint ticket-body-count"
-            className={FIELD}
+            className="field"
           />
           <span id="ticket-body-count" className={COUNT}>{`${body.length} / ${BODY.max}`}</span>
         </div>
         <Turnstile action="open_ticket" onToken={handleToken} onFail={() => setWidgetFailed(true)} resetKey={resetKey} />
         {alertText && (
-          <p role="alert" className="font-serif text-sm text-[var(--color-ember)]">
+          <p role="alert" className="text-[var(--color-ember)]">
             {alertText}
           </p>
         )}
         <div className="flex flex-wrap gap-3">
-          <button type="button" className={SECONDARY} onClick={back}>
+          <button type="button" className="btn" onClick={back}>
             Back
           </button>
-          <button type="submit" className={PRIMARY} disabled={!token || sending}>
+          <button type="submit" className="btn btn-primary" disabled={!token || sending}>
             Send
           </button>
         </div>
@@ -265,14 +267,15 @@ function OpenTicket({ faq = [] }) {
     )
   } else {
     content = (
-      <p ref={focusRef} tabIndex={-1} role="status" className="font-serif text-[var(--color-bone)] outline-none">
-        Sent. You'll see the answer here, on <a href="/my-tickets/" className="text-[var(--color-ember)] underline">My tickets</a>, and in your notifications.
+      <p ref={focusRef} tabIndex={-1} role="status" className="text-lg outline-none">
+        Sent. You'll see the answer here, on <a href="/my-tickets/" className="link">My tickets</a>, and in your notifications.
       </p>
     )
   }
 
   return (
-    <section id="open-ticket" className="mt-12 border-t border-[var(--color-line)] pt-8">
+    <section id="open-ticket" className="scroll-mt-24">
+      {active === 'idle' && faq.length > 0 && <h2 className={`${HEADING} mb-6`}>Still need help?</h2>}
       {content}
     </section>
   )

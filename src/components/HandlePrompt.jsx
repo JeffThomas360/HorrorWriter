@@ -6,6 +6,7 @@ import {
   HANDLE_RE, tidyHandle, isPlaceholderHandle,
   handleSettledFor, settleHandle, fetchHandleNeeded, chooseHandle,
 } from '../lib/handleChoice'
+import { ART } from '../lib/coverArt'
 
 /**
  * "Choose your handle": the first step for a new member, and a one-time question
@@ -24,9 +25,6 @@ import {
 
 const OPEN_PATHS = ['/auth/', '/help/', '/rules/']
 const BEHIND = ['header', '#mobile-menu', 'main', 'footer']
-
-const BUTTON =
-  'inline-flex items-center justify-center font-mono text-sm px-5 min-h-[44px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
 
 const RULE = '3 to 30 characters: letters, numbers, dots, hyphens or underscores.'
 
@@ -112,73 +110,79 @@ function HandlePrompt() {
       aria-labelledby="handle-prompt-heading"
       className="fixed inset-0 z-[90] overflow-y-auto bg-[var(--color-void)]"
     >
-      <div className="mx-auto flex min-h-full max-w-md flex-col justify-center px-6 py-10">
-        <h2 id="handle-prompt-heading" className="font-serif text-3xl font-black text-[var(--color-bone)]">
-          Choose your handle
-        </h2>
-        <p className="mt-3 font-serif text-base leading-relaxed text-[var(--color-ash)]">
-          Pick a name you&rsquo;d be proud to see on a horror story. It&rsquo;s how other writers will know you,
-          beside everything you write here. You can change it later in your profile.
-        </p>
-        {fromEmail && (
-          <p className="mt-3 font-serif text-base leading-relaxed text-[var(--color-ash)]">
-            Your handle is @{current} at the moment. It was made from your email address,
-            so please choose one of your own.
+      <div className="mx-auto grid min-h-full max-w-5xl items-center gap-16 px-6 py-10 md:grid-cols-[1fr_auto]">
+        <div className="max-w-md">
+          <h2 id="handle-prompt-heading" className="text-5xl sm:text-6xl">
+            Choose your handle
+          </h2>
+          <p className="mt-5">
+            Pick a name you&rsquo;d be proud to see on a horror story. It&rsquo;s how other writers will know you,
+            beside everything you write here. You can change it later in your profile.
           </p>
-        )}
-
-        <form className="mt-6 flex flex-col gap-3" onSubmit={onSubmit} noValidate>
-          <label htmlFor="handle-prompt-input" className="font-mono text-sm text-[var(--color-bone)]">
-            Handle
-          </label>
-          {/* The focus ring is drawn on this box, so it wraps the @ as well as the field. */}
-          <div className="flex min-h-[48px] items-center border border-[var(--color-line-hi)] bg-[var(--color-surface)] focus-within:border-[var(--color-ember)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-ember)]">
-            <span aria-hidden="true" className="pl-3 font-mono text-base text-[var(--color-ash)]">@</span>
-            <input
-              id="handle-prompt-input"
-              ref={inputRef}
-              type="text"
-              inputMode="text"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              maxLength={30}
-              value={value}
-              onChange={(e) => { setValue(tidyHandle(e.target.value)); setError(null) }}
-              aria-describedby="handle-prompt-rule"
-              aria-invalid={error ? 'true' : undefined}
-              style={{ outline: 'none' }}
-              className="min-h-[48px] w-full bg-transparent px-2 font-mono text-base text-[var(--color-bone)]"
-            />
-          </div>
-          <p id="handle-prompt-rule" className="font-serif text-sm text-[var(--color-ash)]">{RULE}</p>
-          {error && (
-            <p role="alert" className="font-serif text-sm text-[var(--color-ember)]">{error}</p>
+          {fromEmail && (
+            <p className="mt-4">
+              Your handle is @{current} at the moment. It was made from your email address,
+              so please choose one of your own.
+            </p>
           )}
 
-          <div className="mt-2 flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={busy || value.length === 0}
-              className={`${BUTTON} border-[var(--color-ember)] text-[var(--color-ember)] hover:bg-[var(--color-ember)] hover:text-[var(--color-void)]`}
-            >
-              {busy ? 'Saving…' : 'Continue'}
-            </button>
-          </div>
-        </form>
+          <form className="mt-8 flex flex-col gap-2" onSubmit={onSubmit} noValidate>
+            <label htmlFor="handle-prompt-input">
+              Handle
+            </label>
+            {/* The focus ring is drawn on this box, so it wraps the @ as well as the field. */}
+            <div className="field flex items-center p-0! focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[var(--color-ember)]">
+              <span aria-hidden="true" className="pl-4 text-[var(--color-ash)]">@</span>
+              <input
+                id="handle-prompt-input"
+                ref={inputRef}
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={30}
+                value={value}
+                onChange={(e) => { setValue(tidyHandle(e.target.value)); setError(null) }}
+                aria-describedby="handle-prompt-rule"
+                aria-invalid={error ? 'true' : undefined}
+                style={{ outline: 'none' }}
+                className="min-h-[48px] w-full bg-transparent px-1.5"
+              />
+            </div>
+            <p id="handle-prompt-rule" className="text-xs text-[var(--color-ash)]">{RULE}</p>
+            {error && (
+              <p role="alert" className="text-[var(--color-ember)]">{error}</p>
+            )}
 
-        <p className="mt-8 font-serif text-sm text-[var(--color-ash)]">
-          Not now?{' '}
-          <button
-            type="button"
-            onClick={() => supabase?.auth.signOut()}
-            className="min-h-[44px] cursor-pointer underline hover:text-[var(--color-ember)]"
-          >
-            Sign out
-          </button>
-          {' · '}
-          <a href="/help/" className="underline hover:text-[var(--color-ember)]">Help</a>
-        </p>
+            <div className="mt-4">
+              <button
+                type="submit"
+                disabled={busy || value.length === 0}
+                className="btn btn-primary btn-lg"
+              >
+                {busy ? 'Saving…' : 'Continue'}
+              </button>
+            </div>
+          </form>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 text-xs text-[var(--color-ash)]">
+            <span>
+              Not now?{' '}
+              <button
+                type="button"
+                onClick={() => supabase?.auth.signOut()}
+                className="link min-h-11 cursor-pointer"
+              >
+                Sign out
+              </button>
+            </span>
+            <a href="/help/" className="link py-2">Help</a>
+          </div>
+        </div>
+        <div className="arch hidden aspect-[3/5] w-72 md:block lg:w-88">
+          <img src={ART.door.src} alt="" loading="lazy" />
+        </div>
       </div>
     </div>
   )

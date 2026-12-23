@@ -3,7 +3,9 @@ import StoryMarkdown from './StoryMarkdown'
 import { parseFileToMarkdown } from '../lib/fileParser'
 
 const TOOL_BTN =
-  'relative flex h-8 w-8 items-center justify-center border border-transparent text-sm text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-line)] hover:text-[var(--color-text-primary)] disabled:pointer-events-none disabled:opacity-30'
+  'flex h-10 min-w-10 items-center justify-center rounded-md text-base text-[var(--color-ash)] transition-colors hover:bg-[var(--color-raised)] hover:text-[var(--color-bone)] cursor-pointer disabled:pointer-events-none disabled:opacity-30'
+const AREA =
+  'md-textarea block w-full bg-transparent px-5 py-5 text-lg leading-relaxed text-[var(--color-bone)] placeholder:text-[var(--color-ash)] placeholder:opacity-85 focus:outline-none disabled:cursor-not-allowed'
 
 function ToolButton({ label, onClick, disabled, children, className = '' }) {
   return (
@@ -19,7 +21,7 @@ function ToolButton({ label, onClick, disabled, children, className = '' }) {
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap border border-[var(--color-line)] bg-[var(--color-surface)] px-2 py-1 font-mono text-xs text-[var(--color-text-secondary)] opacity-0 transition-opacity duration-100 group-hover/tip:opacity-100 shadow-md"
+        className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--color-bone)] px-2.5 py-1 text-xs text-[var(--color-void)] opacity-0 transition-opacity duration-100 group-hover/tip:opacity-100"
       >
         {label}
       </span>
@@ -27,13 +29,11 @@ function ToolButton({ label, onClick, disabled, children, className = '' }) {
   )
 }
 
-function getWordMilestone(count) {
-  if (count >= 2500) return { label: 'Grimoire', badge: '🩸 2,500w+', color: 'text-[var(--color-ember)]' }
-  if (count >= 1000) return { label: 'Blaze', badge: '⚡ 1,000w', color: 'text-amber-400' }
-  if (count >= 500)  return { label: 'Flame', badge: '🔥 500w', color: 'text-amber-500' }
-  if (count >= 250)  return { label: 'Spark', badge: '🕯️ 250w', color: 'text-[var(--color-upside)]' }
-  return { label: 'Kindling', badge: `${count} words`, color: 'text-[var(--color-text-secondary)]' }
-}
+const VIEWS = [
+  { id: 'write', label: 'Write' },
+  { id: 'split', label: 'Split view' },
+  { id: 'preview', label: 'Preview' },
+]
 
 export default function MarkdownEditor({
   value = '',
@@ -54,8 +54,6 @@ export default function MarkdownEditor({
     const matches = value.trim().match(/\S+/g)
     return matches ? matches.length : 0
   }, [value])
-
-  const milestone = getWordMilestone(wordCount)
 
   const insertText = (before, after = '') => {
     if (!textareaRef.current) return
@@ -97,11 +95,10 @@ export default function MarkdownEditor({
 
   return (
     <div
-      className={`md-editor w-full border border-[var(--color-line)] bg-[var(--color-void)] transition-colors focus-within:border-[var(--color-blood)] ${disabled ? 'opacity-60' : ''}`}
+      className={`md-editor w-full rounded-md border border-[var(--color-line-hi)] bg-[color-mix(in_srgb,var(--color-void)_70%,black)] transition-colors focus-within:border-[var(--color-ember)] ${disabled ? 'opacity-60' : ''}`}
     >
-      {/* RTF Toolbar */}
-      <div className="md-toolbar flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] bg-[var(--color-surface)] px-2.5 py-1.5">
-        <div className="md-tools flex items-center flex-wrap gap-0.5">
+      <div className="md-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-md bg-[var(--color-surface)] p-2">
+        <div className="md-tools flex items-center flex-wrap">
           {/* Text Styling */}
           <ToolButton label="Bold (**text**)" onClick={() => insertText('**', '**')} disabled={isEditorDisabled}>
             <span className="font-bold">B</span>
@@ -116,52 +113,53 @@ export default function MarkdownEditor({
             <span className="line-through">S</span>
           </ToolButton>
           <ToolButton label="Highlight (<mark>text</mark>)" onClick={() => insertText('<mark>', '</mark>')} disabled={isEditorDisabled}>
-            <span className="bg-amber-400/30 text-amber-200 px-1 rounded-xs text-xs font-mono font-bold">H</span>
+            <span className="rounded-xs bg-[var(--color-ember)]/30 px-1 font-semibold text-[var(--color-ember)]">H</span>
           </ToolButton>
 
-          <div className="md-divider mx-1 h-5 w-px bg-[var(--color-line)]" />
+          <div className="md-divider mx-0.5 h-5 w-px bg-[var(--color-line-hi)]" />
 
           {/* Headings */}
           <ToolButton label="Heading 1 (#)" onClick={() => insertText('# ')} disabled={isEditorDisabled}>
-            <span className="font-mono font-bold text-xs">H1</span>
+            <span className="font-semibold">H1</span>
           </ToolButton>
           <ToolButton label="Heading 2 (##)" onClick={() => insertText('## ')} disabled={isEditorDisabled}>
-            <span className="font-mono font-bold text-xs">H2</span>
+            <span className="font-semibold">H2</span>
           </ToolButton>
           <ToolButton label="Heading 3 (###)" onClick={() => insertText('### ')} disabled={isEditorDisabled}>
-            <span className="font-mono font-bold text-xs">H3</span>
+            <span className="font-semibold">H3</span>
           </ToolButton>
 
-          <div className="md-divider mx-1 h-5 w-px bg-[var(--color-line)]" />
+          <div className="md-divider mx-0.5 h-5 w-px bg-[var(--color-line-hi)]" />
 
-          {/* Story RTF Helpers: Scene break & Dialogue Em-Dash */}
+          {/* Scene break, dialogue dash, quote */}
           <ToolButton label="Scene Break (* * *)" onClick={() => insertText('\n\n* * *\n\n')} disabled={isEditorDisabled}>
-            <span className="font-mono text-xs">***</span>
+            ***
           </ToolButton>
           <ToolButton label="Dialogue Em-Dash (—)" onClick={() => insertText('— ')} disabled={isEditorDisabled}>
-            <span className="font-serif font-bold text-xs">—</span>
+            <span className="font-bold">—</span>
           </ToolButton>
           <ToolButton label="Blockquote (>)" onClick={() => insertText('> ')} disabled={isEditorDisabled}>
-            <span className="text-base leading-none">&quot;</span>
+            &ldquo;
           </ToolButton>
 
-          <div className="md-divider mx-1 h-5 w-px bg-[var(--color-line)]" />
+          <div className="md-divider mx-0.5 h-5 w-px bg-[var(--color-line-hi)]" />
 
           {/* Lists & Links */}
           <ToolButton label="Bullet List" onClick={() => insertText('- ')} disabled={isEditorDisabled}>
-            <span className="font-mono text-xs">•</span>
+            •
           </ToolButton>
           <ToolButton label="Numbered List" onClick={() => insertText('1. ')} disabled={isEditorDisabled}>
-            <span className="font-mono text-xs">1.</span>
+            1.
           </ToolButton>
           <ToolButton label="Code" onClick={() => insertText('`', '`')} disabled={isEditorDisabled}>
-            <span className="font-mono text-xs">{'</>'}</span>
+            {'</>'}
           </ToolButton>
           <ToolButton label="Link" onClick={() => insertText('[', '](https://)')} disabled={isEditorDisabled}>
-            <span aria-hidden="true">🔗</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
           </ToolButton>
-
-          <div className="md-divider mx-1 h-5 w-px bg-[var(--color-line)]" />
 
           {/* File Import */}
           <input
@@ -175,67 +173,31 @@ export default function MarkdownEditor({
             label="Import .txt, .md, or .docx"
             onClick={() => fileInputRef.current?.click()}
             disabled={isEditorDisabled || isUploading}
-            className="w-auto gap-1.5 px-2 font-mono text-xs"
+            className="gap-2 px-3"
           >
-            <span aria-hidden="true">{isUploading ? '⏳' : '📁'}</span>
-            <span>{isUploading ? 'Parsing…' : 'Import'}</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+            </svg>
+            {isUploading ? 'Parsing…' : 'Import'}
           </ToolButton>
         </div>
 
-        {/* Word Milestone & Mode Tabs */}
-        <div className="flex items-center gap-3">
-          {/* Word Count Milestone */}
-          <div
-            title={`Current word count: ${wordCount} words`}
-            className="hidden md:flex items-center gap-1.5 font-mono text-xs"
-          >
-            <span className={milestone.color}>{milestone.badge}</span>
-          </div>
-
-          {/* Write / Split / Preview View Mode Tabs */}
-          <div className="md-modes flex border border-[var(--color-line)]">
-            <button
-              type="button"
-              onClick={() => setViewMode('write')}
-              aria-pressed={viewMode === 'write'}
-              className={`px-2.5 py-1 font-mono text-xs transition-colors ${
-                viewMode === 'write'
-                  ? 'bg-[var(--color-blood)] text-white'
-                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-              }`}
-            >
-              Write
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('split')}
-              aria-pressed={viewMode === 'split'}
-              className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-xs transition-colors ${
-                viewMode === 'split'
-                  ? 'bg-[var(--color-blood)] text-white'
-                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-              }`}
-            >
-              Split View
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('preview')}
-              aria-pressed={viewMode === 'preview'}
-              className={`border-l border-[var(--color-line)] px-2.5 py-1 font-mono text-xs transition-colors ${
-                viewMode === 'preview'
-                  ? 'bg-[var(--color-blood)] text-white'
-                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-              }`}
-            >
-              Preview
-            </button>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="hidden md:inline text-xs text-[var(--color-ash)]">
+            {wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}
+          </span>
+          <div className="md-modes flex gap-1">
+            {VIEWS.map((v) => (
+              <button key={v.id} type="button" onClick={() => setViewMode(v.id)} aria-pressed={viewMode === v.id} className="chip">
+                {v.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       {uploadError && (
-        <div className="md-error border-b border-[var(--color-line)] bg-[var(--color-blood)]/10 px-3 py-2 font-mono text-xs text-[var(--color-ember)]">
+        <div className="md-error px-5 pt-4 text-[var(--color-ember)]">
           {uploadError}
         </div>
       )}
@@ -250,20 +212,20 @@ export default function MarkdownEditor({
           rows={rows}
           disabled={disabled}
           aria-label={placeholder}
-          className="md-textarea block w-full resize-y bg-transparent px-4 py-4 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/50 focus:outline-none disabled:cursor-not-allowed font-serif text-base leading-relaxed selection:bg-[var(--color-blood)] selection:text-white"
+          className={`${AREA} resize-y`}
         />
       )}
 
       {viewMode === 'preview' && (
         <div
-          className={`md-preview prose-book prose prose-invert max-w-none overflow-y-auto px-6 py-6 ${
+          className={`md-preview prose-book prose max-w-none! overflow-y-auto px-5 py-5 ${
             rows >= 10 ? 'min-h-[18rem]' : 'min-h-[10rem]'
           }`}
         >
           {value ? (
             <StoryMarkdown content={value} />
           ) : (
-            <span className="italic text-[var(--color-text-secondary)] font-serif">Nothing to preview yet… speak into the dark.</span>
+            <span className="text-[var(--color-ash)]">Nothing to preview yet… speak into the dark.</span>
           )}
         </div>
       )}
@@ -279,14 +241,14 @@ export default function MarkdownEditor({
               rows={rows}
               disabled={disabled}
               aria-label={placeholder}
-              className="md-textarea block w-full h-full resize-none bg-transparent px-4 py-4 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-secondary)]/50 focus:outline-none disabled:cursor-not-allowed font-serif text-base leading-relaxed selection:bg-[var(--color-blood)] selection:text-white"
+              className={`${AREA} h-full resize-none`}
             />
           </div>
-          <div className="md-preview prose-book prose prose-invert max-w-none overflow-y-auto px-6 py-4 bg-[var(--color-surface)]/30">
+          <div className="md-preview prose-book prose max-w-none! overflow-y-auto px-5 py-5">
             {value ? (
               <StoryMarkdown content={value} />
             ) : (
-              <span className="italic text-[var(--color-text-secondary)] font-serif text-sm">Live preview renders here as you type…</span>
+              <span className="text-[var(--color-ash)]">Live preview renders here as you type…</span>
             )}
           </div>
         </div>

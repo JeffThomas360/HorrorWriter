@@ -46,7 +46,7 @@ function StatusText({ status }) {
 /** The staff tag, beside the status of a row that carries it. */
 function SuspectedMark({ row, suspected }) {
   if (!suspected.has(row.id)) return null
-  return <>{' · '}<span className="text-[var(--color-ember)]">Suspected AI</span></>
+  return <span className="text-[var(--color-ember)]">Suspected AI</span>
 }
 
 /** The title or excerpt, linked to the submission, with what it belongs to underneath. */
@@ -57,7 +57,7 @@ function RowHeading({ row }) {
   return (
     <>
       {href
-        ? <a href={href} target="_blank" rel="noopener noreferrer" className="text-[var(--color-bone)] underline decoration-[var(--color-line-hi)] underline-offset-2 hover:text-[var(--color-ember)]">{text}</a>
+        ? <a href={href} target="_blank" rel="noopener noreferrer" className="link">{text}</a>
         : <span className="text-[var(--color-bone)]">{text}</span>}
       {context && <span className="block mt-0.5 text-xs text-[var(--color-ash)] line-clamp-2">{context}</span>}
     </>
@@ -71,7 +71,7 @@ function metricClass(column, value) {
 
 function SubmissionsTable({ kind, rows, suspected }) {
   const { first, columns } = LAYOUT[kind]
-  const th = 'font-mono text-xs text-[var(--color-ash)] py-2 pr-4 font-normal'
+  const th = 'py-2 pr-5 text-xs font-medium text-[var(--color-ash)]'
   return (
     <table className="w-full text-sm border-collapse">
       <thead>
@@ -85,17 +85,17 @@ function SubmissionsTable({ kind, rows, suspected }) {
       <tbody>
         {rows.map((row) => (
           <tr key={row.id} className="border-b border-[var(--color-line)] align-top">
-            <td className="py-2 pr-4"><RowHeading row={row} /></td>
-            <td className="py-2 pr-4 font-mono text-xs text-[var(--color-ash)] whitespace-nowrap">{day(row.created_at)}</td>
+            <td className="py-3 pr-5"><RowHeading row={row} /></td>
+            <td className="py-3 pr-5 whitespace-nowrap tabular-nums text-[var(--color-ash)]">{day(row.created_at)}</td>
             {columns.map((c) => {
               const value = row[c.key] ?? 0
               return (
-                <td key={c.key} className={`py-2 pr-4 text-right font-mono text-xs ${metricClass(c, value)}`}>
+                <td key={c.key} className={`py-3 pr-5 text-right tabular-nums ${metricClass(c, value)}`}>
                   {c.format ? c.format(row) : value}
                 </td>
               )
             })}
-            <td className="py-2 font-mono text-xs whitespace-nowrap"><StatusText status={row.mod_status} /><SuspectedMark row={row} suspected={suspected} /></td>
+            <td className="py-3 whitespace-nowrap"><span className="flex flex-col"><StatusText status={row.mod_status} /><SuspectedMark row={row} suspected={suspected} /></span></td>
           </tr>
         ))}
       </tbody>
@@ -107,19 +107,19 @@ function SubmissionsTable({ kind, rows, suspected }) {
 function SubmissionsStacked({ kind, rows, suspected }) {
   const { columns } = LAYOUT[kind]
   return (
-    <ul data-testid="submissions-stacked">
+    <ul data-testid="submissions-stacked" className="divide-y divide-[var(--color-line)]">
       {rows.map((row) => (
-        <li key={row.id} className="py-2.5 border-b border-[var(--color-line)] text-sm">
+        <li key={row.id} className="py-3 text-sm">
           <RowHeading row={row} />
-          <span className="block mt-1 font-mono text-xs leading-relaxed text-[var(--color-ash)]">
-            {day(row.created_at)}
+          <span className="mt-1 flex flex-wrap gap-x-4 text-xs tabular-nums text-[var(--color-ash)]">
+            <span>{day(row.created_at)}</span>
             {columns.map((c) => {
               const value = row[c.key] ?? 0
               if (c.hideAtZero && !value) return null
               const shown = String(c.format ? c.format(row) : value)
-              return <span key={c.key} className={c.key === 'reports' ? 'text-[var(--color-ember)]' : undefined}> · {shown} {shown === '1' ? c.one : c.many}</span>
+              return <span key={c.key} className={c.key === 'reports' ? 'text-[var(--color-ember)]' : undefined}>{shown} {shown === '1' ? c.one : c.many}</span>
             })}
-            {' · '}<StatusText status={row.mod_status} /><SuspectedMark row={row} suspected={suspected} />
+            <StatusText status={row.mod_status} /><SuspectedMark row={row} suspected={suspected} />
           </span>
         </li>
       ))}
@@ -129,7 +129,7 @@ function SubmissionsStacked({ kind, rows, suspected }) {
 
 function SummaryLine({ rows, suspected }) {
   if (rows.length === 0) {
-    return <p data-testid="submissions-summary" className="text-sm italic font-serif text-[var(--color-ash)]">Nothing on the site from this member right now.</p>
+    return <p data-testid="submissions-summary" className="text-sm text-[var(--color-ash)]">Nothing on the site from this member right now.</p>
   }
   const s = summarize(rows)
   const tagged = rows.filter((r) => suspected.has(r.id)).length
@@ -140,10 +140,10 @@ function SummaryLine({ rows, suspected }) {
     tagged > 0 && `${tagged} suspected AI`,
   ].filter(Boolean)
   return (
-    <p data-testid="submissions-summary" className="font-mono text-xs leading-relaxed text-[var(--color-ash)]">
-      <span className="text-[var(--color-bone)]">First post</span> {day(s.first)}
-      {' · '}<span className="text-[var(--color-bone)]">Last post</span> {day(s.last)}
-      {flags.map((f) => <span key={f} className="text-[var(--color-ember)]"> · {f}</span>)}
+    <p data-testid="submissions-summary" className="flex flex-wrap gap-x-5 text-sm tabular-nums">
+      <span><span className="text-[var(--color-ash)]">First post</span> {day(s.first)}</span>{' '}
+      <span><span className="text-[var(--color-ash)]">Last post</span> {day(s.last)}</span>{' '}
+      {flags.map((f) => <span key={f} className="text-[var(--color-ember)]">{f}</span>)}
     </p>
   )
 }
@@ -185,7 +185,7 @@ export default function UserSubmissions({ userId, bannedUntil }) {
 
   if (error) return <div className="card-error p-4 text-sm">Could not load submissions: {error}</div>
   if (!rows) {
-    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Gathering submissions…</p>
+    return <p className="text-[var(--color-ash)] animate-pulse">Gathering submissions…</p>
   }
 
   const active = picked ?? SUBMISSION_KINDS.find((k) => groups[k.id].length > 0)?.id ?? SUBMISSION_KINDS[0].id
@@ -194,9 +194,9 @@ export default function UserSubmissions({ userId, bannedUntil }) {
   const sanctioned = bannedUntil && new Date(bannedUntil) > new Date()
 
   return (
-    <div className="@container flex flex-col gap-4">
+    <div className="@container flex flex-col gap-5">
       {sanctioned && (
-        <div role="status" className="border border-[var(--color-blood)] px-3 py-2 text-sm text-[var(--color-bone)]">
+        <div role="status" className="card-error rounded-md px-4 py-3 text-sm">
           {isPermanentBan(bannedUntil)
             ? "Permanently banned. Readers can't see any of this, including rows marked Live."
             : `Suspended until ${new Date(bannedUntil).toLocaleDateString()}. Readers can't see any of this while the suspension runs, including rows marked Live.`}
@@ -208,15 +208,14 @@ export default function UserSubmissions({ userId, bannedUntil }) {
       <CaseFileTabs
         label="Submission types"
         idPrefix="submissions"
-        variant="sub"
-        tabs={SUBMISSION_KINDS.map((k) => ({ ...k, count: groups[k.id].length, muted: groups[k.id].length === 0 }))}
+        tabs={SUBMISSION_KINDS.map((k) => ({ ...k, count: groups[k.id].length }))}
         active={active}
         onChange={setPicked}
       />
 
       <div role="tabpanel" id="submissions-panel" aria-labelledby={`submissions-tab-${active}`}>
         {activeRows.length === 0 ? (
-          <p className="py-4 text-sm italic font-serif text-[var(--color-ash)]">No {activeKind.label.toLowerCase()} from this member.</p>
+          <p className="py-4 text-sm text-[var(--color-ash)]">No {activeKind.label.toLowerCase()} from this member.</p>
         ) : (
           <>
             <div className="hidden @2xl:block"><SubmissionsTable kind={active} rows={activeRows} suspected={suspected} /></div>

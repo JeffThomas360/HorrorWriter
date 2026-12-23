@@ -6,7 +6,7 @@ import {
 import ConfirmDialog from './ConfirmDialog'
 
 /**
- * The "Suspected AI" tick in the [MOD] strip. A mark for staff only: tagging
+ * The "Suspected AI" tick in the moderation strip. A mark for staff only: tagging
  * changes nothing about the submission and tells nobody. Rendered only for
  * staff who can screen the area (InlineModControls decides).
  */
@@ -60,13 +60,13 @@ export default function AiSuspicionControl({ targetType, targetId }) {
           Tagged by @{tag.tagged_by_handle || 'a former moderator'}: {tag.note || 'no note left'}
         </span>
       )}
-      <span className="block font-mono text-xs text-[var(--color-bone)]">
+      <span className="block text-[var(--color-bone)]">
         {evidence === undefined
           ? 'Loading the evidence…'
           : evidence === null ? 'The evidence could not be loaded.' : evidenceLine(evidence)}
       </span>
-      <span className="block mt-2 text-xs">{EVIDENCE_CAVEAT}</span>
-      <span className="block mt-2 text-xs">
+      <span className="block mt-2">{EVIDENCE_CAVEAT}</span>
+      <span className="block mt-2">
         Only staff see this tag. It does not hide the submission or tell the writer.
       </span>
     </>
@@ -91,9 +91,13 @@ export default function AiSuspicionControl({ targetType, targetId }) {
         aria-pressed={tagged}
         onClick={() => setOpen(true)}
         disabled={busy}
-        className={`bg-transparent border-0 cursor-pointer p-0 disabled:opacity-50 ${tagged ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}
+        className={`inline-flex min-h-10 items-center gap-2 cursor-pointer hover:underline disabled:opacity-50 ${tagged ? 'text-[var(--color-ember)]' : 'text-[var(--color-bone)]'}`}
       >
-        <span aria-hidden="true">{tagged ? '☑ ' : '☐ '}</span>Suspected AI
+        <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="13" height="13" rx="2" />
+          {tagged && <path d="m4.5 8.2 2.4 2.4 4.6-5" />}
+        </svg>
+        Suspected AI
       </button>
     </>
   )

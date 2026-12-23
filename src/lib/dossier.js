@@ -105,7 +105,62 @@ function cameBackWords(d) {
   return `${seen} · ${since ? 'and since the first response' : 'not since the first response'}`
 }
 
-function stoppedAtWords(last, now) {
+// What each flow leaves behind when it is finished, and how to say how far they got.
+// "Pressed" says only that nothing is there: it may have failed, or been posted and
+// since deleted, and a deleted piece leaves no trace to tell the two apart.
+const FLOWS = {
+  publish: {
+    made: (d) => Number(d.wrote?.story) || 0,
+    opened: (on) => `opened Publish on ${on}, went no further`,
+    started: (on) => `opened Publish on ${on}, started writing, never published it`,
+    submitted: (on) => `pressed Publish on ${on}, but no story is there`,
+  },
+  ritual: {
+    made: (d) => Number(d.wrote?.ritual) || 0,
+    opened: (on) => `opened the Ritual box on ${on}, went no further`,
+    started: (on) => `opened the Ritual box on ${on}, started writing, never posted it`,
+    submitted: (on) => `pressed Post on a Ritual entry on ${on}, but no entry is there`,
+  },
+  critique: {
+    made: (d) => Number(d.wrote?.critique) || 0,
+    started: (on) => `started a critique on ${on}, never posted it`,
+    submitted: (on) => `pressed Post on a critique on ${on}, but no critique is there`,
+  },
+  post: {
+    made: (d) => (Number(d.wrote?.thread) || 0) + (Number(d.wrote?.reply) || 0),
+    opened: (on) => `opened a thread or reply on ${on}, went no further`,
+    started: (on) => `started a thread or reply on ${on}, never posted it`,
+    submitted: (on) => `pressed Post on a thread or reply on ${on}, but no post is there`,
+  },
+  ticket: {
+    made: (d) => Number(d.tickets?.total) || 0,
+    opened: (on) => `opened the ticket form on ${on}, never sent it`,
+    submitted: (on) => `pressed Send on a ticket on ${on}, but no ticket is there`,
+  },
+}
+const REACHED = ['opened', 'started', 'submitted']
+
+/**
+ * The latest thing they began and did not finish: { flow, step, day }, or null when there
+ * is none, or when it can't be told. Steps carry a day but no time, so an attempt counts
+ * as unfinished only if nothing at all was posted that day or since, or if they have never
+ * made one of that kind. (`last` leaves tickets out, so a ticket needs the second.)
+ */
+function unfinished(d) {
+  const lastDay = d.last ? String(d.last.at).slice(0, 10) : ''
+  const open = (Array.isArray(d.steps) ? d.steps : []).filter(({ flow, step, day }) => {
+    if (!FLOWS[flow]?.[step] || day < lastDay) return false
+    return FLOWS[flow].made(d) === 0 || (flow !== 'ticket' && day > lastDay)
+  })
+  // Newest day first; on the same day, whichever got furthest.
+  open.sort((a, b) => b.day.localeCompare(a.day) || REACHED.indexOf(b.step) - REACHED.indexOf(a.step))
+  return open[0] ?? null
+}
+
+function stoppedAtWords(d, now) {
+  const attempt = unfinished(d)
+  if (attempt) return FLOWS[attempt.flow][attempt.step](shortDate(attempt.day, now))
+  const last = d.last
   if (!last) return 'nothing yet'
   const on = shortDate(last.at, now)
   if (last.what === 'draft') return `started a Ritual draft on ${on}, never posted it`
@@ -156,7 +211,7 @@ export function dossierLines(dossier, now = Date.now()) {
     { label: 'Got back', text: gotBackWords(d, now) },
     { label: 'Gave', text: plural(n('critique'), 'critique', 'critiques') },
     { label: 'Came back', text: cameBackWords(d), sub: 'approximate: quiet visits can go uncounted' },
-    { label: 'Stopped at', text: stoppedAtWords(d.last, now) },
+    { label: 'Stopped at', text: stoppedAtWords(d, now) },
     { label: 'Trouble', text: troubleWords(d) },
   ]
 }

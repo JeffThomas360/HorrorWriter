@@ -201,6 +201,60 @@ test.each([
   expect(line(base({ last }), 'Stopped at').text).toBe(expected)
 })
 
+// ── Stopped at, with steps (lib/steps.js) ────────────────
+const step = (flow, s, day) => ({ flow, step: s, day })
+const stopped = (over) => line(base(over), 'Stopped at').text
+const NEVER = { story: 0, thread: 0, reply: 0, ritual: 0, critique: 0 }
+
+test.each([
+  ['publish', 'opened', 'opened Publish on Nov 9, went no further'],
+  ['publish', 'started', 'opened Publish on Nov 9, started writing, never published it'],
+  ['publish', 'submitted', 'pressed Publish on Nov 9, but no story is there'],
+  ['ritual', 'started', 'opened the Ritual box on Nov 9, started writing, never posted it'],
+  ['critique', 'started', 'started a critique on Nov 9, never posted it'],
+  ['post', 'submitted', 'pressed Post on a thread or reply on Nov 9, but no post is there'],
+  ['ticket', 'opened', 'opened the ticket form on Nov 9, never sent it'],
+])('someone who posted nothing and got as far as %s %s', (flow, s, expected) => {
+  expect(stopped({ last: null, wrote: NEVER, steps: [step(flow, s, '2026-11-09')] })).toBe(expected)
+})
+
+test('the furthest step of the latest day is the one named', () => {
+  expect(stopped({ last: null, wrote: NEVER, steps: [
+    step('publish', 'opened', '2026-11-09'), step('publish', 'started', '2026-11-09'),
+    step('ritual', 'submitted', '2026-11-05'),
+  ] })).toBe('opened Publish on Nov 9, started writing, never published it')
+})
+
+test('an attempt after the last thing they posted is where they stopped, first story or not', () => {
+  expect(stopped({ steps: [step('publish', 'opened', '2026-11-09')] })).toBe('opened Publish on Nov 9, went no further')
+})
+
+test('the steps of a story they did publish are not an unfinished one', () => {
+  expect(stopped({ steps: [
+    step('publish', 'opened', '2026-11-04'), step('publish', 'started', '2026-11-04'), step('publish', 'submitted', '2026-11-04'),
+  ] })).toBe('published a story “Little Bird” on Nov 4')
+})
+
+test('begun one day and published the next is finished', () => {
+  expect(stopped({ steps: [step('publish', 'started', '2026-11-03')] })).toBe('published a story “Little Bird” on Nov 4')
+})
+
+test('on the day they last posted, only a kind they have never made is called unfinished', () => {
+  const steps = [step('critique', 'started', '2026-11-04')]
+  expect(stopped({ steps })).toBe('started a critique on Nov 4, never posted it')
+  expect(stopped({ steps, wrote: { ...NEVER, story: 1, critique: 2 } })).toBe('published a story “Little Bird” on Nov 4')
+})
+
+test('a ticket attempt is not guessed at when they have sent tickets', () => {
+  const steps = [step('ticket', 'submitted', '2026-11-09')]
+  expect(stopped({ steps, tickets: { total: 1, open: 0 } })).toBe('published a story “Little Bird” on Nov 4')
+  expect(stopped({ steps })).toBe('pressed Send on a ticket on Nov 9, but no ticket is there')
+})
+
+test('a flow or step this page does not know is passed over', () => {
+  expect(stopped({ last: null, steps: [step('séance', 'opened', '2026-11-09'), step('critique', 'opened', '2026-11-09')] })).toBe('nothing yet')
+})
+
 // ── Trouble ──────────────────────────────────────────────
 test.each([
   [0, { total: 0, open: 0 }, 'none on record'],

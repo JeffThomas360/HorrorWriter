@@ -3,6 +3,7 @@ export const prerender = false;
 
 import MainLayout from '../../layouts/MainLayout.astro';
 import StructuredData from '../../components/StructuredData.astro';
+import Masthead from '../../components/Masthead.astro';
 import VoidWhispers from '../../components/VoidWhispers.jsx';
 import { fetchPromptArchive, OPEN_PROMPTS } from '../../lib/promptArchive';
 import { buildBreadcrumbSchema } from '../../lib/seo';
@@ -42,49 +43,49 @@ const shareLinks = (p) => shareTargets({
   ogImage={ogImage}
 >
   <StructuredData data={breadcrumbSchema} />
-  <div class="mt-8 max-w-3xl mx-auto">
-    <span class="inline-block font-mono text-xs text-[var(--color-text-secondary)] mb-4">The Midnight Ritual</span>
-    <h1 class="title text-4xl font-serif font-black mb-6">Horror Writing <em class="italic text-[var(--color-accent-crimson)] font-serif">Prompts</em></h1>
-    <div class="prose mb-10 font-serif text-[var(--color-text-secondary)] leading-relaxed">
-      <p>A new prompt unlocks every Friday at 3 a.m. Eastern. Write to it in flash fiction, publish it to the Critique Room, and read what everyone else did with the same seed. The newest {OPEN_PROMPTS} prompts take entries; older ones stay here to read.</p>
-      <p><a href="/#midnight-ritual" class="underline hover:text-[var(--color-ember)]">Write to this week's prompt →</a></p>
-    </div>
+  <Masthead art="reason" title="Horror Writing Prompts" lede="A new prompt unlocks every Friday at 3 a.m. Eastern. Write to it in flash fiction, publish it to the Critique Room, and read what everyone else did with the same seed.">
+    <a href="/#midnight-ritual" class="btn btn-primary btn-lg mt-7">Write to this week's prompt</a>
+  </Masthead>
 
-    {archive === null && (
-      <p class="font-serif text-[var(--color-text-secondary)]">The archive couldn't be loaded. Try again in a moment.</p>
-    )}
-    {archive && archive.length === 0 && (
-      <p class="font-serif text-[var(--color-text-secondary)]">The first prompt hasn't unlocked yet.</p>
-    )}
+  <section>
+    <h2 class="text-5xl md:text-6xl mb-4">The Midnight Ritual</h2>
+    <p class="text-[var(--color-ash)] mb-10">The newest {OPEN_PROMPTS} prompts take entries; older ones stay here to read.</p>
+
+    {archive === null && <p class="text-lg">The archive couldn't be loaded. Try again in a moment.</p>}
+    {archive && archive.length === 0 && <p class="text-lg">The first prompt hasn't unlocked yet.</p>}
 
     {archive && archive.length > 0 && (
-      <ol class="flex flex-col gap-6">
+      <ol>
         {archive.map((p) => (
-          <li class="border-t border-[var(--color-line)] pt-6">
-            <article>
-              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--color-text-secondary)] mb-3">
+          <li class="border-t border-[var(--color-line)]">
+            <article class="grid md:grid-cols-[11rem_minmax(0,46rem)] gap-x-14 gap-y-3 py-8">
+              <p class="flex flex-wrap md:flex-col gap-x-5 text-[var(--color-ash)] md:pt-1.5">
                 <time datetime={p.goesLiveAt}>{fmt(p.goesLiveAt)}</time>
-                {p.open && <span class="text-[var(--color-upside)]">· Open for entries</span>}
-              </div>
-              <h2 class="font-serif text-lg leading-relaxed text-[var(--color-text-primary)] mb-3">{p.body}</h2>
-              <div class="font-mono text-xs">
-                {p.threadId && p.entries > 0
-                  ? <a href={threadPath(p.threadId)} class="text-[var(--color-ember)] hover:underline">Read {entryLabel(p.entries)} →</a>
-                  : <span class="text-[var(--color-text-secondary)]">No entries yet{p.open ? ' — be the first' : ''}</span>}
-                <span class="ml-4 text-[var(--color-text-secondary)]">Share:</span>
-                {shareLinks(p).map((t) => (
-                  <a href={t.href} target="_blank" rel="noopener noreferrer" class="ml-3 inline-block py-2 text-[var(--color-text-secondary)] hover:text-[var(--color-ember)] hover:underline">{t.label}</a>
-                ))}
+                {p.open && <span class="text-[var(--color-upside)]">Open for entries</span>}
+              </p>
+              <div>
+                <h3 class="text-2xl font-normal! italic leading-[1.4] text-pretty">{p.body}</h3>
+                <div class="mt-4 flex flex-wrap items-center gap-x-6 text-[var(--color-ash)]">
+                  {p.threadId && p.entries > 0
+                    ? <a href={threadPath(p.threadId)} class="link py-2">Read {entryLabel(p.entries)}</a>
+                    : <span class="py-2">No entries yet.{p.open ? ' Be the first.' : ''}</span>}
+                  <span class="flex items-center gap-x-4">
+                    Share:
+                    {shareLinks(p).map((t) => (
+                      <a href={t.href} target="_blank" rel="noopener noreferrer" class="py-2 hover:underline underline-offset-4">{t.label}</a>
+                    ))}
+                  </span>
+                </div>
               </div>
             </article>
           </li>
         ))}
       </ol>
     )}
-  </div>
+  </section>
 
   <!-- Story seeds: one-paragraph premises to start from. Moved here from the home page. -->
-  <div class="mt-16">
+  <div class="mt-24">
     <VoidWhispers client:load />
   </div>
 </MainLayout>

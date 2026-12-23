@@ -6,33 +6,36 @@ import ModBadge from './ModBadge'
  * Profile page and the public UserProfile page.
  *
  * Falls back to the initial letter when avatar_url is missing OR fails to
- * load (broken image, 404, CORS). The fallback survives even after the URL
- * gets set, as long as the image element keeps erroring.
+ * load (broken image, 404, CORS). A new avatar_url gets a fresh try.
  */
-// `as` sets the name's heading level: the public profile page makes it the h1.
+// `as` sets the name's heading level: the public profile page makes it the h1, page-title size.
 export default function ProfileHead({ profile, children, as: Heading = 'h3' }) {
-  const [imageBroken, setImageBroken] = useState(false)
+  const [brokenUrl, setBrokenUrl] = useState(null)
   const initial = (profile.display_name?.[0] || profile.handle?.[0] || '?').toUpperCase()
-  const showImage = profile.avatar_url && !imageBroken
+  const showImage = profile.avatar_url && profile.avatar_url !== brokenUrl
 
   return (
-    <div className="profile-head">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-4 min-w-0">
       {showImage ? (
         <img
           src={profile.avatar_url}
           alt=""
-          className="profile-avatar-img"
-          onError={() => setImageBroken(true)}
+          width="80"
+          height="80"
+          className="w-20 h-20 shrink-0 rounded-full object-cover"
+          onError={() => setBrokenUrl(profile.avatar_url)}
         />
       ) : (
-        <div className="profile-avatar">{initial}</div>
+        <div aria-hidden="true" className="w-20 h-20 shrink-0 rounded-full bg-[var(--color-raised)] flex items-center justify-center font-display text-5xl leading-none">{initial}</div>
       )}
-      <div className="profile-info">
-        <Heading>
+      <div className="min-w-0">
+        <Heading className={`[overflow-wrap:anywhere] ${Heading === 'h1' ? 'title' : 'text-3xl'}`}>
           {profile.display_name || profile.handle}
-          <ModBadge role={profile.mod_role} />
         </Heading>
-        <div className="handle">@{profile.handle}</div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 text-[var(--color-ash)]">
+          <span className="[overflow-wrap:anywhere]">@{profile.handle}</span>
+          <ModBadge role={profile.mod_role} />
+        </div>
         {children}
       </div>
     </div>

@@ -39,10 +39,10 @@ export default function InlineModControls({ targetType, targetId, currentStatus,
   }
   const dialogCopy = pendingStatus ? STATUS_COPY[pendingStatus] : null
 
-  const linkBtn = 'bg-transparent border-0 cursor-pointer p-0 disabled:opacity-50'
+  const linkBtn = 'min-h-10 min-w-8 cursor-pointer hover:underline disabled:opacity-50'
 
   return (
-    <div className="inline-flex items-center gap-2 border border-[var(--color-blood)] px-2 py-0.5 rounded ml-2 font-mono text-xs">
+    <div className="inline-flex flex-wrap items-center gap-x-4 rounded-md bg-[var(--color-raised)] px-3 text-xs">
       {dialogCopy && (
         <ConfirmDialog
           open={!!pendingStatus}
@@ -56,7 +56,7 @@ export default function InlineModControls({ targetType, targetId, currentStatus,
           onConfirm={confirmAction}
         />
       )}
-      <span className="text-[var(--color-ash)] mr-1">[MOD]</span>
+      <strong className="font-medium text-[var(--color-ash)]">Moderate</strong>
 
       {canHide && currentStatus !== 'hidden' && (
         <button onClick={() => setPendingStatus('hidden')} disabled={isBusy} className={`${linkBtn} text-[var(--color-ember)]`}>
@@ -71,7 +71,7 @@ export default function InlineModControls({ targetType, targetId, currentStatus,
       )}
 
       {canScreen && currentStatus === 'live' && (
-        <button onClick={() => setPendingStatus('screening')} disabled={isBusy} className={`${linkBtn} text-[var(--color-ash)]`}>
+        <button onClick={() => setPendingStatus('screening')} disabled={isBusy} className={`${linkBtn} text-[var(--color-bone)]`}>
           Screen
         </button>
       )}

@@ -1,52 +1,38 @@
 # HorrorWriter — CLAUDE.md
 
-horrorwriter.org: Astro 7 (React islands) on Cloudflare Workers, Supabase backend. Solo-run by Jeff.
-**This file is for one thing: landing code without breaking production.** Planning lives in the
-Obsidian vault (`D:\CLAUDECODE\Vault\02_Projects\horrorwriter\`, not in git) — read `now.md` first.
+`horrorwriter.org`: Astro 7 (React islands) on Cloudflare Workers, Supabase backend. Solo-run by Jeff.
+Goal: land code without breaking production.
+Planning notes live outside git at `D:\CLAUDECODE\Vault\02_Projects\horrorwriter\now.md` — read ONLY when starting a new feature or plan on Windows.
 
-## How work lands
-- Claude branches, commits, opens the PR. Jeff reviews and merges. Never push `main`; `main` auto-deploys.
-- `main` requires passing `vitest` on an up-to-date branch, no bypass.
-- When Jeff must run something: exact command + what to look for. Don't narrate.
-- `npm run dev` uses a **local** Supabase stack (`.env.development`); real members' data is never a dev target. Verification of a PR is on its Workers preview, against the live database.
-- Check state before diagnosing: `git status`, which environment, is it deployed, browser console.
+## Workflow & Token Rules
+- Pragmatic engineering partner: concise, direct, no fluff or sycophancy; push back if an approach or premise is flawed.
+- **Build mode (default):** Execute directly without scanning unrelated files. Ask at most 1 direct question before coding only if requirements are ambiguous or missing required input.
+- **Evidence-based debugging:** Verify state first (`git status`, env, logs/console). State root cause + proof before fixing; if evidence is missing, ask only for the exact command or log needed.
+- **Output discipline:** Return minimal diffs, changed functions, or exact commands—never reprint unchanged files. Give exact commands + expected signals without narration.
+- **Pre-push audit:** Run only when Jeff says `"pre-push"` or asks to merge/deploy. Check the diff against the traps below, secrets/null-guards (`supabase` nullable, no leaked keys), migration rehearsal/backup readiness, and post-merge checks (`vitest`, Workers preview for `_headers`, manual `wrangler` / edge function deploys if touched). Return concise bullets only.
 
-## Traps (each cost a prod bug)
-- `withProviders` is a **named** export of `src/components/Providers.jsx`. A default import crashes SSR (`reading 'useState'`).
-- Hooks before early returns in islands.
-- Islands don't share React context — each `client:load` is its own root. Shared state goes through module globals in `AuthContext.jsx`; `getSession().then()` must `await` the profile fetch.
-- Cross-island events must survive hydration — persist a flag (`window.__signinPending`), never rely on a live CustomEvent.
-- Never ship a primary CTA hidden-until-JS. Render visible server-side; JS upgrades it.
-- `supabase` may be null — guard before querying.
-- `public/_headers`: `microphone=(self)` (else Dictate dies silently); CSP `script-src` keeps `'unsafe-inline'` (else no island hydrates). Only exit: Astro build hashes **and** remove `script-src` from `_headers` in the same change.
-- `_headers` is invisible to `npm run dev` — verify on the PR's Workers preview. Dead hydration tell: network shows CSS/fonts, zero JS.
-- `wrangler.toml` has no `main`/`[assets]` on purpose. Its `[vars]` name production Supabase, but `.env.development` outranks them for `npm run dev`. If dev ever shows real stories, stop: that file is missing or overridden by a `.env.development.local`.
-- `package.json` overrides pin `vite ^8`. Don't let npm downgrade it.
-- Pages render inside workerd, even in `npm run dev`: the shell's `process.env` is empty there. `process.env.PLAYWRIGHT_TEST` was always undefined, so every SSR "skip in tests" guard hit the live DB. Test mode is `isPlaywrightTest()` (`src/lib/testMode.js`), baked in by `vite.define` in `astro.config.mjs`.
-- Schema change = numbered migration in `supabase/migrations/` + `NOTIFY pgrst, 'reload schema';`.
-- Backups: the Free plan has none. The private repo `JeffThomas360/horrorwriter-backups` dumps nightly and keeps each encrypted file as a run artifact for 30 days; setup and restore in `docs/ops/backup-and-restore.md`. Before a destructive migration, run its Backup workflow by hand (`gh workflow run backup.yml -R JeffThomas360/horrorwriter-backups`) and wait for green.
-- Merging a migration applies it to production. Never use MCP `apply_migration`. The site has real members: rehearse **every** migration in `begin; … rollback;` via `npx supabase db query --remote -f <file>`, or `powershell -File scripts/sql/rehearse.ps1 -Test <test.sql> -Migration <migration.sql>`. `--linked` is deprecated in CLI v3 and goes away in v4. A migration on a PR branch must be checked out locally first.
-- Never add a parameter to an RPC with `create function` alone: the old signature survives as an overload, and a call that fits both gets `300 PGRST203` from the API. `drop function` the old one in the same migration. `create_thread_with_post` has two; every caller must name `p_prompt_id` (test: `src/lib/rpcOverloads.test.js`).
-- New functions are private: client-callable ones (incl. RLS helpers) need `GRANT EXECUTE ... TO authenticated` (`anon` only if needed). After any migration, `scripts/sql/verify-grants.sql` must return zero rows.
-- `profiles` has column-level grants (20261020020000): `select('*')` fails — use `PROFILE_COLUMNS` from `src/lib/profile.js`. A new profiles column needs `grant select (col) on public.profiles to anon, authenticated` in its migration. Sanction columns are mod-only via `mod_get_profile` / `mod_list_users` / `mod_active_sanctions`.
-- `transparency_log` is an RPC (`get_transparency_log`), not a view. `site_settings` writes only via `set_site_setting()` — no UPDATE policy.
-- Tailwind v4 zeroes `<p>` margins; spacing lives in `.prose-book p` / `.prose p`.
-- Reds: `--color-ember` `#FF3B2F` for anything small or interactive (default). `--color-blood` `#C8102E` only for large display type, borders, fills. `#991B1B` is banned by test.
+## Git & Environments
+- Branch, commit, and open a PR; Jeff reviews and merges. Never push `main` (`main` auto-deploys; requires passing `vitest` on an up-to-date branch). Playwright is not in CI: a green PR has not run the browser tests.
+- `npm run dev` targets local Supabase (`.env.development`); never use real member data in dev. PRs verify on Workers preview against live DB. The Cloudflare adapter copies live values from `wrangler.toml` and `.env.local` into `process.env`; `src/lib/devEnv.js` undoes that in dev and stops the server if the Supabase URL is not local (Playwright is exempt).
+- **Agent environment:** `gh` CLI and local Windows paths work only on Jeff's Windows machine; cloud sessions lack local CLI/auth state and Docker.
+
+## High-Cost Traps
+- **Astro / Islands / SSR:** `withProviders` in `src/components/Providers.jsx` is a **named** export (default import crashes SSR with `reading 'useState'`). Put hooks before early returns. Each `client:load` island is its own React root—share state via module globals in `AuthContext.jsx`, `await` profile fetch in `getSession().then()`, and persist cross-island flags (`window.__signinPending`) rather than relying on live `CustomEvent`s. Render primary CTAs server-side (upgrade with JS). Guard nullable `supabase`.
+- **Cloudflare / Build:** Keep `microphone=(self)` and CSP `script-src 'unsafe-inline'` in `public/_headers` (unless switching to Astro build hashes and removing `script-src` together). `_headers` is ignored in `npm run dev`—verify on Workers preview (dead hydration = CSS/fonts load, zero JS). `wrangler.toml` intentionally omits `main`/`[assets]`. Keep `vite ^8` override in `package.json`. Pages run in `workerd` even in `npm run dev`, so `process.env` is empty—use `isPlaywrightTest()` (`src/lib/testMode.js`, baked via `vite.define` in `astro.config.mjs`).
+- **Supabase / DB:** Add numbered migrations in `supabase/migrations/` + `NOTIFY pgrst, 'reload schema';`. Free tier has no backups—`JeffThomas360/horrorwriter-backups` runs nightly (30-day artifacts; see `docs/ops/backup-and-restore.md`); before destructive migrations, run `gh workflow run backup.yml -R JeffThomas360/horrorwriter-backups` and wait for green. Merging to `main` applies migrations to prod—never use MCP `apply_migration`. Rehearse **every** migration in `begin; … rollback;` via `npx supabase db query --remote -f <file>` or `powershell -File scripts/sql/rehearse.ps1 -Test <test.sql> -Migration <migration.sql>` (`--linked` is deprecated/removed; check out PR branch locally first).
+- **RPCs / Grants / RLS:** When changing RPC parameters, `drop function` the old signature in the same migration to avoid `300 PGRST203` overloads (`create_thread_with_post` has two—always pass named `p_prompt_id`; see `src/lib/rpcOverloads.test.js`). Grant `EXECUTE` on new client-callable functions (`authenticated`, plus `anon` only if required) and after **any** migration confirm `scripts/sql/verify-grants.sql` returns 0 rows. Use `PROFILE_COLUMNS` (`src/lib/profile.js`) instead of `select('*')` on `profiles` (column grants from `20261020020000`; grant `select (col)` for new columns; mod sanction data uses `mod_get_profile` / `mod_list_users` / `mod_active_sanctions`). Query `transparency_log` via `get_transparency_log` RPC; update `site_settings` only via `set_site_setting()`.
+- **Styling / Brand:** Tailwind v4 resets `<p>` margins—keep paragraph spacing in `.prose-book p` / `.prose p`. Colours, shared classes (`.btn`, `.chip`, `.field`, `.masthead`, `.book`, `.arch`) and fonts live in `src/styles/`; headings and `.btn` are unlayered on purpose, so they beat Tailwind utilities. Use `--color-ember` for links, small text and primary buttons; `--color-blood` only for fills and large type (too dark for small text on garnet). Fonts are Grenze Gotisch (h1/h2, book titles) and Faustina (everything else); Plex Mono is only the reader's typewriter option. Art in `public/art/` is public domain—add new pieces to `ART` in `src/lib/coverArt.js` so they get credited on `/about/#art`. `#991B1B` and the old VHS classes are forbidden by tests.
 
 ## Commands
 ```powershell
-npx supabase start   # local stack (Docker Desktop running); Studio :54323, mailbox :54324
-npx supabase db reset  # wipe, replay every migration, load supabase/seed.sql
-npm run dev          # http://localhost:5173 — local data. Sign in: keeper@ / writer@ / reader@horrorwriter.local (magic link lands in the mailbox)
+npx supabase start
+npx supabase db reset
+npm run dev              # http://localhost:5173 — test accounts: keeper@ / writer@ / reader@horrorwriter.local (magic link in local mailbox)
 npm run build
 npm run test:unit
 cmd /c npx playwright test
-# Merge to main = deploy. By hand, after the site change is live:
-#   npx wrangler deploy --config workers/transcribe/wrangler.toml
-#   npx supabase functions deploy <name> --use-api
-```
 
-## Agent environment
-- `gh` is authenticated on Jeff's Windows machine only.
-- Cloud container: no git credentials, no route to GitHub/Supabase. `device_bash` can run git but leaves `.git/*.lock` files unless delete permission is granted.
-- Windows `node_modules` won't load on Linux — copy to `/tmp` and reinstall to run tests there. E2E is not in CI. It runs on Jeff's machine, and in a cloud session with `launchOptions.executablePath: '/opt/pw-browsers/chromium'` (requests are mocked, so no route to Supabase is needed).
+# Manual deploys after site change is live on main:
+# npx wrangler deploy --config workers/transcribe/wrangler.toml
+# npx supabase functions deploy <name> --use-api
+```

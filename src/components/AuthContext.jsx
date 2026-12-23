@@ -14,6 +14,8 @@ const AuthContext = createContext({
 // Module-scoped globals to share cache and in-flight fetch promises across independent AuthProvider instances (islands)
 let globalInFlight = null
 let globalProfileCache = {}
+// Every mounted AuthProvider, so an edit on one island (a new picture) shows on the others (the header).
+const profileListeners = new Set()
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -57,6 +59,7 @@ export function AuthProvider({ children }) {
         if (error) throw error
         globalProfileCache[userId] = data
         setProfile(data)
+        profileListeners.forEach((tell) => tell(data))
         return data
       } catch (err) {
         console.error(`[AuthContext] fetchProfile failed for user ${userId}:`, err)
@@ -68,6 +71,13 @@ export function AuthProvider({ children }) {
     })()
     globalInFlight = { userId, promise }
     return promise
+  }, [])
+
+  useEffect(() => {
+    // Only replaces a profile this island already shows; first loads and sign-out are handled below.
+    const tell = (fresh) => setProfile((shown) => (shown?.id === fresh.id ? fresh : shown))
+    profileListeners.add(tell)
+    return () => { profileListeners.delete(tell) }
   }, [])
 
   // Public: re-fetch the current user's profile (used after edits).

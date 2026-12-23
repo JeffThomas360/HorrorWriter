@@ -20,7 +20,8 @@ test('shows the server-rendered list straight away', async () => {
   fetchWaiting.mockResolvedValue([item('The Cellar')])
   render(<FirstReader initialItems={[item('The Cellar')]} />)
   expect(screen.getByRole('link', { name: /The Cellar/ })).toHaveAttribute('href', '/library/read/The Cellar/')
-  expect(screen.getByText(/Story · waiting 4 days/i)).toBeInTheDocument()
+  expect(screen.getByText('Story')).toBeInTheDocument()
+  expect(screen.getByText('waiting 4 days')).toBeInTheDocument()
   expect(screen.getByText(/by @bram/)).toBeInTheDocument()
 })
 

@@ -36,6 +36,8 @@ vi.mock('../lib/composeSignals', async (importOriginal) => ({
   recordComposeSignals: (...a) => recordComposeSignals(...a),
 }))
 
+const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
+vi.mock('../lib/steps', () => steps)
 const PublishStory = (await import('./PublishStory')).default
 
 afterEach(() => {
@@ -173,7 +175,7 @@ test('a restored draft carries its counts on as a new sitting', async () => {
     savedAt: new Date().toISOString(),
   }))
   render(<PublishStory />)
-  fireEvent.click(await screen.findByRole('button', { name: 'Restore Draft' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore draft' }))
   await screen.findByDisplayValue('The Lighthouse')
 
   publish()
@@ -194,4 +196,32 @@ test('a failed publish sends nothing', async () => {
 
   expect(await screen.findByText('refused')).toBeInTheDocument()
   expect(recordComposeSignals).not.toHaveBeenCalled()
+})
+
+// ── Where people give up (lib/steps.js) ──────────────────
+const noted = () => steps.noteStep.mock.calls.map(([, flow, step]) => `${flow}.${step}`)
+
+test('a new story notes opening, the first writing, and pressing Publish', async () => {
+  steps.noteStep.mockClear()
+  render(<PublishStory />)
+  await waitFor(() => expect(steps.noteStep).toHaveBeenCalledWith('author-1', 'publish', 'opened'))
+  expect(noted()).not.toContain('publish.started')
+  fireEvent.change(screen.getByPlaceholderText(/nervous/i), { target: { value: 'It was dark.' } })
+  expect(noted()).toContain('publish.started')
+  expect(noted()).not.toContain('publish.submitted')
+  // Pressed with the title still empty: refused by the browser, and still a press.
+  insertSingle.mockClear()
+  fireEvent.click(screen.getByRole('button', { name: /publish story/i }))
+  expect(noted()).toContain('publish.submitted')
+  await act(async () => { await Promise.resolve() })
+  expect(insertSingle).not.toHaveBeenCalled()
+})
+
+test('editing a published story is not publishing one', async () => {
+  steps.noteStep.mockClear()
+  render(<PublishStory bookId="b1" />)
+  await screen.findByDisplayValue('Original title')
+  fireEvent.change(screen.getByDisplayValue('Body'), { target: { value: 'Body, revised' } })
+  fireEvent.click(screen.getByRole('button', { name: /save revisions/i }))
+  expect(noted()).toEqual([])
 })

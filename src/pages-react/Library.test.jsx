@@ -9,7 +9,7 @@ vi.mock('../components/AuthContext', () => ({
 const mockBooks = [
   {
     id: 'b1',
-    title: 'Uncritiqued Tape',
+    title: 'Uncritiqued Story',
     lede: 'Waiting for a reader.',
     content: 'word '.repeat(400),
     created_at: new Date().toISOString(),
@@ -64,22 +64,22 @@ afterEach(() => cleanup())
 test('renders discovery filter pills for signed-out visitors, links series to their hub, and collapses series', async () => {
   render(<Library />)
 
-  expect(await screen.findByText('Uncritiqued Tape')).toBeInTheDocument()
+  expect(await screen.findByText('Uncritiqued Story')).toBeInTheDocument()
   expect(screen.getByText('Hollow Part 1')).toBeInTheDocument()
   expect(screen.getByText('Hollow Part 2')).toBeInTheDocument()
 
   // Series cards render a direct link to the Series Hub
-  const seriesLinks = screen.getAllByRole('link', { name: /The Hollow Series \(2 parts\)/i })
+  const seriesLinks = screen.getAllByRole('link', { name: /See all 2 parts/i })
   expect(seriesLinks[0]).toHaveAttribute('href', '/library/series/ser-1/')
 
-  // Collapse Series keeps only Vol 1 per series
-  const collapseBtn = screen.getByRole('button', { name: /Collapse Series/i })
+  // One book per series keeps only Vol 1 per series
+  const collapseBtn = screen.getByRole('button', { name: /One book per series/i })
   fireEvent.click(collapseBtn)
   expect(screen.getByText('Hollow Part 1')).toBeInTheDocument()
   expect(screen.queryByText('Hollow Part 2')).toBeNull()
 
-  // Needs First Critique filters to 0-critique stories
-  fireEvent.click(screen.getByRole('button', { name: /Needs First Critique/i }))
-  expect(screen.getByText('Uncritiqued Tape')).toBeInTheDocument()
+  // Needs a first reader filters to 0-critique stories
+  fireEvent.click(screen.getByRole('button', { name: /Needs a first reader/i }))
+  expect(screen.getByText('Uncritiqued Story')).toBeInTheDocument()
   expect(screen.queryByText('Hollow Part 1')).toBeNull()
 })

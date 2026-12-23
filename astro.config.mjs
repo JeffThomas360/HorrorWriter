@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { collectBuildInfo } from './src/lib/buildInfo.js';
+import { devEnv } from './src/lib/devEnv.js';
 
 // Which build is live, shown on the admin Overview (src/lib/buildInfo.js).
 const BUILD_INFO = await collectBuildInfo({
@@ -23,6 +24,8 @@ const BUILD_INFO = await collectBuildInfo({
 export default defineConfig({
   site: 'https://horrorwriter.org',
   integrations: [
+    // Keeps `npm run dev` on local Supabase; does nothing in a build.
+    devEnv({ mocked: process.env.PLAYWRIGHT_TEST === 'true' }),
     react(),
     sitemap({
       // Server-rendered pages aren't discovered at build time; list the public ones.

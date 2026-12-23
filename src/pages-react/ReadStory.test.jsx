@@ -1,10 +1,11 @@
-import { render, screen, cleanup, waitFor } from '@testing-library/react'
+import { render, screen, cleanup, waitFor, fireEvent } from '@testing-library/react'
 import { test, expect, vi, afterEach, beforeEach } from 'vitest'
 
 // The story is server-rendered, then re-read in the browser. A re-read that
 // fails must never replace a story the reader already has with "Not found".
 
 let bookResult
+let authState = { session: null, profile: null }
 vi.mock('../supabaseClient', () => {
   const chain = (result) => {
     const q = { select: () => q, eq: () => q, order: () => q, single: () => result(), then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej) }
@@ -18,10 +19,12 @@ vi.mock('../supabaseClient', () => {
 })
 vi.mock('../components/AuthContext', () => ({
   AuthProvider: ({ children }) => children,
-  useAuth: () => ({ session: null, profile: null }),
+  useAuth: () => authState,
 }))
 vi.mock('../lib/series', () => ({ fetchStorySeriesContext: () => Promise.resolve(null) }))
 
+const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
+vi.mock('../lib/steps', () => steps)
 const { default: ReadStory } = await import('./ReadStory')
 
 const id = '726bf613-20ea-4d2c-a0b7-f3fb044d062a'
@@ -66,7 +69,7 @@ test('read time on the story page matches the Library card (~230 wpm)', () => {
   const fiveMinBook = { ...book, content: 'word '.repeat(1150) }
   bookResult = () => Promise.resolve({ data: fiveMinBook, error: null })
   render(<ReadStory id={id} initialBook={fiveMinBook} />)
-  expect(screen.getByText('~5 min read')).toBeInTheDocument()
+  expect(screen.getByText('5 min read')).toBeInTheDocument()
 })
 
 test('displays the author critique focus callout when critique_focus is set on the story', () => {
@@ -75,4 +78,24 @@ test('displays the author critique focus callout when critique_focus is set on t
   render(<ReadStory id={id} initialBook={focusBook} />)
   const banner = screen.getByTestId('author-critique-focus')
   expect(banner).toHaveTextContent('Pacing & Plot Twist')
+})
+
+// Where people give up (lib/steps.js). Opening a story notes nothing: the site does not
+// record what anyone reads, only that a critique was begun.
+test('reading a story notes nothing; writing and posting a critique does', async () => {
+  steps.noteStep.mockClear()
+  authState = { session: { user: { id: 'reader-1' } }, profile: null }
+  try {
+    bookResult = () => Promise.resolve({ data: book, error: null })
+    render(<ReadStory id={id} initialBook={book} />)
+    const box = await screen.findByPlaceholderText(/what worked/i)
+    fireEvent.focus(box)
+    expect(steps.noteStep).not.toHaveBeenCalled()
+    fireEvent.change(box, { target: { value: 'The stairs' } })
+    expect(steps.noteStep.mock.calls).toEqual([['reader-1', 'critique', 'started']])
+    fireEvent.submit(screen.getByPlaceholderText(/what worked/i).closest('form'))
+    expect(steps.noteStep).toHaveBeenCalledWith('reader-1', 'critique', 'submitted')
+  } finally {
+    authState = { session: null, profile: null }
+  }
 })

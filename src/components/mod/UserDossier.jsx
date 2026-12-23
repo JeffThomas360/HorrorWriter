@@ -33,10 +33,10 @@ export default function UserDossier({ userId, handle }) {
 
   if (error) return <div className="card-error p-4 text-sm">Could not load the dossier: {error}</div>
   if (dossier === undefined) {
-    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Compiling the dossier…</p>
+    return <p className="text-[var(--color-ash)] animate-pulse">Compiling the dossier…</p>
   }
   if (dossier === null) {
-    return <p className="text-sm text-[var(--color-ash)] italic font-serif">No such member.</p>
+    return <p className="text-sm text-[var(--color-ash)]">No such member.</p>
   }
 
   const listed = dossier.errors?.length ?? 0
@@ -45,12 +45,12 @@ export default function UserDossier({ userId, handle }) {
 
   return (
     <div className="flex flex-col gap-5" aria-label={handle ? `Dossier for @${handle}` : 'Dossier'}>
-      <dl className="flex flex-col gap-3">
+      <dl className="divide-y divide-[var(--color-line)]">
         {lines.map((l) => (
-          <div key={l.label} className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-[7rem_1fr]">
-            <dt className="font-mono text-xs text-[var(--color-ash)] sm:pt-0.5">{l.label}</dt>
+          <div key={l.label} className="grid grid-cols-1 gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[8rem_1fr]">
+            <dt className="text-sm text-[var(--color-ash)]">{l.label}</dt>
             <dd className="min-w-0">
-              <span className="block break-words text-sm text-[var(--color-bone)]">{l.text}</span>
+              <span className="block break-words text-sm">{l.text}</span>
               {l.sub && <span className="block break-words text-xs text-[var(--color-ash)]">{l.sub}</span>}
             </dd>
           </div>
@@ -61,33 +61,33 @@ export default function UserDossier({ userId, handle }) {
         <section className="flex flex-col gap-2">
           {problems.length > 0 && (
             <>
-              <ul className="flex flex-col gap-2">
+              <ul className="divide-y divide-[var(--color-line)]">
                 {problems.map((p) => (
-                  <li key={p.key} data-testid="dossier-problem" className="card-surface flex flex-col gap-1 px-3 py-2">
-                    <span className="flex items-baseline gap-3">
-                      <span className="min-w-0 flex-1 break-words text-sm text-[var(--color-bone)]">{p.title}</span>
-                      <span className="shrink-0 font-mono text-xs text-[var(--color-ember)]">{p.count}×</span>
-                      <span className="shrink-0 font-mono text-xs text-[var(--color-ash)]">{shortDate(p.lastSeen)}</span>
+                  <li key={p.key} data-testid="dossier-problem" className="flex flex-col gap-1 py-3">
+                    <span className="flex items-baseline gap-5">
+                      <span className="min-w-0 flex-1 break-words text-sm">{p.title}</span>
+                      <span className="shrink-0 text-sm tabular-nums text-[var(--color-ember)]">{p.count}×</span>
+                      <span className="shrink-0 text-sm tabular-nums text-[var(--color-ash)]">{shortDate(p.lastSeen)}</span>
                     </span>
-                    <span className="break-words text-xs text-[var(--color-ash)]">
-                      {[p.pages[0]?.path, p.devices[0]?.label].filter(Boolean).join(' · ')}
+                    <span className="flex flex-wrap gap-x-5 break-words text-xs text-[var(--color-ash)]">
+                      {[p.pages[0]?.path, p.devices[0]?.label].filter(Boolean).map((part) => <span key={part}>{part}</span>)}
                     </span>
                   </li>
                 ))}
               </ul>
               {errorCount > listed && (
-                <p className="font-mono text-xs text-[var(--color-ash)]">The most recent {listed} of {errorCount}.</p>
+                <p className="text-xs text-[var(--color-ash)]">The most recent {listed} of {errorCount}.</p>
               )}
             </>
           )}
-          <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
+          <p className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             {problems.length > 0 && (
-              <a href={`/admin/?tab=errors&member=${encodeURIComponent(userId)}`} className="inline-flex min-h-[44px] items-center underline">
+              <a href={`/admin/?tab=errors&member=${encodeURIComponent(userId)}`} className="link inline-flex min-h-[44px] items-center">
                 See these in Site Errors
               </a>
             )}
             {tickets > 0 && (
-              <a href="/admin/?tab=queue" className="inline-flex min-h-[44px] items-center underline">Open the work queue</a>
+              <a href="/admin/?tab=queue" className="link inline-flex min-h-[44px] items-center">Open the work queue</a>
             )}
           </p>
         </section>

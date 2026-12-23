@@ -22,19 +22,16 @@ const ACTION_LABEL = {
 }
 
 function StatTile({ label, value, tone = 'default', onJump }) {
-  const toneClass =
-    tone === 'alert' && value > 0
-      ? 'border-[var(--color-blood)] text-[var(--color-ember)]'
-      : 'border-[var(--color-line-hi)] text-[var(--color-bone)]'
+  const toneClass = tone === 'alert' && value > 0 ? 'text-[var(--color-ember)]' : 'text-[var(--color-bone)]'
   return (
     <button
       type="button"
       onClick={onJump}
       disabled={!onJump}
-      className={`card-surface flex flex-col items-start gap-1 p-4 text-left border ${toneClass} transition-colors ${onJump ? 'hover:border-[var(--color-bone)] cursor-pointer' : 'cursor-default'}`}
+      className={`flex flex-col items-start gap-2 rounded-md bg-[var(--color-surface)] p-4 text-left transition-colors ${onJump ? 'hover:bg-[var(--color-raised)] cursor-pointer' : 'cursor-default'}`}
     >
-      <span className="font-mono text-xs text-[var(--color-ash)]">{label}</span>
-      <span className="font-['Fraunces'] font-black text-3xl leading-none">{value}</span>
+      <span className={`text-sm text-[var(--color-ash)] ${onJump ? 'underline decoration-[var(--color-line-hi)] underline-offset-4' : ''}`}>{label}</span>
+      <span className={`text-4xl font-semibold leading-none tabular-nums ${toneClass}`}>{value}</span>
     </button>
   )
 }
@@ -56,16 +53,16 @@ export default function OverviewTab({ profile, onNavigate }) {
   })
 
   if (countsLoading) {
-    return <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Reading the log…</p>
+    return <p className="text-[var(--color-ash)] animate-pulse">Reading the log…</p>
   }
 
   const c = counts ?? { openReports: 0, openAppeals: 0, pendingStorms: 0, activeSanctions: 0 }
   const nothingOpen = c.openReports === 0 && c.openAppeals === 0 && c.pendingStorms === 0
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-12">
       <div>
-        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Queue status</h3>
+        <h3 className="text-xl mb-4">Queue status</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatTile label="Open reports" value={c.openReports} tone="alert" onJump={() => onNavigate?.('reports')} />
           <StatTile label="Open appeals" value={c.openAppeals} tone="alert" onJump={() => onNavigate?.('appeals')} />
@@ -73,40 +70,38 @@ export default function OverviewTab({ profile, onNavigate }) {
           <StatTile label="Active sanctions" value={c.activeSanctions} onJump={() => onNavigate?.('sanctions')} />
         </div>
         {nothingOpen && (
-          <p className="mt-3 text-sm text-[var(--color-ash)] italic font-serif">The queue is quiet. Nothing open anywhere.</p>
+          <p className="mt-4 text-sm text-[var(--color-ash)]">The queue is quiet. Nothing open anywhere.</p>
         )}
       </div>
 
       <div>
-        <h3 className="font-mono text-xs text-[var(--color-ash)] mb-3">Recent activity</h3>
+        <h3 className="text-xl mb-4">Recent activity</h3>
         {!canReadAudit ? (
-          <div className="card-surface p-4 text-sm text-[var(--color-ash)]">
-            Requires Warden access to view the audit trail.
-          </div>
+          <p className="text-sm text-[var(--color-ash)]">Requires Warden access to view the audit trail.</p>
         ) : recentLoading ? (
-          <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
+          <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
         ) : recent.length === 0 ? (
-          <div className="card-surface p-4 text-sm text-[var(--color-ash)] italic font-serif">No recorded actions yet.</div>
+          <p className="text-sm text-[var(--color-ash)]">No recorded actions yet.</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-[var(--color-line)]">
             {recent.map((a) => {
               const href = contentHref(a.target_type, a.target_id)
               return (
-                <li key={a.id} className="card-surface flex flex-wrap items-baseline gap-x-2 gap-y-1 px-3 py-2 text-sm">
-                  <span className="font-mono text-[var(--color-ash)]">{new Date(a.created_at).toLocaleString()}</span>
+                <li key={a.id} className="grid gap-x-6 gap-y-1 py-3 text-sm md:grid-cols-[13rem_1fr]">
+                  <span className="text-xs leading-relaxed tabular-nums text-[var(--color-ash)]">{new Date(a.created_at).toLocaleString()}</span>
                   <span className="text-[var(--color-bone)]">
                     <span className="text-[var(--color-upside)]">@{a.profiles?.handle || 'system'}</span>{' '}
                     {ACTION_LABEL[a.action] || a.action.replace(/_/g, ' ')}{' '}
                     {a.target_user?.handle ? (
-                      <span className="font-mono text-xs text-[var(--color-bone)]">@{a.target_user.handle}</span>
+                      <span>@{a.target_user.handle}</span>
                     ) : a.target_type ? (
-                      <span className="font-mono text-xs text-[var(--color-ash)]">{a.target_type}</span>
+                      <span className="text-[var(--color-ash)]">{a.target_type}</span>
                     ) : null}
                     {href && (
-                      <a href={href} className="underline ml-1 hover:text-[var(--color-blood)]">view</a>
+                      <a href={href} className="link ml-2">view</a>
                     )}
                   </span>
-                  {a.reason && <span className="basis-full text-xs text-[var(--color-ash)] italic">— {a.reason}</span>}
+                  {a.reason && <span className="md:col-start-2 text-xs text-[var(--color-ash)]">{a.reason}</span>}
                 </li>
               )
             })}

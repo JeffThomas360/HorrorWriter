@@ -25,36 +25,25 @@ import {
  * Message text is member and Keeper text: it is only ever rendered as text.
  */
 
-const LABEL = 'font-mono text-xs text-[var(--color-ash)]'
-const FIELD =
-  'bg-[var(--color-void)] border border-[var(--color-line)] px-3 py-2 text-base text-[var(--color-bone)] focus:border-[var(--color-ember)] outline-none w-full'
-const BUTTON =
-  'inline-flex items-center self-start font-mono text-xs px-4 min-h-[44px] border border-[var(--color-line-hi)] text-[var(--color-bone)] hover:border-[var(--color-ember)] hover:text-[var(--color-ember)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed'
-const PILL = 'font-mono text-xs border px-2 py-0.5'
-// Same live count as the Help page's ticket form (OpenTicket).
-const COUNT = 'self-end font-mono text-xs text-[var(--color-ash)]'
 const REPLY_MAX = 2000
 const REPLY_MIN = 25 // reply_ticket refuses fewer (20261107000000)
 
 function StatusPill({ ticket }) {
   const status = memberStatus(ticket)
-  const tone =
-    status === 'Answered'
-      ? 'text-[var(--color-ember)] border-[var(--color-ember)]'
-      : 'text-[var(--color-ash)] border-[var(--color-line-hi)]'
-  return <span className={`${PILL} ${tone}`}>{status}</span>
+  const tone = status === 'Answered' ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'
+  return <span className={`rounded-full bg-[var(--color-surface)] px-4 py-1.5 text-xs ${tone}`}>{status}</span>
 }
 
 function Message({ message }) {
   return (
     <div
-      className={`flex flex-col gap-1 border-l pl-3 ${message.from_keeper ? 'border-[var(--color-ember)]' : 'border-[var(--color-line-hi)]'}`}
+      className={`rounded-lg px-5 py-4 ${message.from_keeper ? 'bg-[var(--color-raised)]' : 'bg-[var(--color-surface)]'}`}
     >
-      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--color-ash)]">
-        <span>{message.from_keeper ? 'The Keeper' : 'You'}</span>
-        <span>{new Date(message.created_at).toLocaleString()}</span>
+      <div className="mb-1 flex flex-wrap items-baseline gap-x-4">
+        <span className="font-semibold">{message.from_keeper ? 'The Keeper' : 'You'}</span>
+        <span className="text-xs text-[var(--color-ash)]">{new Date(message.created_at).toLocaleString()}</span>
       </div>
-      <p className="font-serif text-base text-[var(--color-bone)] whitespace-pre-wrap break-words">{message.body}</p>
+      <p className="whitespace-pre-wrap break-words">{message.body}</p>
     </div>
   )
 }
@@ -76,16 +65,16 @@ function ReplyBox({ ticketId }) {
 
   return (
     <form
-      className="flex flex-col gap-2"
+      className="mt-2 flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault()
         if (body && !send.isPending) send.mutate(body)
       }}
     >
-      <label htmlFor={fieldId} className={LABEL}>
+      <label htmlFor={fieldId} className="font-semibold">
         Reply
       </label>
-      <span id={hintId} className="font-serif text-sm text-[var(--color-ash)]">{`At least ${REPLY_MIN} characters`}</span>
+      <span id={hintId} className="text-xs text-[var(--color-ash)]">{`At least ${REPLY_MIN} characters`}</span>
       <textarea
         id={fieldId}
         rows={4}
@@ -96,15 +85,15 @@ function ReplyBox({ ticketId }) {
           if (send.isError) send.reset()
         }}
         aria-describedby={`${hintId} ${countId}`}
-        className={FIELD}
+        className="field"
       />
-      <span id={countId} className={COUNT}>{`${text.length} / ${REPLY_MAX}`}</span>
+      <span id={countId} className="self-end text-xs text-[var(--color-ash)]">{`${text.length} / ${REPLY_MAX}`}</span>
       {send.isError && (
-        <p role="alert" className="font-serif text-sm text-[var(--color-ember)]">
+        <p role="alert" className="text-[var(--color-ember)]">
           {send.error.message}
         </p>
       )}
-      <button type="submit" className={BUTTON} disabled={!body || send.isPending}>
+      <button type="submit" className="btn btn-primary self-start" disabled={!body || send.isPending}>
         Send
       </button>
     </form>
@@ -116,17 +105,17 @@ function TicketItem({ ticket, open, onToggle }) {
   const closed = ticket.status === 'closed'
 
   return (
-    <li id={ticket.id} className="card-surface border border-[var(--color-line-hi)] scroll-mt-24">
+    <li id={ticket.id} className="border-t border-[var(--color-line)] scroll-mt-24">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className="w-full min-h-[44px] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-left cursor-pointer"
+        className="w-full flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5 text-left cursor-pointer hover:text-[var(--color-ember)]"
       >
-        <span className="flex flex-col gap-1">
-          <span className="font-serif font-bold text-lg text-[var(--color-bone)] break-words">{ticket.subject}</span>
-          <span className="flex flex-wrap items-center gap-x-3 font-mono text-xs text-[var(--color-ash)]">
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="text-xl font-semibold leading-snug break-words">{ticket.subject}</span>
+          <span className="flex flex-wrap items-center gap-x-4 text-xs text-[var(--color-ash)]">
             <span>{topicLabel(ticket.topic)}</span>
             <span>{new Date(ticket.updated_at).toLocaleDateString()}</span>
           </span>
@@ -134,12 +123,12 @@ function TicketItem({ ticket, open, onToggle }) {
         <StatusPill ticket={ticket} />
       </button>
       {open && (
-        <div id={panelId} className="flex flex-col gap-4 border-t border-[var(--color-line)] p-4">
+        <div id={panelId} className="flex flex-col gap-4 pb-8">
           {ticket.messages.map((m) => (
             <Message key={m.id} message={m} />
           ))}
           {closed ? (
-            <p className="font-mono text-xs text-[var(--color-ash)]">{closedLabel(ticket)}</p>
+            <p className="text-[var(--color-ash)]">{closedLabel(ticket)}</p>
           ) : (
             <ReplyBox ticketId={ticket.id} />
           )}
@@ -240,33 +229,28 @@ function MyTickets() {
   if (error) {
     content = (
       <div className="flex flex-wrap items-center gap-3">
-        <p role="alert" className="font-serif text-sm text-[var(--color-ember)]">
+        <p role="alert" className="text-[var(--color-ember)]">
           {error.message}
         </p>
-        <button type="button" className={BUTTON} onClick={() => refetch()}>
+        <button type="button" className="btn" onClick={() => refetch()}>
           Try again
         </button>
       </div>
     )
   } else if (isLoading) {
     content = (
-      <p className="font-mono text-xs text-[var(--color-ash)] animate-pulse">Loading…</p>
+      <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
     )
   } else if (!tickets?.length) {
     content = (
-      <div className="flex flex-col items-center gap-2 border border-dashed border-[var(--color-line)] py-12 text-center">
-        <p className="font-serif italic text-[var(--color-ash)]">No tickets yet.</p>
-        <a
-          href="/help/"
-          className="inline-flex items-center min-h-[44px] font-mono text-xs text-[var(--color-ember)] underline underline-offset-4"
-        >
-          Help
-        </a>
+      <div>
+        <p className="mb-6 text-lg">No tickets yet.</p>
+        <a href="/help/" className="btn">Help</a>
       </div>
     )
   } else {
     content = (
-      <ul className="flex flex-col gap-4">
+      <ul className="border-b border-[var(--color-line)]">
         {tickets.map((t) => (
           <TicketItem key={t.id} ticket={t} open={expanded.has(t.id)} onToggle={() => toggle(t.id)} />
         ))}
@@ -275,8 +259,8 @@ function MyTickets() {
   }
 
   return (
-    <div className="mt-8 max-w-2xl mx-auto">
-      <h1 className="title text-3xl font-serif font-black mb-8">My tickets</h1>
+    <div className="max-w-3xl pt-6 pb-12">
+      <h1 className="title mb-10">My tickets</h1>
       {content}
     </div>
   )

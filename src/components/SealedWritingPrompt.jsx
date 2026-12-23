@@ -206,7 +206,7 @@ export default function SealedWritingPrompt() {
         ref={successRef}
         role="status"
         tabIndex={-1}
-        className="border border-[var(--color-line)] p-4 mb-8 font-serif text-sm outline-none"
+        className="rounded-lg bg-[var(--color-surface)] p-6 mb-10 flex flex-col gap-2 outline-none"
       >
         <p>{headline}</p>
         {lines.map((line) => (
@@ -218,9 +218,9 @@ export default function SealedWritingPrompt() {
   }
 
   return (
-    <section className="border border-[var(--color-ember)] p-5 mb-8">
-      <h2 className="font-serif font-bold text-lg mb-2">Sealed writing is waiting for you</h2>
-      <p className="font-serif text-sm text-[var(--color-text-secondary)] mb-4">
+    <section className="rounded-lg bg-[var(--color-surface)] p-6 sm:p-8 mb-10">
+      <h2 className="text-4xl mb-3">Sealed writing is waiting for you</h2>
+      <p className="mb-5">
         Enter the recovery code you saved when you left. Everything comes back, live.
       </p>
       <form
@@ -230,7 +230,7 @@ export default function SealedWritingPrompt() {
           unseal()
         }}
       >
-        <label htmlFor="recovery-code" className="font-mono text-xs block mb-2">
+        <label htmlFor="recovery-code" className="block mb-1.5">
           Recovery code
         </label>
         <input
@@ -243,17 +243,17 @@ export default function SealedWritingPrompt() {
           spellCheck="false"
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? ERROR_ID : undefined}
-          className="bg-[var(--color-bg-primary)] border border-[var(--color-line)] px-3 py-2 text-sm w-full font-mono mb-3"
+          className="field mb-4"
         />
         {error && (
-          <p id={ERROR_ID} role="alert" className="text-[var(--color-ember)] text-xs font-mono mb-3">
+          <p id={ERROR_ID} role="alert" className="text-[var(--color-ember)] mb-4">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={!code.trim() || busy}
-          className="bg-[var(--color-ember)] text-white font-mono text-xs px-4 py-2 disabled:opacity-40 cursor-pointer"
+          className="btn btn-primary"
         >
           {busy ? 'Unsealing…' : 'Unseal my writing'}
         </button>

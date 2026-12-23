@@ -60,7 +60,7 @@ describe('NotificationsBell', () => {
     const titleLink = screen.getByRole('link', { name: 'New critique on "The Yellow Wallpaper"' })
     expect(titleLink).toHaveAttribute('href', '/library/read/book-1/')
 
-    const openLink = screen.getByRole('link', { name: /open →/i })
+    const openLink = screen.getByRole('link', { name: 'Open' })
     expect(openLink).toHaveAttribute('href', '/library/read/book-1/')
 
     // External/unsafe hrefs are not rendered as links

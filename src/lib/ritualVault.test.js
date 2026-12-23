@@ -49,6 +49,14 @@ describe('buildVaultPayload', () => {
     expect(p.critiques.map((c) => c.key)).toEqual(['good'])
   })
 
+  it('leaves out a removed reply but keeps the critique and its other replies', () => {
+    const c1 = post('c1', { parent_post_id: 'e1', created_at: '2026-10-02T00:00:00Z' })
+    const bad = post('bad', { parent_post_id: 'c1', mod_status: 'hidden', created_at: '2026-10-02T01:00:00Z' })
+    const r1 = post('r1', { parent_post_id: 'c1', created_at: '2026-10-02T02:00:00Z' })
+    const p = buildVaultPayload({ thread, entry, posts: [entry, c1, bad, r1], seals: { c1: 'aa', r1: 'bb' } })
+    expect(p.critiques.map((c) => [c.key, c.parent_key, c.seal])).toEqual([['c1', 'e1', 'aa'], ['r1', 'c1', 'bb']])
+  })
+
   it('ignores posts that belong to other entries in the same thread', () => {
     const other = post('e2', { author_id: 'someone' })
     const theirs = post('x1', { parent_post_id: 'e2' })

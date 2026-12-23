@@ -5,11 +5,12 @@ import { supabase } from '../../../supabaseClient'
 import { lookupOutcome } from '../../../lib/lookup'
 import { isArchive, storyKeyColumn } from '../../../lib/storyHelpers'
 
-// Mirrors PublishStory.jsx's COVER_OPTIONS and the design tokens in global.css
+// Mirrors the --book colours in global.css
 const COVER_COLORS = {
-  blood: '#C8102E',
-  cyan: '#19A5B8',
-  bone: '#E5E1D8'
+  blood: '#D13A45',
+  cyan: '#8FC7B4',
+  bone: '#F0D9B8',
+  void: '#8C7FC0'
 }
 
 function escapeHtml(str) {
@@ -45,14 +46,14 @@ export async function GET({ params }) {
   }
 
   const title = escapeHtml(book?.title || 'A story on Horror Writer')
-  const author = escapeHtml(isArchive(book) ? book.archive_author : book?.profiles?.handle ? `@${book.profiles.handle}` : 'Horror Writer')
+  const author = escapeHtml(isArchive(book) ? book.archive_author : book?.profiles?.handle ? `@${book.profiles.handle}` : 'a member')
   const accent = COVER_COLORS[book?.cover] || COVER_COLORS.blood
 
   const html = `
-    <div style="display: flex; flex-direction: column; justify-content: center; width: 1200px; height: 630px; background: #08090C; padding: 80px; font-family: sans-serif;">
+    <div style="display: flex; flex-direction: column; justify-content: center; width: 1200px; height: 630px; background: #2A0711; padding: 80px; font-family: sans-serif;">
       <div style="display: flex; width: 60px; height: 6px; background: ${accent}; margin-bottom: 40px;"></div>
-      <div style="display: flex; font-size: 56px; color: #E5E1D8; line-height: 1.2; max-height: 380px; overflow: hidden;">${title}</div>
-      <div style="display: flex; font-size: 28px; color: #A3A39C; margin-top: 40px;">${author} · Horror Writer</div>
+      <div style="display: flex; font-size: 56px; color: #F7E6D4; line-height: 1.2; max-height: 380px; overflow: hidden;">${title}</div>
+      <div style="display: flex; font-size: 28px; color: #DBB3A6; margin-top: 40px;">by ${author}, on Horror Writer</div>
     </div>
   `
 

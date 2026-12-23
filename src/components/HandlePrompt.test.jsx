@@ -88,7 +88,10 @@ test('a new member is stopped: the question covers the page and the rest is iner
   h.auth = member(NEW)
   render(<HandlePrompt />)
   expect(await screen.findByRole('dialog', { name: 'Choose your handle' })).toBeInTheDocument()
-  for (const sel of ['header', 'main', 'footer']) expect(document.querySelector(sel)).toHaveAttribute('inert')
+  // Set in an effect, which can run just after the dialog is in the page.
+  await waitFor(() => {
+    for (const sel of ['header', 'main', 'footer']) expect(document.querySelector(sel)).toHaveAttribute('inert')
+  })
   // A placeholder is not a handle anyone would keep.
   expect(screen.queryByRole('button', { name: /^Keep @/ })).toBeNull()
   expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
