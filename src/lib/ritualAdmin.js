@@ -49,7 +49,9 @@ export async function countFutureScheduled() {
     .eq('status', 'scheduled')
     .gt('goes_live_at', new Date().toISOString())
   if (error) throw new Error(error.message)
-  return count ?? 0
+  // A HEAD request that gets a 404 has no body, so no error: the count is just missing.
+  if (!Number.isInteger(count)) throw new Error('The ritual count did not load')
+  return count
 }
 
 export const addPrompt = (body) => call('ritual_add_prompt', { p_body: body })

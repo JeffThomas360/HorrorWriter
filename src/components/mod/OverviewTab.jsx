@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { modCan } from '../../lib/moderation'
 import { fetchOverviewCounts, fetchRecentModActions, contentHref } from '../../lib/modActions'
+import LoadError from '../LoadError'
 
 const ACTION_LABEL = {
   hide: 'hid',
@@ -21,6 +22,16 @@ const ACTION_LABEL = {
   ticket_closed: 'closed a ticket',
 }
 
+const COUNT_LABEL = {
+  openReports: 'Open reports',
+  openAppeals: 'Open appeals',
+  pendingStorms: 'Storm alerts',
+  activeSanctions: 'Active sanctions',
+}
+
+/** A tile's value: the number, or a plain "couldn't load" when there isn't one. Never a stand-in 0. */
+const shown = (count) => count ?? <span className="font-normal text-sm text-[var(--color-ember)]">Couldn't load</span>
+
 function StatTile({ label, value, tone = 'default', onJump }) {
   const toneClass = tone === 'alert' && value > 0 ? 'text-[var(--color-ember)]' : 'text-[var(--color-bone)]'
   return (
@@ -39,13 +50,13 @@ function StatTile({ label, value, tone = 'default', onJump }) {
 export default function OverviewTab({ profile, onNavigate }) {
   const canReadAudit = modCan(profile, 'read_audit', 'all')
 
-  const { data: counts, isLoading: countsLoading } = useQuery({
+  const { data: counts, isLoading: countsLoading, error: countsError, refetch: refetchCounts } = useQuery({
     queryKey: ['mod', 'overview-counts'],
     queryFn: fetchOverviewCounts,
     refetchInterval: 60_000,
   })
 
-  const { data: recent = [], isLoading: recentLoading } = useQuery({
+  const { data: recent, isLoading: recentLoading, error: recentError, refetch: refetchRecent } = useQuery({
     queryKey: ['mod', 'recent-actions'],
     queryFn: () => fetchRecentModActions(12),
     enabled: canReadAudit,
@@ -56,19 +67,30 @@ export default function OverviewTab({ profile, onNavigate }) {
     return <p className="text-[var(--color-ash)] animate-pulse">Reading the log…</p>
   }
 
-  const c = counts ?? { openReports: 0, openAppeals: 0, pendingStorms: 0, activeSanctions: 0 }
-  const nothingOpen = c.openReports === 0 && c.openAppeals === 0 && c.pendingStorms === 0
+  // No data is not zero: the read can fail, or be paused with no error while offline.
+  const c = (!countsError && counts) || {}
+  const failed = Object.keys(COUNT_LABEL).filter((key) => c[key] == null)
+  const nothingOpen = failed.length === 0 && c.openReports === 0 && c.openAppeals === 0 && c.pendingStorms === 0
 
   return (
     <div className="flex flex-col gap-12">
       <div>
         <h3 className="text-xl mb-4">Queue status</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <StatTile label="Open reports" value={c.openReports} tone="alert" onJump={() => onNavigate?.('reports')} />
-          <StatTile label="Open appeals" value={c.openAppeals} tone="alert" onJump={() => onNavigate?.('appeals')} />
-          <StatTile label="Storm alerts" value={c.pendingStorms} tone="alert" onJump={() => onNavigate?.('storms')} />
-          <StatTile label="Active sanctions" value={c.activeSanctions} onJump={() => onNavigate?.('sanctions')} />
+          <StatTile label={COUNT_LABEL.openReports} value={shown(c.openReports)} tone="alert" onJump={() => onNavigate?.('reports')} />
+          <StatTile label={COUNT_LABEL.openAppeals} value={shown(c.openAppeals)} tone="alert" onJump={() => onNavigate?.('appeals')} />
+          <StatTile label={COUNT_LABEL.pendingStorms} value={shown(c.pendingStorms)} tone="alert" onJump={() => onNavigate?.('storms')} />
+          <StatTile label={COUNT_LABEL.activeSanctions} value={shown(c.activeSanctions)} onJump={() => onNavigate?.('sanctions')} />
         </div>
+        {failed.length > 0 && (
+          <LoadError
+            compact
+            title={`Couldn't count: ${failed.map((key) => COUNT_LABEL[key].toLowerCase()).join(', ')}`}
+            message="The request failed, so the number is unknown, not zero."
+            onRetry={() => refetchCounts()}
+            error={countsError}
+          />
+        )}
         {nothingOpen && (
           <p className="mt-4 text-sm text-[var(--color-ash)]">The queue is quiet. Nothing open anywhere.</p>
         )}
@@ -80,6 +102,14 @@ export default function OverviewTab({ profile, onNavigate }) {
           <p className="text-sm text-[var(--color-ash)]">Requires Warden access to view the audit trail.</p>
         ) : recentLoading ? (
           <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
+        ) : recentError || !recent ? (
+          <LoadError
+            compact
+            title="Couldn't load recent activity"
+            message="The request failed, so there may be actions that aren't shown."
+            onRetry={() => refetchRecent()}
+            error={recentError}
+          />
         ) : recent.length === 0 ? (
           <p className="text-sm text-[var(--color-ash)]">No recorded actions yet.</p>
         ) : (

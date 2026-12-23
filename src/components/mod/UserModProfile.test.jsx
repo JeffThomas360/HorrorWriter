@@ -1,4 +1,4 @@
-import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
+import { act, render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { toast } from '../../lib/notify'
 
@@ -9,17 +9,23 @@ const h = vi.hoisted(() => {
     for (const m of ['select', 'eq', 'order', 'limit', 'single']) q[m] = () => q
     return q
   }
-  return { query, viewer: null, target: null, actions: [], rpcError: null, rpcs: [], onRpc: null }
+  return { query, viewer: null, target: null, actions: [], rpcError: null, rpcs: [], onRpc: null, failTables: [], notes: [], profileError: null, members: {}, held: {} }
 })
 
 vi.mock('../../supabaseClient', () => ({
   supabase: {
-    from: (table) => h.query({ data: table === 'mod_actions' ? h.actions : [], error: null }),
+    from: (table) => {
+      const q = h.query(h.failTables.includes(table)
+        ? { data: null, error: { message: 'Bad Gateway' } }
+        : { data: { mod_actions: h.actions, mod_notes: h.notes }[table] ?? [], error: null })
+      q.insert = () => h.query(h.held.insert ?? { data: h.notes[0] ?? null, error: null })
+      return q
+    },
     rpc: (name, args) => {
-      if (name === 'mod_get_profile') return h.query({ data: h.target, error: null })
+      if (name === 'mod_get_profile') return h.query(h.members[args.p_id] ?? { data: h.profileError ? null : h.target, error: h.profileError })
       h.rpcs.push({ name, args })
       if (!h.rpcError) h.onRpc?.()
-      return h.query({ data: null, error: h.rpcError })
+      return h.query(h.held[name] ?? { data: null, error: h.rpcError })
     },
   },
 }))
@@ -51,6 +57,11 @@ beforeEach(() => {
   h.rpcError = null
   h.rpcs = []
   h.onRpc = null
+  h.failTables = []
+  h.notes = []
+  h.profileError = null
+  h.members = {}
+  h.held = {}
   toast.success.mockClear()
   toast.error.mockClear()
 })
@@ -234,4 +245,146 @@ test('a Keeper can assign a moderation role directly from the case file', async 
     name: 'set_mod_role',
     args: { p_target: 'target', p_role: 'moderator', p_scope: 'forum' },
   })
+})
+
+// ── A list that failed to load is not an empty list ──────
+test('lists that are really empty say so, with no failure notice', async () => {
+  await openCaseFile()
+  expect(screen.getByText('Reports against this user (0)')).toBeInTheDocument()
+  expect(screen.getAllByText('None on file.')).toHaveLength(3)
+  expect(screen.getByText('No internal notes on this user.')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('failed lists are named, show no count, and load on a retry', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.failTables = ['reports', 'mod_notes', 'mod_actions']
+  await openCaseFile()
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  expect(screen.getAllByText("Couldn't load.")).toHaveLength(4)
+  expect(screen.queryByText('None on file.')).toBeNull()
+  expect(screen.queryByText('No internal notes on this user.')).toBeNull()
+  expect(screen.queryByText(/this user \(\d/)).toBeNull()
+  h.failTables = []
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByText('Reports against this user (0)')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('one failed list leaves the others readable', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.failTables = ['mod_actions']
+  await openCaseFile()
+  expect(screen.getAllByText("Couldn't load.")).toHaveLength(1)
+  expect(screen.getByText('Reports against this user (0)')).toBeInTheDocument()
+})
+
+test('adding a note while the notes are unread re-reads them, so one note never looks like all of them', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  h.failTables = ['mod_notes']
+  await openCaseFile()
+  h.failTables = []
+  h.notes = [
+    { id: 'n2', note: 'Second warning', created_at: '2026-11-07T00:00:00Z', profiles: { handle: 'warden_wendy' } },
+    { id: 'n1', note: 'First warning', created_at: '2026-11-06T00:00:00Z', profiles: { handle: 'warden_wendy' } },
+  ]
+  fireEvent.change(screen.getByPlaceholderText(/behavioral note/i), { target: { value: 'Second warning' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+  expect(await screen.findByText('First warning')).toBeInTheDocument()
+  expect(screen.getByText('Second warning')).toBeInTheDocument()
+})
+
+// ── A profile that failed to load is not a missing user ──
+test('a user who really is not there reads as not found', async () => {
+  h.profileError = { code: 'PGRST116', message: 'Cannot coerce the result to a single JSON object' }
+  render(<UserModProfile userId="target" />)
+  expect(await screen.findByText('User not found.')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test.each([
+  ['a 502', { message: 'Bad Gateway' }],
+  ['a 404 with no body, which carries no error', null],
+])('after %s the profile is reported as unread, not as not found, and can be retried', async (_, error) => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const target = h.target
+  h.target = null
+  h.profileError = error
+  render(<UserModProfile userId="target" onClose={() => {}} />)
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.queryByText('User not found.')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  h.target = target
+  h.profileError = null
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByText('@spooky')).toBeInTheDocument()
+})
+
+// The drawer moves from one member to the next. The buttons act on the new member,
+// so the last member's name must not stay above them.
+test('a failed read for the next member never leaves the last one on screen with live ban buttons', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const { rerender } = render(<UserModProfile userId="target" />)
+  await screen.findByText('@spooky')
+  h.profileError = { message: 'Bad Gateway' }
+  rerender(<UserModProfile userId="someone-else" />)
+  expect(await screen.findByRole('alert')).toBeInTheDocument()
+  expect(screen.queryByText('@spooky')).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Permanent Ban' })).toBeNull()
+})
+
+// ── Two members, one drawer: whatever arrives late belongs to the member it was asked for ──
+const member = (id, handle) => ({ data: { id, handle, created_at: '2026-01-01T00:00:00Z', banned_until: null, mod_role: null, mod_scope: null }, error: null })
+// An answer the test sends when it chooses to.
+function hold() {
+  let send
+  const answer = new Promise((resolve) => { send = resolve })
+  return { answer, send: (value) => act(async () => { send(value) }) }
+}
+
+test("a slow answer for the first member never puts their name over the second one's ban buttons", async () => {
+  const slow = hold()
+  h.members = { first: slow.answer, second: member('second', 'second_sam') }
+  const { rerender } = render(<UserModProfile userId="first" />)
+  rerender(<UserModProfile userId="second" />)
+  await screen.findByText('@second_sam')
+  await slow.send(member('first', 'first_fay'))
+  expect(screen.getByText('@second_sam')).toBeInTheDocument()
+  expect(screen.queryByText('@first_fay')).toBeNull()
+  confirmWithReason('Permanent Ban', 'Ban evasion')
+  await waitFor(() => expect(toast.success).toHaveBeenCalled())
+  expect(h.rpcs[0].args.p_user_id).toBe('second')
+})
+
+test('a role saved for the first member does not bring them back once the second is open', async () => {
+  h.viewer = KEEPER
+  const saving = hold()
+  h.held = { set_mod_role: saving.answer }
+  h.members = { first: member('first', 'first_fay'), second: member('second', 'second_sam') }
+  const { rerender } = render(<UserModProfile userId="first" />)
+  await screen.findByText('@first_fay')
+  fireEvent.change(screen.getByLabelText('Role for first_fay'), { target: { value: 'moderator' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Save role' }))
+  rerender(<UserModProfile userId="second" />)
+  await screen.findByText('@second_sam')
+  await saving.send({ data: null, error: null })
+  await waitFor(() => expect(toast.success).toHaveBeenCalled())
+  expect(await screen.findByText('@second_sam')).toBeInTheDocument()
+  expect(screen.queryByText('@first_fay')).toBeNull()
+})
+
+test('a note about the first member, typed or still saving, never lands on the second', async () => {
+  const saving = hold()
+  h.held = { insert: saving.answer }
+  h.members = { first: member('first', 'first_fay'), second: member('second', 'second_sam') }
+  const { rerender } = render(<UserModProfile userId="first" />)
+  await screen.findByText('@first_fay')
+  fireEvent.change(screen.getByPlaceholderText(/behavioral note/i), { target: { value: 'About Fay' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+  rerender(<UserModProfile userId="second" />)
+  await screen.findByText('@second_sam')
+  expect(screen.getByPlaceholderText(/behavioral note/i)).toHaveValue('')
+  await saving.send({ data: { id: 'n1', note: 'About Fay', created_at: '2026-11-06T00:00:00Z', profiles: { handle: 'warden_wendy' } }, error: null })
+  expect(screen.queryByText('About Fay')).toBeNull()
+  expect(screen.getByText('No internal notes on this user.')).toBeInTheDocument()
 })

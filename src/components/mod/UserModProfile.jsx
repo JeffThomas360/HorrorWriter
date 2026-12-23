@@ -5,10 +5,12 @@ import { useAuth } from '../AuthContext'
 import { modCan, isPermanentBan } from '../../lib/moderation'
 import { fetchUserCaseFile, contentHref, applyUserSanction, revokeUserSanction, assignRole, revokeRole } from '../../lib/modActions'
 import { authorLabel } from '../../lib/storyHelpers'
+import { isMissingRow } from '../../lib/loadFailure'
 import ConfirmDialog from './ConfirmDialog'
 import CaseFileTabs from './CaseFileTabs'
 import UserSubmissions from './UserSubmissions'
 import UserDossier from './UserDossier'
+import LoadError from '../LoadError'
 
 const CASE_FILE_TABS = [
   { id: 'admin', label: 'Administrative' },
@@ -27,6 +29,10 @@ const SANCTION_OPTIONS = [
 const ROLE_OPTIONS = ['sentinel', 'moderator', 'warden']
 const SCOPE_OPTIONS = ['all', 'forum', 'library']
 
+// fetchUserCaseFile gives null for a list whose request failed: no count, and not "none on file".
+const countLabel = (list) => (list ? ` (${list.length})` : '')
+const LIST_FAILED = <p className="text-sm text-[var(--color-ember)]">Couldn't load.</p>
+
 /** How long a logged sanction was for, from the metadata mod_apply_sanction wrote. */
 function sanctionDuration(a) {
   if (a.action === 'ban') return 'permanent'
@@ -44,14 +50,23 @@ function sanctionDuration(a) {
  *
  * Used as a slide-in drawer from Reports/Sanctions ("View User Context") and
  * can be dropped in anywhere a userId is known.
+ *
+ * The key gives each member a case file of their own. Without it one drawer is reused, and
+ * an answer that arrives late (a slow load, a saved role, a note) lands on whoever is open
+ * by then: one member's name above buttons that ban another.
  */
-export default function UserModProfile({ userId, onClose, initialTab = 'admin' }) {
+export default function UserModProfile(props) {
+  return <CaseFile key={props.userId} {...props} />
+}
+
+function CaseFile({ userId, onClose, initialTab = 'admin' }) {
   const { user, profile: viewerProfile } = useAuth()
   const canReadAudit = modCan(viewerProfile, 'read_audit', 'all')
   const canSanction = modCan(viewerProfile, 'ban', 'all')
   const isKeeper = viewerProfile?.mod_role === 'keeper'
 
   const [profile, setProfile] = useState(null)
+  const [profileError, setProfileError] = useState(null)
   const [caseFile, setCaseFile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [newNote, setNewNote] = useState('')
@@ -68,8 +83,10 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
       supabase.rpc('mod_get_profile', { p_id: userId }).single(),
       fetchUserCaseFile(userId, { includeAudit: canReadAudit }),
     ])
+    // Clear it on a failure: after a sanction, the old status must not stay above live buttons.
+    setProfile(profRes.data ?? null)
+    setProfileError(profRes.error)
     if (profRes.data) {
-      setProfile(profRes.data)
       setRoleDraft(profRes.data.mod_role ?? '')
       setScopeDraft(profRes.data.mod_scope ?? 'all')
     }
@@ -93,14 +110,17 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
     if (error) toast.error(error.message)
     else {
-      setCaseFile((cf) => ({ ...cf, notes: [data, ...(cf?.notes ?? [])] }))
       setNewNote('')
+      if (caseFile?.notes) setCaseFile((cf) => ({ ...cf, notes: [data, ...cf.notes] }))
+      else await load() // the earlier notes never loaded: don't show this one as if it were all of them
     }
   }
 
   const tabs = isKeeper ? [...CASE_FILE_TABS, DOSSIER_TAB] : CASE_FILE_TABS
   // A tab this viewer has no right to (or a name that is no tab) falls back to the first.
   const activeTab = tabs.some((t) => t.id === tab) ? tab : 'admin'
+
+  const listFailed = !!caseFile && Object.values(caseFile).includes(null)
 
   const isSanctioned = profile?.banned_until && new Date(profile.banned_until) > new Date()
   const isPermanent = isPermanentBan(profile?.banned_until)
@@ -132,6 +152,22 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
     if (pendingSanction?.key === 'revoke') return `${revokeLabel} on @${handle}?`
     if (pendingSanction?.key === 'perm') return `Permanently ban @${handle}?`
     return `Suspend @${handle} for ${pendingSanction?.label}?`
+  }
+
+  // Only the database saying "no such row" means not found; anything else is a failed read.
+  if (!loading && !profile && !isMissingRow(profileError)) {
+    return (
+      <div className="rounded-md bg-[var(--color-raised)] p-5">
+        <LoadError
+          compact
+          title="Couldn't load this case file"
+          message="The request failed, so this member's record can't be shown."
+          onRetry={load}
+          error={profileError}
+        />
+        {onClose && <button onClick={onClose} className="btn mt-3">Close</button>}
+      </div>
+    )
   }
 
   if (loading) {
@@ -181,6 +217,15 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
           <UserDossier userId={userId} handle={profile.handle} />
         ) : (
           <div className="flex flex-col gap-8">
+            {listFailed && (
+              <LoadError
+                compact
+                title="Part of this case file didn't load"
+                message="Check the full record before you act on it."
+                onRetry={load}
+              />
+            )}
+
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <span className="block text-xs text-[var(--color-ash)]">Joined</span>
@@ -265,9 +310,9 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
             <section>
               <h4 className="text-base mb-2">
-                Reports against this user ({caseFile?.reportsAgainst.length ?? 0})
+                Reports against this user{countLabel(caseFile?.reportsAgainst)}
               </h4>
-              {(caseFile?.reportsAgainst.length ?? 0) === 0 ? (
+              {!caseFile?.reportsAgainst ? LIST_FAILED : caseFile.reportsAgainst.length === 0 ? (
                 <p className="text-sm text-[var(--color-ash)]">None on file.</p>
               ) : (
                 <ul className="divide-y divide-[var(--color-line)]">
@@ -286,9 +331,9 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
 
             <section>
               <h4 className="text-base mb-2">
-                Reports filed by this user ({caseFile?.reportsFiled.length ?? 0})
+                Reports filed by this user{countLabel(caseFile?.reportsFiled)}
               </h4>
-              {(caseFile?.reportsFiled.length ?? 0) === 0 ? (
+              {!caseFile?.reportsFiled ? LIST_FAILED : caseFile.reportsFiled.length === 0 ? (
                 <p className="text-sm text-[var(--color-ash)]">None on file.</p>
               ) : (
                 <ul className="divide-y divide-[var(--color-line)]">
@@ -315,7 +360,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
               </h4>
               {!canReadAudit ? (
                 <p className="text-sm text-[var(--color-ash)]">Requires Warden access.</p>
-              ) : (caseFile?.actionsAgainst.length ?? 0) === 0 ? (
+              ) : !caseFile?.actionsAgainst ? LIST_FAILED : caseFile.actionsAgainst.length === 0 ? (
                 <p className="text-sm text-[var(--color-ash)]">None on file.</p>
               ) : (
                 <ul className="divide-y divide-[var(--color-line)]">
@@ -341,7 +386,7 @@ export default function UserModProfile({ userId, onClose, initialTab = 'admin' }
                 Mod notes
               </h4>
               <div className="mb-4 divide-y divide-[var(--color-line)]">
-                {(caseFile?.notes.length ?? 0) === 0 ? (
+                {!caseFile?.notes ? LIST_FAILED : caseFile.notes.length === 0 ? (
                   <p className="text-sm text-[var(--color-ash)]">No internal notes on this user.</p>
                 ) : caseFile.notes.map((n) => (
                   <div key={n.id} className="py-2.5 text-sm">

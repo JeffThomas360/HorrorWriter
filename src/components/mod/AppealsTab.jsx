@@ -4,13 +4,14 @@ import { toast } from '../../lib/notify'
 import { supabase } from '../../supabaseClient'
 import { resolveAppeal, contentHref } from '../../lib/modActions'
 import UserModProfile from './UserModProfile'
+import LoadError from '../LoadError'
 
 export default function AppealsTab() {
   const queryClient = useQueryClient()
   const [reasons, setReasons] = useState({})
   const [activeContextUserId, setActiveContextUserId] = useState(null)
 
-  const { data: appeals = [], isLoading } = useQuery({
+  const { data: appeals, isLoading, error: loadError, refetch } = useQuery({
     queryKey: ['reports', 'appeals'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -20,9 +21,22 @@ export default function AppealsTab() {
         .eq('status', 'open')
         .order('created_at', { ascending: true })
       if (error) throw error
-      return data ?? []
+      return data // an empty table is []; null means the read failed without an error
     },
   })
+
+  // No list and no error happens too: offline, the read is only paused.
+  if (!isLoading && (loadError || !appeals)) {
+    return (
+      <LoadError
+        compact
+        title="Couldn't load appeals"
+        message="The request failed, so someone may be waiting on an answer."
+        onRetry={() => refetch()}
+        error={loadError}
+      />
+    )
+  }
 
   const handleResolve = async (id, upheld) => {
     const reason = reasons[id]

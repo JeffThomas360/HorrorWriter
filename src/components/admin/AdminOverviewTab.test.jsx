@@ -1,12 +1,12 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 
 let statsFail = false
 vi.mock('../../lib/modActions', () => ({
   fetchSiteStats: vi.fn(async () => {
     if (statsFail) throw new Error('column books.status does not exist')
-    return {}
+    return { totalUsers: 0, liveStories: 7 }
   }),
 }))
 vi.mock('../../lib/siteSettings', () => ({ fetchSiteSettings: vi.fn(async () => ({})) }))
@@ -52,7 +52,7 @@ function renderIt(onNavigate = vi.fn()) {
 }
 
 beforeEach(() => { future = 0; countFails = false; openTasks = []; tasksFail = false; statsFail = false })
-afterEach(() => cleanup())
+afterEach(() => { cleanup(); onlineManager.setOnline(true) })
 
 test('warns when fewer than 2 rituals are scheduled, and links to the tab', async () => {
   future = 1
@@ -120,4 +120,23 @@ test('says so when the site stats fail, instead of showing zeros', async () => {
   statsFail = true
   renderIt()
   expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't read the site stats/i)
+})
+
+test('site stats can be retried, and a real zero then reads as 0', async () => {
+  statsFail = true
+  renderIt()
+  await screen.findByRole('alert')
+  expect(screen.queryByText('Registered users')).toBeNull()
+  statsFail = false
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByRole('button', { name: /^Registered users ?0$/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Live stories ?7$/ })).toBeInTheDocument()
+})
+
+// React Query pauses a query while the browser is offline: no data, no error, not loading.
+test('offline shows no site stats rather than zeros', async () => {
+  onlineManager.setOnline(false)
+  renderIt()
+  expect(await screen.findByText(/couldn't read the site stats/i)).toBeInTheDocument()
+  expect(screen.queryByText('Registered users')).toBeNull()
 })

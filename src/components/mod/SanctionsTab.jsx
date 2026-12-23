@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { searchUsers, fetchActiveSanctions } from '../../lib/modActions'
 import { isPermanentBan } from '../../lib/moderation'
 import UserModProfile from './UserModProfile'
+import LoadError from '../LoadError'
 
 /**
  * Sanctions is a browse-and-search surface; the actual suspend/revoke
@@ -10,7 +11,8 @@ import UserModProfile from './UserModProfile'
  * sanction state, not two copies of the same logic drifting apart.
  */
 export default function SanctionsTab() {
-  const [roster, setRoster] = useState([])
+  const [roster, setRoster] = useState(null) // null until it loads, and when it fails: not "nobody"
+  const [rosterError, setRosterError] = useState(null)
   const [rosterLoading, setRosterLoading] = useState(true)
   const [q, setQ] = useState('')
   const [results, setResults] = useState(null)
@@ -22,8 +24,10 @@ export default function SanctionsTab() {
     setRosterLoading(true)
     try {
       setRoster(await fetchActiveSanctions())
+      setRosterError(null)
     } catch (err) {
-      setError(err.message)
+      setRoster(null)
+      setRosterError(err)
     } finally {
       setRosterLoading(false)
     }
@@ -92,10 +96,18 @@ export default function SanctionsTab() {
 
         <div>
           <h4 className="text-lg mb-2">
-            Currently sanctioned ({roster.length})
+            Currently sanctioned{roster && ` (${roster.length})`}
           </h4>
           {rosterLoading ? (
             <p className="text-[var(--color-ash)] animate-pulse">Loading…</p>
+          ) : !roster ? (
+            <LoadError
+              compact
+              title="Couldn't load the sanctions list"
+              message="The request failed, so someone may be suspended without showing here."
+              onRetry={loadRoster}
+              error={rosterError}
+            />
           ) : roster.length === 0 ? (
             <p className="text-sm text-[var(--color-ash)]">Nobody is currently suspended.</p>
           ) : (
