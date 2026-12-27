@@ -142,7 +142,9 @@ export function computePulse(raw, now) {
 async function rows(query) {
   const { data, error } = await query
   if (error) throw error
-  return data || []
+  // A 404 with no body has no error either; an empty table is [], never null.
+  if (!Array.isArray(data)) throw new Error('a table did not load')
+  return data
 }
 
 /** Read-only fetch of everything computePulse needs. */

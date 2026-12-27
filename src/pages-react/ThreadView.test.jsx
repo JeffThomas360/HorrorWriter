@@ -1,4 +1,4 @@
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { test, expect, vi, afterEach, beforeEach } from 'vitest'
 
 // Where people give up (lib/steps.js), on the page where it would be easiest to overstep:
@@ -6,12 +6,13 @@ import { test, expect, vi, afterEach, beforeEach } from 'vitest'
 // record that a member read a thread. Only touching the box counts.
 
 let rows
+let insert
 vi.mock('../supabaseClient', () => {
   const chain = (table) => {
     const q = {
-      select: () => q, eq: () => q, order: () => q, insert: () => q,
+      select: () => q, eq: () => q, order: () => q, insert: (row) => { insert?.(row); return q },
       range: () => Promise.resolve({ data: rows.posts, error: null }),
-      single: () => Promise.resolve(table === 'threads' ? { data: rows.thread, error: null } : { data: null, error: { message: 'refused' } }),
+      single: () => Promise.resolve(table === 'threads' ? { data: rows.thread, error: null } : insert ? { data: {}, error: null } : { data: null, error: { message: 'refused' } }),
     }
     return q
   }
@@ -26,6 +27,9 @@ vi.mock('../lib/ritualRevision', () => ({ fetchRevisionPlaceholders: async () =>
 const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
 
+vi.mock('../components/NameBadges', () => ({ default: ({ userId, compact }) => <i data-testid="badges" data-user={userId} data-compact={!!compact} /> }))
+// The visual editor never arrives here, so the plain box that stands in for it is what is used.
+vi.mock('../components/TextEditor', () => ({ default: null }))
 const { default: ThreadView } = await import('./ThreadView')
 
 const post = (id, over = {}) => ({
@@ -42,7 +46,7 @@ const show = (t, posts) => {
 }
 
 beforeEach(() => steps.noteStep.mockClear())
-afterEach(cleanup)
+afterEach(() => { cleanup(); localStorage.clear(); insert = undefined })
 
 test('reading a thread notes nothing; using the reply box does', async () => {
   show(thread(), [post('p1')])
@@ -68,4 +72,103 @@ test('answering a Ritual entry is a critique, not a reply', async () => {
   expect(steps.noteStep.mock.calls).toEqual([['u1', 'critique', 'started']])
   fireEvent.submit(screen.getByRole('textbox').closest('form'))
   expect(steps.noteStep).toHaveBeenCalledWith('u1', 'critique', 'submitted')
+})
+
+test('each post, entry and critique carries its own author\'s badges', async () => {
+  const badgesOf = (el) => [...el.querySelectorAll('[data-testid=badges]')].map((b) => b.dataset.user)
+  show(thread(), [post('p1'), post('p2', { author_id: 'u3', profiles: { handle: 'mary' } })])
+  await screen.findByText('@mary')
+  expect(badgesOf(document.body)).toEqual(['u2', 'u3'])
+  cleanup()
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('e1', { author_id: 'u3', profiles: { handle: 'mary' } }),
+    post('c1', { author_id: 'u4', parent_post_id: 'e1', profiles: { handle: 'edgar' } }),
+  ])
+  await screen.findByText('@edgar')
+  expect(badgesOf(document.body)).toEqual(['u3', 'u4'])
+})
+
+// The box offers Underline and Highlight and its Preview shows them, so a posted
+// reply must show them too, not the tags spelled out.
+test('a post, a reply and a critique show the formatting their Preview showed', async () => {
+  const content = 'It was <u>under</u> the <mark>bed</mark>.\nStill is. <script>alert(1)</script>'
+  const check = (el) => {
+    expect(el.querySelector('u')).toHaveTextContent('under')
+    expect(el.querySelector('mark')).toHaveTextContent('bed')
+    expect(el.querySelector('br')).not.toBeNull()
+    expect(el.querySelector('script')).toBeNull()
+    expect(el.textContent).not.toContain('<u>')
+  }
+  show(thread(), [post('p1', { content }), post('p2', { content, author_id: 'u3' })])
+  const posts = await waitFor(() => {
+    const found = [...document.querySelectorAll('article .prose')]
+    expect(found).toHaveLength(2)
+    return found
+  })
+  posts.forEach(check)
+  cleanup()
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('e1'),
+    post('c1', { parent_post_id: 'e1', content }),
+  ])
+  await waitFor(() => expect(document.querySelector('#post-c1 .prose')).not.toBeNull())
+  check(document.querySelector('#post-c1 .prose'))
+})
+
+// A reply that was never posted is kept on the device, each under what it answers.
+test('unposted replies are kept apart, and forgotten once posted', async () => {
+  const ritual = () => show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('one', { title: 'Paper', created_at: '2026-11-02T00:00:00Z' }),
+    post('two', { title: 'Glass', created_at: '2026-11-03T00:00:00Z' }),
+  ])
+  const openBox = async (n) => { fireEvent.click((await screen.findAllByRole('button', { name: /critique/i }))[n]); return screen.getByRole('textbox') }
+  ritual()
+  const first = await openBox(0)
+  fireEvent.change(first, { target: { value: 'The last line stayed.' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(await openBox(1)).toHaveValue('')
+
+  cleanup()
+  steps.noteStep.mockClear()
+  ritual()
+  expect(await openBox(0)).toHaveValue('The last line stayed.')
+  expect(steps.noteStep).not.toHaveBeenCalled()
+
+  insert = vi.fn()
+  fireEvent.submit(screen.getByRole('textbox').closest('form'))
+  await waitFor(() => expect(localStorage.length).toBe(0))
+  expect(insert.mock.calls[0][0]).toMatchObject({ content: 'The last line stayed.' })
+})
+
+test('an unposted reply to a thread is there on the next visit', async () => {
+  show(thread(), [post('p1')])
+  fireEvent.change(await screen.findByPlaceholderText('Write your reply…'), { target: { value: 'Same here.' } })
+  cleanup()
+  show(thread(), [post('p1')])
+  expect(await screen.findByPlaceholderText('Write your reply…')).toHaveValue('Same here.')
+})
+
+// The marks' colours belong to critiques. A quote in the piece being critiqued, or in
+// ordinary talk, keeps its own look.
+test('marks are coloured in workshop and Ritual critiques, and nowhere else', async () => {
+  const line = '> The ~~very~~ old door'
+  const coloured = async () => {
+    await screen.findAllByText('very')
+    return [...document.querySelectorAll('blockquote')].map((q) => !!q.closest('.quote-marks'))
+  }
+  show(thread({ category_id: 'crypt' }), [post('p1', { content: line }), post('p2', { content: line })])
+  expect(await coloured()).toEqual([false, true])
+  cleanup()
+  show(thread(), [post('p1', { content: line }), post('p2', { content: line })])
+  expect(await coloured()).toEqual([false, false])
+  cleanup()
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('entry', { title: 'Paper', content: line, created_at: '2026-11-02T00:00:00Z' }),
+    post('c1', { parent_post_id: 'entry', content: line, created_at: '2026-11-03T00:00:00Z' }),
+  ])
+  expect(await coloured()).toEqual([false, true])
 })

@@ -1,43 +1,34 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import {
   MIN_AGE, GATE_KEY, PASSED, BLOCKED,
-  meetsMinimumAge, selectableYears, readGate, writeGate, markSignedIn
+  meetsMinimumAge, isPlausibleYear, readGate, writeGate, markSignedIn
 } from './ageGate'
 
 const NOW = new Date(Date.UTC(2026, 8, 8)) // 2026-09-08
 
 describe('meetsMinimumAge', () => {
   it('allows someone comfortably over the minimum', () => {
-    expect(meetsMinimumAge(1990, 5, NOW)).toBe(true)
+    expect(meetsMinimumAge(1990, NOW)).toBe(true)
   })
 
-  it('allows someone who turned 13 earlier this year', () => {
-    expect(meetsMinimumAge(2013, 1, NOW)).toBe(true)
+  it('makes everyone who turns 13 this year wait for January, because some of them are still 12', () => {
+    expect(meetsMinimumAge(2013, NOW)).toBe(false)
+    expect(meetsMinimumAge(2013, new Date(Date.UTC(2026, 11, 31, 23, 59)))).toBe(false)
+    expect(meetsMinimumAge(2013, new Date(Date.UTC(2027, 0, 1)))).toBe(true)
   })
 
-  it('blocks someone who turns 13 later this year', () => {
-    // born Dec 2013 → 13 in Dec 2026, still 12 on 2026-09-08
-    expect(meetsMinimumAge(2013, 12, NOW)).toBe(false)
-  })
-
-  it('blocks the birth month itself until the month has fully elapsed', () => {
-    // Born Sept 2013. Youngest possible birthday is 2013-09-30, so they are not
-    // certainly 13 until 2026-09-30. On the 8th we must block.
-    expect(meetsMinimumAge(2013, 9, NOW)).toBe(false)
-    expect(meetsMinimumAge(2013, 9, new Date(Date.UTC(2026, 8, 30)))).toBe(true)
+  it('allows someone who turned 13 last year', () => {
+    expect(meetsMinimumAge(2012, NOW)).toBe(true)
   })
 
   it('blocks anyone clearly under age', () => {
-    expect(meetsMinimumAge(2020, 1, NOW)).toBe(false)
+    expect(meetsMinimumAge(2020, NOW)).toBe(false)
   })
 
   it('rejects impossible, future and malformed input', () => {
-    expect(meetsMinimumAge(2030, 1, NOW)).toBe(false)   // future
-    expect(meetsMinimumAge(1800, 1, NOW)).toBe(false)   // implausible
-    expect(meetsMinimumAge(2000, 13, NOW)).toBe(false)  // bad month
-    expect(meetsMinimumAge(2000, 0, NOW)).toBe(false)
-    expect(meetsMinimumAge(null, null, NOW)).toBe(false)
-    expect(meetsMinimumAge('2000', '1', NOW)).toBe(false)
+    for (const year of [2030, 1800, 0, NaN, null, undefined, '2000', 1999.5]) {
+      expect(meetsMinimumAge(year, NOW)).toBe(false)
+    }
   })
 
   it('uses a minimum age of 13', () => {
@@ -45,12 +36,14 @@ describe('meetsMinimumAge', () => {
   })
 })
 
-describe('selectableYears', () => {
-  it('starts at the current year and spans a century', () => {
-    const years = selectableYears(NOW)
-    expect(years[0]).toBe(2026)
-    expect(years).toHaveLength(101)
-    expect(years[years.length - 1]).toBe(1926)
+// A typing slip must not count as failing the check: a failure shuts the browser out.
+describe('isPlausibleYear', () => {
+  it('takes any year someone alive could be born in, under-age ones included', () => {
+    for (const year of [1906, 1980, 2013, 2026]) expect(isPlausibleYear(year, NOW)).toBe(true)
+  })
+
+  it('refuses the future, the distant past and anything half typed', () => {
+    for (const year of [2027, 1905, 1089, 198, 0, NaN]) expect(isPlausibleYear(year, NOW)).toBe(false)
   })
 })
 
@@ -62,6 +55,28 @@ describe('gate storage', () => {
     writeGate(PASSED)
     expect(readGate()).toBe(PASSED)
     writeGate(BLOCKED)
+    expect(readGate()).toBe(BLOCKED)
+  })
+
+  // The check only knows the year, so the year someone turns 13 they are told to come back
+  // in January. The block has to be gone by then.
+  it('forgets a failed check at New Year, and never keeps the birth year', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(NOW)
+      writeGate(BLOCKED)
+      expect(window.localStorage.getItem(GATE_KEY)).toBe('blocked:2026') // the year of the check
+      vi.setSystemTime(Date.UTC(2026, 11, 31, 23, 59))
+      expect(readGate()).toBe(BLOCKED)
+      vi.setSystemTime(Date.UTC(2027, 0, 1))
+      expect(readGate()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('still honours a block saved before blocks had a year', () => {
+    window.localStorage.setItem(GATE_KEY, BLOCKED)
     expect(readGate()).toBe(BLOCKED)
   })
 

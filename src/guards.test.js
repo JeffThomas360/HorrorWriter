@@ -188,7 +188,7 @@ describe('reader pages stay light', () => {
     'src/pages/forum/new.astro',
   ]
   // Heavy code that must only arrive through a lazy import on every other page.
-  const HEAVY_FILES = ['src/components/MarkdownEditor.jsx', 'src/components/RitualEditor.jsx']
+  const HEAVY_FILES = ['src/components/TextEditor.jsx']
   const HEAVY_PACKAGES = /^(mammoth|turndown|@tiptap\/)/
 
   it('no page outside the writer pages loads an editor or file importer up front', () => {
@@ -198,7 +198,7 @@ describe('reader pages stay light', () => {
       for (const f of files) if (HEAVY_FILES.includes(rel(f))) problems.push(`${rel(page)} -> ${rel(f)}`)
       for (const p of packages) if (HEAVY_PACKAGES.test(p)) problems.push(`${rel(page)} -> ${p}`)
     }
-    expect(problems, 'Load these with React.lazy (see src/components/LazyMarkdownEditor.jsx) so readers do not download them.').toEqual([])
+    expect(problems, 'Load these with a dynamic import (see src/components/LazyTextEditor.jsx) so readers do not download them.').toEqual([])
   })
 })
 

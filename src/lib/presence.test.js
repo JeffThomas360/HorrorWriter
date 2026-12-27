@@ -22,6 +22,12 @@ describe('splitPresence', () => {
     expect(readers).toBe(2)
   })
 
+  test('a handle that is not text is never listed', () => {
+    const { writers, readers } = splitPresence([{ id: 'x', handle: { not: 'a name' } }, { id: 'y', handle: ['a'] }])
+    expect(writers).toEqual([])
+    expect(readers).toBe(2)
+  })
+
   test('nobody online', () => {
     expect(splitPresence([])).toEqual({ writers: [], readers: 0 })
   })

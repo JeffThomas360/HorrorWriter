@@ -52,9 +52,9 @@ export default function PulsePanel() {
       <h3 className="text-xl mb-4">Pulse <span className="ml-2 text-sm font-normal text-[var(--color-ash)]">last 7 days</span></h3>
       {isLoading ? (
         <p className="text-[var(--color-ash)] animate-pulse">Taking the pulse…</p>
-      ) : error ? (
+      ) : error || !pulse ? ( // no error while offline: the read is only paused
         <div role="alert" className="flex flex-col items-start gap-2">
-          <p className="text-sm text-[var(--color-ember)]">Couldn't read the pulse: {error.message}</p>
+          <p className="text-sm text-[var(--color-ember)]">Couldn't read the pulse{error?.message ? `: ${error.message}` : '.'}</p>
           <button type="button" onClick={() => refetch()} className="btn">Try again</button>
         </div>
       ) : (

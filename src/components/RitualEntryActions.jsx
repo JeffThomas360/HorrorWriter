@@ -1,11 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { screenContent } from '../lib/screenContent'
 import { MIN_WORDS, WORD_LIMIT, countRitualWords } from '../lib/ritualDraft'
 import { editRitualEntry, deleteRitualEntry, formatEdited } from '../lib/ritualEntry'
 import KeepRitualEntry from './KeepRitualEntry'
-
-const RitualEditor = lazy(() => import('./RitualEditor'))
+import TextEditor from './LazyTextEditor'
 
 /** Shown on an entry that came back out of its author's vault. */
 export function RestoredMarker() {
@@ -112,9 +111,7 @@ export default function RitualEntryActions({ entry, critiqueCount = 0, onChanged
             {words} words ({minRequired} to {WORD_LIMIT})
           </span>
         </div>
-        <Suspense fallback={<div className="min-h-[14rem] rounded-md bg-[var(--color-surface)]" aria-busy="true" />}>
-          <RitualEditor id={`edit-body-${entry.id}`} value={content} onChange={setContent} disabled={busy} />
-        </Suspense>
+        <TextEditor kind="ritual" id={`edit-body-${entry.id}`} label="Your response" value={content} onChange={setContent} rows={7} disabled={busy} />
         {error && <p role="alert" className="text-[var(--color-ember)]">{error}</p>}
         <div className="flex items-center gap-3">
           <button type="submit" disabled={!canSave} className="btn btn-primary">

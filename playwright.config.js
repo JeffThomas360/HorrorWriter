@@ -59,15 +59,14 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev',
     url: 'http://localhost:5173',
-    reuseExistingServer: !process.env.CI,
+    // Never reuse: a server started by hand is not in test mode, so it could be on a real
+    // database. If port 5173 is taken, Playwright says so and stops.
+    reuseExistingServer: false,
     timeout: 120 * 1000,
     env: {
-      VITE_TRANSCRIBE_URL: 'http://localhost:5173',
-      // Process env outranks .env.development, so E2E keeps the project ref that
-      // tests/mocks.js builds its auth storage key from. Requests are mocked; pages skip
-      // their server-side lookups in test mode (src/lib/testMode.js).
-      VITE_SUPABASE_URL: 'https://bmvvugrfnuedjlucmlbw.supabase.co',
-      VITE_SUPABASE_ANON_KEY: 'sb_publishable_-Y5K0e8qQrpsybmuQyyqxg_llQOokRY',
+      // Compiles the app against hosts that do not exist (PLAYWRIGHT_ENV in
+      // src/lib/testMode.js), so a request no mock answers fails. Pages also skip their
+      // server-side lookups.
       PLAYWRIGHT_TEST: 'true',
       ASTRO_DEV_BACKGROUND: '0',
     },

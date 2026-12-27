@@ -1,4 +1,4 @@
-import { render, cleanup, fireEvent } from '@testing-library/react'
+import { render, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { test, expect, vi, afterEach } from 'vitest'
 
 let authState = {
@@ -35,12 +35,15 @@ vi.mock('../supabaseClient', () => ({
   },
 }))
 
+// The visual editor never arrives here, so the plain box that stands in for it is what is used.
+vi.mock('../components/TextEditor', () => ({ default: null }))
 const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
 const CreateThread = (await import('./CreateThread')).default
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   window.history.replaceState({}, '', '/forum/new/')
 })
 
@@ -79,7 +82,7 @@ test('allows a moderator to select Notice Board (coven) and pre-fills ?seed= int
   expect(optionTexts).toContain('Notice Board · Keeper Dispatches')
   expect(select.value).toBe('coven')
 
-  const textarea = container.querySelector('textarea.md-textarea')
+  const textarea = container.querySelector('textarea')
   expect(textarea.value).toContain('> "The wood bled"')
 })
 
@@ -98,4 +101,38 @@ test('notes opening the form, the first writing, and pressing Post', async () =>
   // No title yet, so the browser refuses the form. Still a press.
   fireEvent.click(container.querySelector('button[type="submit"]'))
   expect(noted()).toContain('u1.post.submitted')
+})
+
+// An unposted thread is kept on the device. Restoring it is not writing, and a seed link
+// (a Void Whisper) must neither show it nor replace it.
+test('an unposted thread is there on the next visit, and gone once posted', async () => {
+  const visit = async (url = '/forum/new/') => {
+    cleanup()
+    window.history.replaceState({}, '', url)
+    const view = render(<CreateThread />)
+    await view.findByText('First Lines & Snags · Workshop')
+    return { ...view, title: view.container.querySelector('input'), box: view.container.querySelector('textarea') }
+  }
+  authState = { session: { user: { id: 'u1' } }, profile: { handle: 'writer', mod_role: null }, isLoading: false }
+  let page = await visit()
+  fireEvent.change(page.title, { target: { value: 'The hum' } })
+  fireEvent.change(page.box, { target: { value: 'Has anyone else heard it?' } })
+
+  steps.noteStep.mockClear()
+  page = await visit()
+  expect(page.title.value).toBe('The hum')
+  expect(page.box.value).toBe('Has anyone else heard it?')
+  expect(steps.noteStep.mock.calls.map((c) => c[2])).not.toContain('started')
+
+  page = await visit('/forum/new/?seed=The+wood+bled')
+  expect(page.box.value).toBe('> "The wood bled"\n\n')
+
+  authState = { ...authState, session: { user: { id: 'someone-else' } } }
+  page = await visit()
+  expect(page.box.value).toBe('')
+
+  authState = { ...authState, session: { user: { id: 'u1' } } }
+  page = await visit()
+  fireEvent.submit(page.container.querySelector('form'))
+  await waitFor(() => expect(localStorage.length).toBe(0))
 })

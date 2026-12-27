@@ -26,6 +26,11 @@ describe('StoryMarkdown paragraphs', () => {
     expect(c.querySelector('br')).toBeNull()
   })
 
+  it('does the same for lines inside a list item, which used to run together', () => {
+    const c = renderStory(`- ${long1}\n  ${long2}\n- Short`)
+    expect([...c.querySelectorAll('li:first-child > p')].map((p) => p.textContent)).toEqual([long1, long2])
+  })
+
   it('keeps inline formatting inside a split paragraph', () => {
     const c = renderStory(`${long1}\nShe *did* understand, and <u>said so</u>, though ${long2}`)
     expect(c.querySelectorAll('p')).toHaveLength(2)

@@ -53,7 +53,7 @@ export function computeWaiting(raw, now, { minAge = 0, excludeAuthor = null } = 
     return age >= minAge && age < WAITING_UNTIL && (!excludeAuthor || author !== excludeAuthor)
   }
   const item = (kind, title, href, author, created_at) => ({
-    kind, title, href, handle: handles[author] ?? null, created_at,
+    kind, title, href, author_id: author ?? null, handle: handles[author] ?? null, created_at,
     days: Math.max(0, Math.floor((now - ms(created_at)) / DAY)),
   })
 

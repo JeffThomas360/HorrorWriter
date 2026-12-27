@@ -49,7 +49,7 @@ test.describe('Library Flows', () => {
     // Fill form fields
     await page.getByPlaceholder('The Music of Erich Zann').fill('The Fall of the House of Usher');
     await page.getByPlaceholder("In the Rue d'Auseil").fill('An eerie story about family decay.');
-    await page.locator('textarea[placeholder^="True!—nervous—"]').fill(STORY);
+    await page.getByRole('textbox', { name: 'Story manuscript' }).fill(STORY);
 
     // Submit form
     await page.getByRole('checkbox', { name: /I wrote this myself/i }).check();
@@ -97,7 +97,7 @@ test.describe('Library Flows', () => {
     // Fill form fields
     await page.getByPlaceholder('The Music of Erich Zann').fill('Failed Story');
     await page.getByPlaceholder("In the Rue d'Auseil").fill('This will not save.');
-    await page.locator('textarea[placeholder^="True!—nervous—"]').fill(STORY);
+    await page.getByRole('textbox', { name: 'Story manuscript' }).fill(STORY);
 
     // Submit
     await page.getByRole('checkbox', { name: /I wrote this myself/i }).check();
@@ -126,7 +126,7 @@ test.describe('Library Flows', () => {
     await expect(page.getByText(MOCK_BOOK_COMMENTS[0].content)).toBeVisible();
 
     // Verify submit form is visible for authenticated user
-    const textSelector = page.locator('textarea[placeholder^="What worked, what"]');
+    const textSelector = page.getByRole('textbox', { name: /^What worked, what/ });
     await expect(textSelector).toBeVisible();
 
     // Leave a critique
@@ -134,7 +134,7 @@ test.describe('Library Flows', () => {
     await page.getByRole('button', { name: /Post Critique/i }).click();
 
     // Verify it got submitted (text area cleared)
-    await expect(textSelector).toHaveValue('');
+    await expect(textSelector).toHaveText('');
   });
 
   test('Publish a story with a series selected attaches it', async ({ page }) => {
@@ -145,7 +145,7 @@ test.describe('Library Flows', () => {
 
     await page.getByPlaceholder('The Music of Erich Zann').fill('A Sequel');
     await page.getByPlaceholder("In the Rue d'Auseil").fill('Continuing the descent.');
-    await page.locator('textarea[placeholder^="True!—nervous—"]').fill(STORY);
+    await page.getByRole('textbox', { name: 'Story manuscript' }).fill(STORY);
 
     const seriesRequestPromise = page.waitForRequest(req =>
       req.url().includes('/rest/v1/series_books') && req.method() === 'POST'

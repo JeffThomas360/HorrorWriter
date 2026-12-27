@@ -10,11 +10,9 @@ import AppealButton from '../components/AppealButton'
 import CritiqueSignalBadge from '../components/CritiqueSignalBadge'
 import { withProviders } from '../components/Providers'
 import InlineModControls from '../components/mod/InlineModControls'
-import MarkdownEditor from '../components/LazyMarkdownEditor'
+import TextEditor from '../components/LazyTextEditor'
 import StoryMarkdown, { dropCapClass } from '../components/StoryMarkdown'
 import KindleReader, { useKindlePrefs } from '../components/KindleReader'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import ShareBar from '../components/ShareBar'
 import LoadError from '../components/LoadError'
 import { isMissingRow } from '../lib/loadFailure'
@@ -23,11 +21,13 @@ import SeriesContextBar from '../components/SeriesContextBar'
 import SeriesSidebar from '../components/SeriesSidebar'
 import TitlePage from '../components/TitlePage'
 import { readMinutes } from '../lib/readMinutes'
+import NameBadges from '../components/NameBadges'
 import { isStoryOwner, copyrightNotice, authorLabel, isTombstone, TOMBSTONE_TEXT, isArchive, storyAuthorLabel, storyKeyColumn, storyUrlKey } from '../lib/storyHelpers'
 import { storyPath } from '../lib/urls'
 import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
 import { noteStep } from '../lib/steps'
+import { clearDraft, draftText, keepDraft } from '../lib/draftAutosave'
 
 const QUIET_BTN = 'min-h-10 rounded-full px-3 text-[var(--color-ash)] hover:text-[var(--color-ember)] cursor-pointer disabled:opacity-50'
 
@@ -66,6 +66,10 @@ function ReadStory({ id, initialBook }) {
   const queryClient = useQueryClient()
 
   const [commentContent, setCommentContent] = useState('')
+  // An unfinished critique stays on this device, under its writer's name, until it is posted.
+  const userId = session?.user?.id
+  const draftKey = userId && `critique_${userId}_${id}`
+  useEffect(() => setCommentContent((now) => now || draftText(draftKey)), [draftKey])
   const [commentError, setCommentError] = useState(null)
   const [editingCommentId, setEditingCommentId] = useState(null)
   const [editingCommentText, setEditingCommentText] = useState('')
@@ -149,6 +153,7 @@ function ReadStory({ id, initialBook }) {
       return data
     },
     onSuccess: (newComment) => {
+      clearDraft(draftKey)
       setCommentContent('')
       queryClient.invalidateQueries({ queryKey: ['book_comments', book?.id] })
       queryClient.invalidateQueries({ queryKey: ['book', id] })
@@ -289,6 +294,7 @@ function ReadStory({ id, initialBook }) {
               <span className="text-[var(--color-bone)]">{storyAuthorLabel(book)}</span>
             )}
           </span>
+          <NameBadges userId={book.author_id} />
           {rtLabel && <span>{rtLabel}</span>}
           {!isArchive(book) && (book.badge || book.is_example) && <span>{book.badge || 'Example story'}</span>}
         </p>
@@ -437,6 +443,7 @@ function ReadStory({ id, initialBook }) {
                           ) : (
                             <span className="font-semibold">{authorLabel(c.profiles)}</span>
                           )}
+                          <NameBadges userId={c.author_id} />
                           <span className="text-xs text-[var(--color-ash)]">{timeAgo(c.created_at)}</span>
                         </div>
                       </div>
@@ -444,13 +451,7 @@ function ReadStory({ id, initialBook }) {
                     </div>
                     {editingCommentId === c.id ? (
                       <div className="flex flex-col gap-3">
-                        <textarea
-                          value={editingCommentText}
-                          onChange={(e) => setEditingCommentText(e.target.value)}
-                          rows={4}
-                          aria-label="Edit critique"
-                          className="field"
-                        />
+                        <TextEditor marks label="Edit critique" value={editingCommentText} onChange={setEditingCommentText} rows={4} />
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
@@ -470,8 +471,8 @@ function ReadStory({ id, initialBook }) {
                         </div>
                       </div>
                     ) : (
-                      <div className="prose">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.content}</ReactMarkdown>
+                      <div className="prose quote-marks">
+                        <StoryMarkdown content={c.content} />
                       </div>
                     )}
                     <div className="-ml-3 flex flex-wrap items-center">
@@ -516,10 +517,12 @@ function ReadStory({ id, initialBook }) {
                 {/* The author answering on their own story is not writing a critique. */}
                 {!isOwner && <CritiqueGuide text={commentContent} />}
                 <div className="mb-5">
-                  <MarkdownEditor
+                  <TextEditor
+                    marks
                     value={commentContent}
-                    onChange={(e) => {
-                      setCommentContent(e.target.value)
+                    onChange={(text) => {
+                      setCommentContent(text)
+                      keepDraft(draftKey, text)
                       noteStep(session.user.id, 'critique', 'started')
                     }}
                     placeholder="What worked, what didn’t, and one thing to try…"

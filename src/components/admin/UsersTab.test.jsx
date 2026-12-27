@@ -2,7 +2,10 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { test, expect, vi, beforeEach, afterEach } from 'vitest'
 
-const h = vi.hoisted(() => ({ fetchAllUsers: vi.fn(), fetchMemberFunnel: vi.fn(), fetchStepFunnel: vi.fn() }))
+const h = vi.hoisted(() => ({ fetchAllUsers: vi.fn(), fetchMemberFunnel: vi.fn(), fetchStepFunnel: vi.fn(), grants: null }))
+vi.mock('../../supabaseClient', () => ({
+  supabase: { from: () => ({ select: () => ({ order: async () => h.grants }) }) },
+}))
 vi.mock('../../lib/siteSettings', () => ({ fetchAllUsers: h.fetchAllUsers }))
 vi.mock('../../lib/dossierApi', () => ({
   fetchMemberFunnel: (...a) => h.fetchMemberFunnel(...a),
@@ -22,6 +25,7 @@ const user = (id, banned_until) => ({ id, handle: id, banned_until, created_at: 
 beforeEach(() => {
   h.fetchMemberFunnel.mockReset().mockResolvedValue({ members: 11, wrote: 3, got_response: 1, came_back: 2 })
   h.fetchStepFunnel.mockReset().mockResolvedValue([])
+  h.grants = { data: [], error: null }
 })
 afterEach(() => { cleanup(); h.fetchAllUsers.mockReset() })
 
@@ -33,7 +37,7 @@ test('the directory has a column for each kind of submission', async () => {
   renderIt()
   await screen.findByText('@writer')
   const headings = screen.getAllByRole('columnheader').map((c) => c.textContent)
-  expect(headings).toEqual(['Handle', 'Role', 'Status', 'Stories', 'Rituals', 'Threads', 'Replies', 'Critiques', 'Joined'])
+  expect(headings).toEqual(['Handle', 'Role', 'Badges', 'Status', 'Stories', 'Rituals', 'Threads', 'Replies', 'Critiques', 'Joined'])
 })
 
 test('each column shows that member\'s own count, in column order', async () => {
@@ -45,7 +49,7 @@ test('each column shows that member\'s own count, in column order', async () => 
   })])
   renderIt()
   await screen.findByText('@writer')
-  const counts = [...cellsOf('writer')].slice(3, 8).map((c) => c.textContent)
+  const counts = [...cellsOf('writer')].slice(4, 9).map((c) => c.textContent)
   expect(counts).toEqual(['3', '2', '0', '1', '4'])
 })
 
@@ -53,7 +57,7 @@ test('a member with no submissions reads as zeros, not blanks', async () => {
   h.fetchAllUsers.mockResolvedValue([member('quiet', undefined)])
   renderIt()
   await screen.findByText('@quiet')
-  const counts = [...cellsOf('quiet')].slice(3, 8).map((c) => c.textContent)
+  const counts = [...cellsOf('quiet')].slice(4, 9).map((c) => c.textContent)
   expect(counts).toEqual(['0', '0', '0', '0', '0'])
 })
 
@@ -64,7 +68,7 @@ test('a count with something hidden or in screening is marked and says what', as
   })])
   renderIt()
   await screen.findByText('@writer')
-  const [stories, , , , critiques] = [...cellsOf('writer')].slice(3, 8)
+  const [stories, , , , critiques] = [...cellsOf('writer')].slice(4, 9)
   expect(stories).toHaveAttribute('title', '1 hidden')
   expect(stories.className).toContain('--color-ember')
   expect(critiques).not.toHaveAttribute('title')
@@ -84,6 +88,28 @@ test('Most submissions puts the busiest member first and breaks ties by newest',
   fireEvent.change(screen.getByLabelText('Sort users'), { target: { value: 'most' } })
   const order = screen.getAllByRole('button', { name: /Open case file for/ }).map((b) => b.getAttribute('aria-label').replace('Open case file for ', ''))
   expect(order).toEqual(['d_busy', 'c_newer', 'b_older', 'a_quiet'])
+})
+
+test('each member shows their own badges, and a dash when they have none', async () => {
+  const writer = { id: 'b1', emoji: '🪶', label: 'Writer' }
+  h.grants = { data: [
+    { user_id: 'jc', member_badges: writer },
+    { user_id: 'jc', member_badges: { id: 'b2', emoji: '🩸', label: 'Founding Member' } },
+    { user_id: 'other', member_badges: writer },
+  ], error: null }
+  h.fetchAllUsers.mockResolvedValue([member('jc', {}), member('other', {}), member('none', {})])
+  renderIt()
+  await waitFor(() => expect(cellsOf('jc')[2]).toHaveTextContent('🪶 Writer🩸 Founding Member'))
+  expect(cellsOf('other')[2].textContent).toBe('🪶 Writer')
+  expect(cellsOf('none')[2].textContent).toBe('—')
+})
+
+test('badges that fail to load say so instead of looking like none', async () => {
+  h.grants = { data: null, error: { message: 'nope' } }
+  h.fetchAllUsers.mockResolvedValue([member('jc', {})])
+  renderIt()
+  expect(await screen.findByText("Couldn't load")).toBeInTheDocument()
+  expect(cellsOf('jc')[2]).toHaveTextContent("Couldn't load")
 })
 
 test('a permanent ban reads Banned, not "Suspended" until 2099', async () => {

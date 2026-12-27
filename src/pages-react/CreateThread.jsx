@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '../supabaseClient'
 import { screenContent } from '../lib/screenContent'
 import { useAuth } from '../components/AuthContext'
-import MarkdownEditor from '../components/MarkdownEditor'
+import TextEditor from '../components/LazyTextEditor'
 import CommunityGuidelines from '../components/CommunityGuidelines'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import TranscribeButton from '../components/TranscribeButton'
@@ -13,6 +13,9 @@ import { getCategoryMeta, categoryOptionLabel } from '../lib/forumCategories'
 import { isMod } from '../lib/moderation'
 import { noteStep } from '../lib/steps'
 import { ART } from '../lib/coverArt'
+import { clearDraft, getDraft, saveDraft } from '../lib/draftAutosave'
+
+const seedLine = (seed) => (seed ? `> "${seed}"\n\n` : '')
 
 function CreateThread() {
   const { session, profile, isLoading: authLoading } = useAuth()
@@ -26,13 +29,10 @@ function CreateThread() {
     }
     return ''
   })
-  const [content, setContent] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const seed = new URLSearchParams(window.location.search).get('seed')
-      if (seed && seed.trim()) return `> "${seed.trim()}"\n\n`
-    }
-    return ''
-  })
+  const [seed] = useState(() => (
+    typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('seed')?.trim() || ''
+  ))
+  const [content, setContent] = useState(() => seedLine(seed))
   const [error, setError] = useState(null)
 
   useEffect(() => {
@@ -43,6 +43,23 @@ function CreateThread() {
 
   const userId = session?.user?.id
   useEffect(() => noteStep(userId, 'post', 'opened'), [userId])
+
+  // An unposted thread stays on this device, under its writer's name. One started from a
+  // seed line is kept apart, so following such a link never replaces the other.
+  const draftKey = userId && `new_thread_${userId}${seed && `_${seed}`}`
+  const [draftReady, setDraftReady] = useState(false)
+  useEffect(() => {
+    if (!draftKey) return
+    const saved = getDraft(draftKey)
+    if (saved?.title) setTitle(saved.title)
+    if (saved?.content) setContent(saved.content)
+    setDraftReady(true)
+  }, [draftKey])
+  useEffect(() => {
+    if (!draftReady) return
+    if (title.trim() || (content.trim() && content !== seedLine(seed))) saveDraft(draftKey, { title, content })
+    else clearDraft(draftKey)
+  }, [draftReady, draftKey, title, content, seed])
 
   const { data: rawCategories = [] } = useQuery({
     queryKey: ['categories'],
@@ -90,6 +107,7 @@ function CreateThread() {
       return { id: data }
     },
     onSuccess: async (data) => {
+      clearDraft(draftKey)
       queryClient.invalidateQueries({ queryKey: ['threads'] })
       await screenContent(supabase, 'thread', data?.id)
       window.location.replace(threadPath(data.id))
@@ -157,10 +175,12 @@ function CreateThread() {
           <div className="flex flex-col gap-2">
             <label className="text-lg font-semibold">Initial post</label>
             <CommunityGuidelines />
-            <MarkdownEditor
+            <TextEditor
+              kind="story"
+              label="Initial post"
               value={content}
-              onChange={(e) => {
-                setContent(e.target.value)
+              onChange={(text) => {
+                setContent(text)
                 noteStep(userId, 'post', 'started')
               }}
               placeholder={selectedCategoryMeta?.starterPrompt || 'What is on your mind?'}

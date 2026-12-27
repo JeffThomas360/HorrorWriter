@@ -46,11 +46,14 @@ function splitParagraph(paragraph) {
 
 function walk(node) {
   if (!Array.isArray(node.children)) return
+  const before = node.children.length
   node.children = node.children.flatMap((child) => {
     if (child.type === 'paragraph') return splitParagraph(child)
     walk(child)
     return [child]
   })
+  // A list without gaps is drawn without paragraphs, so the new ones would run together.
+  if (node.type === 'listItem' && node.children.length > before) node.spread = true
 }
 
 export default function remarkProseParagraphs() {

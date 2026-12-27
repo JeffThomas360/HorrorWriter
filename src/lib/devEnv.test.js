@@ -3,9 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
-import cloudflare from '@astrojs/cloudflare'
-import { loadEnv } from 'vite'
 import { assertLocalSupabase, devEnv } from './devEnv.js'
+
+// Named through variables: `astro dev` scans every file in src/ for packages to bundle, and
+// bundling the adapter (it brings in wrangler) stops the dev server from starting.
+const [ADAPTER, VITE] = ['@astrojs/cloudflare', 'vite']
+const { default: cloudflare } = await import(ADAPTER)
+const { loadEnv } = await import(VITE)
 
 const ROOT = new URL('../../', import.meta.url)
 const LOCAL = 'http://127.0.0.1:54321'

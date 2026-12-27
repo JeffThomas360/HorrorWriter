@@ -112,12 +112,13 @@ test.describe('Admin panel', () => {
         await page.route('**/rest/v1/rpc/mod_user_submissions*', (route) => route.fulfill({ json: [STORY, HIDDEN] }))
       })
 
-      test('the directory shows counts, marked when something is hidden', async ({ page }) => {
+      test('the directory shows badges, and counts marked when something is hidden', async ({ page }) => {
         await page.goto('/admin?tab=users')
         const row = page.locator('.admin-user-row', { hasText: 'sample_writer' })
-        await expect(row.locator('td').nth(3)).toHaveText(/^2/)
-        await expect(row.locator('td').nth(3)).toHaveAttribute('title', '1 hidden')
-        await expect(row.locator('td').nth(7)).toHaveText('4')
+        await expect(row.locator('td').nth(2)).toHaveText('🩸 Founding Member')
+        await expect(row.locator('td').nth(4)).toHaveText(/^2/)
+        await expect(row.locator('td').nth(4)).toHaveAttribute('title', '1 hidden')
+        await expect(row.locator('td').nth(8)).toHaveText('4')
       })
 
       test('the case file lists them in a table when it has the room', async ({ page }) => {
