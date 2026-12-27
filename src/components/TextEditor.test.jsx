@@ -125,6 +125,81 @@ describe('the tools', () => {
   })
 })
 
+describe('marking up a quote in a critique', () => {
+  const LINE = '> The very old door opened slowly, and the hinges wept.'
+  /** Put the caret in some words, or select them. `box.editor` is TipTap's own handle. */
+  const at = (box, words, { select = false } = {}) => act(() => {
+    const { doc } = box.editor.state
+    let from
+    doc.descendants((node, pos) => { if (node.isText && node.text.includes(words)) from ??= pos + node.text.indexOf(words) })
+    box.editor.commands.setTextSelection(select ? { from, to: from + words.length } : from + 1)
+  })
+  const type = (box, text) => act(() => { for (const c of text) box.editor.view.dispatch(box.editor.state.tr.insertText(c)) })
+  const marked = async (value = LINE) => open({ marks: true, value })
+
+  test('the marks are there inside a quote only, and only in a critique', async () => {
+    const { box } = await marked(`Before.\n\n${LINE}`)
+    at(box, 'Before')
+    expect(screen.queryByRole('button', { name: 'Cut' })).toBeNull()
+    expect(button('Bullet list')).toBeInTheDocument()
+    at(box, 'door')
+    for (const name of ['Cut', 'Add', 'Highlight', 'Undo', 'Quote']) expect(button(name)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Bullet list' })).toBeNull()
+    cleanup()
+    const plain = await open({ value: LINE })
+    at(plain.box, 'door')
+    expect(screen.queryByRole('button', { name: 'Cut' })).toBeNull()
+    expect(button('Bullet list')).toBeInTheDocument()
+  })
+
+  test('Cut strikes the word the caret is in, and again restores it', async () => {
+    const { box, text, changes } = await marked()
+    at(box, 'very')
+    fireEvent.click(button('Cut'))
+    await waitFor(() => expect(text()).toBe(LINE.replace('very', '~~very~~')))
+    fireEvent.click(button('Cut'))
+    await waitFor(() => expect(text()).toBe(LINE))
+    expect(changes.map((c) => c.source)).toEqual(['format', 'format'])
+  })
+
+  test('Cut, then Add, replaces words without losing the author’s', async () => {
+    const { box, text } = await marked()
+    at(box, 'opened slowly', { select: true })
+    fireEvent.click(button('Cut'))
+    fireEvent.click(button('Add'))
+    expect(button('Add')).toHaveAttribute('aria-pressed', 'true')
+    type(box, 'groaned')
+    expect(text()).toBe(LINE.replace('opened slowly', '~~opened slowly~~ <u>groaned</u>'))
+    fireEvent.click(button('Add'))
+    type(box, '!')
+    expect(text()).toContain('<u>groaned</u>!,')
+  })
+
+  test('Add with words selected puts new ones after them', async () => {
+    const { box, text } = await marked()
+    at(box, 'door', { select: true })
+    fireEvent.click(button('Add'))
+    type(box, ' frame')
+    expect(text()).toBe(LINE.replace('door', 'door <u>frame</u>'))
+  })
+
+  test('Add on words already added makes them plain again', async () => {
+    const { box, text } = await marked('> The <u>old</u> door')
+    at(box, 'old', { select: true })
+    fireEvent.click(button('Add'))
+    await waitFor(() => expect(text()).toBe('> The old door'))
+  })
+
+  test('Highlight leaves the spaces round a selection out, and undo takes it back', async () => {
+    const { box, text } = await marked()
+    at(box, ' the hinges wept', { select: true })
+    fireEvent.click(button('Highlight'))
+    await waitFor(() => expect(text()).toBe(LINE.replace('the hinges wept', '<mark>the hinges wept</mark>')))
+    fireEvent.click(button('Undo'))
+    await waitFor(() => expect(text()).toBe(LINE))
+  })
+})
+
 describe('undo', () => {
   test('takes back formatting, and redo returns it', async () => {
     const { text } = await open({ value: 'The door.' })

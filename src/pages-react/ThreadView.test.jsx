@@ -150,3 +150,25 @@ test('an unposted reply to a thread is there on the next visit', async () => {
   show(thread(), [post('p1')])
   expect(await screen.findByPlaceholderText('Write your reply…')).toHaveValue('Same here.')
 })
+
+// The marks' colours belong to critiques. A quote in the piece being critiqued, or in
+// ordinary talk, keeps its own look.
+test('marks are coloured in workshop and Ritual critiques, and nowhere else', async () => {
+  const line = '> The ~~very~~ old door'
+  const coloured = async () => {
+    await screen.findAllByText('very')
+    return [...document.querySelectorAll('blockquote')].map((q) => !!q.closest('.quote-marks'))
+  }
+  show(thread({ category_id: 'crypt' }), [post('p1', { content: line }), post('p2', { content: line })])
+  expect(await coloured()).toEqual([false, true])
+  cleanup()
+  show(thread(), [post('p1', { content: line }), post('p2', { content: line })])
+  expect(await coloured()).toEqual([false, false])
+  cleanup()
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('entry', { title: 'Paper', content: line, created_at: '2026-11-02T00:00:00Z' }),
+    post('c1', { parent_post_id: 'entry', content: line, created_at: '2026-11-03T00:00:00Z' }),
+  ])
+  expect(await coloured()).toEqual([false, true])
+})

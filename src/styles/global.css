@@ -634,6 +634,29 @@ a:hover {
   text-underline-offset: 3px;
 }
 
+/* Editing marks on a line quoted in a critique (src/lib/quoteMarks.js): cut, added, look
+   here. Only inside .quote-marks, so a quote in an author's own story keeps its look. */
+.quote-marks blockquote :is(s, del),
+.mark-cut {
+  text-decoration: line-through 1px color-mix(in srgb, var(--color-blood) 60%, var(--color-bone));
+}
+.quote-marks blockquote :is(s, del) { color: var(--color-ash); }
+.quote-marks blockquote u,
+.mark-add {
+  color: var(--color-upside);
+  font-style: normal;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 3px;
+}
+.quote-marks blockquote mark,
+.mark-look {
+  padding: 0 0.3em;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-ember) 28%, transparent);
+  border-bottom-color: var(--color-ember);
+}
+[aria-pressed='true'] > .mark-add { color: inherit; }
+
 .prose-book hr,
 .prose hr {
   border: none;

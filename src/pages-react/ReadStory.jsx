@@ -451,7 +451,7 @@ function ReadStory({ id, initialBook }) {
                     </div>
                     {editingCommentId === c.id ? (
                       <div className="flex flex-col gap-3">
-                        <TextEditor label="Edit critique" value={editingCommentText} onChange={setEditingCommentText} rows={4} />
+                        <TextEditor marks label="Edit critique" value={editingCommentText} onChange={setEditingCommentText} rows={4} />
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
@@ -471,7 +471,7 @@ function ReadStory({ id, initialBook }) {
                         </div>
                       </div>
                     ) : (
-                      <div className="prose">
+                      <div className="prose quote-marks">
                         <StoryMarkdown content={c.content} />
                       </div>
                     )}
@@ -518,6 +518,7 @@ function ReadStory({ id, initialBook }) {
                 {!isOwner && <CritiqueGuide text={commentContent} />}
                 <div className="mb-5">
                   <TextEditor
+                    marks
                     value={commentContent}
                     onChange={(text) => {
                       setCommentContent(text)

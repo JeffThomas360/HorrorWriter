@@ -61,6 +61,29 @@ test.describe('Writing box', () => {
     await expect(await visualBox(page, name)).toHaveText('The door stayed with me.');
   });
 
+  test('a quoted line can be marked up in a critique, but not in ordinary talk', async ({ page }) => {
+    await page.goto(`/library/read/${MOCK_BOOKS[0].id}`);
+    let box = await visualBox(page, /^What worked, what/);
+    await box.click();
+    await tool(page, 'Quote').click();
+    await page.keyboard.type('The old door opened');
+    await tool(page, 'Cut').click();
+    await tool(page, 'Add').click();
+    await page.keyboard.type('groaned');
+    await expect(box.locator('blockquote s')).toHaveText('opened');
+    await expect(box.locator('blockquote u')).toHaveText('groaned');
+    const posted = page.waitForRequest((r) => r.method() === 'POST' && /\/rest\/v1\/book_comments/.test(r.url()));
+    await page.getByRole('button', { name: 'Post critique' }).click();
+    expect((await posted).postDataJSON().content).toBe('> The old door ~~opened~~ <u>groaned</u>');
+
+    await page.goto(thread);
+    box = await visualBox(page, 'Write your reply…');
+    await box.click();
+    await tool(page, 'Quote').click();
+    await expect(tool(page, 'Bullet list')).toBeVisible();
+    await expect(tool(page, 'Cut')).toHaveCount(0);
+  });
+
   test('on a phone the tools are one row, and a story keeps the rest behind a button', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 });
     const bar = page.getByRole('toolbar', { name: 'Formatting' });
@@ -75,6 +98,12 @@ test.describe('Writing box', () => {
     // A story in a series has a sticky bar of its own, which must not cover the tools.
     await page.goto(`/library/read/${MOCK_BOOKS[0].id}`);
     const critique = await visualBox(page, /^What worked, what/);
+    await critique.click();
+    await tool(page, 'Quote').click();
+    await expect(tool(page, 'Highlight')).toBeVisible();
+    expect(await height()).toBeLessThan(60);
+    expect(await wide()).toBe(false);
+    await tool(page, 'Quote').click();
     await expect(page.getByRole('button', { name: 'Expand series' })).toBeVisible();
     await critique.click();
     for (let i = 0; i < 12; i++) await page.keyboard.press('Enter');

@@ -342,6 +342,8 @@ function ThreadView({ id, initialThread, initialPosts }) {
   // opening post is the prompt (already shown in the banner), top-level posts
   // are entries, and posts with parent_post_id are critique on one entry.
   const isRitual = thread?.category_id === 'rituals'
+  // Where replies work on someone's own lines: Ritual entries, and First Lines & Snags.
+  const marks = isRitual || thread?.category_id === 'crypt'
   const opId = isRitual && posts[0] && !posts[0].author_id ? posts[0].id : null
   const entries = isRitual ? posts.filter((p) => !p.parent_post_id && p.id !== opId) : []
   const timeline = isRitual
@@ -380,7 +382,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
 
   const postEditor = (p, { rows, label, save, kind = 'comment' }) => (
     <div className="flex flex-col gap-3">
-      <TextEditor kind={kind} label={label} value={editingPostText} onChange={setEditingPostText} rows={rows} />
+      <TextEditor kind={kind} marks={marks && kind === 'comment'} label={label} value={editingPostText} onChange={setEditingPostText} rows={rows} />
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -432,7 +434,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
             {editingPostId === p.id ? (
               <div className="mt-2">{postEditor(p, { rows: 3, label: 'Edit comment', save: 'Save' })}</div>
             ) : (
-              <div className={`${COMMENT_PROSE} mt-1`}>
+              <div className={`${COMMENT_PROSE} quote-marks mt-1`}>
                 <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
               </div>
             )}
@@ -485,6 +487,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
     <form onSubmit={(e) => handleComment(e, parentId)} className="flex flex-col gap-4">
       {guide && <CritiqueGuide text={commentContent} />}
       <TextEditor
+        marks={marks}
         value={commentContent}
         onChange={(text) => {
           setCommentContent(text)
@@ -756,7 +759,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
               {editingPostId === p.id ? (
                 postEditor(p, { rows: 5, label: 'Edit post', save: 'Save post', kind: isOpening ? 'story' : 'comment' })
               ) : (
-                <div className={isOpening ? openingProse(p.content) : REPLY_PROSE}>
+                <div className={isOpening ? openingProse(p.content) : `${REPLY_PROSE} ${marks ? 'quote-marks' : ''}`}>
                   <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
                 </div>
               )}
@@ -826,6 +829,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
                   noting it on sight would record that a member read one. */}
               <div className="mb-5" onFocus={() => noteStep(userId, 'post', 'opened')}>
                 <TextEditor
+                  marks={marks}
                   value={replyContent}
                   onChange={(text) => {
                     setReplyContent(text)

@@ -4,13 +4,15 @@ import { closeHistory, isHistoryTransaction, redoDepth, undoDepth } from '@tipta
 import { INPUT_RULES, editorExtensions, editorSchema } from '../lib/editorExtensions'
 import { docToMarkdown, markdownToDoc } from '../lib/editorMarkdown'
 import { dropBlankParagraphs, sliceOf, tidyPlainText } from '../lib/pastedText'
+import { startAdding, toggleQuoteMark } from '../lib/quoteMarks'
 import { classifyInput } from '../lib/composeSignals'
 import { parseFileToMarkdown } from '../lib/fileParser'
 
 /**
  * The writing box, everywhere on the site: what you see is what is published, and what is
- * stored is Markdown. `kind` decides the tools (see editorExtensions.js). Pages use it
- * through LazyTextEditor, so readers do not download it.
+ * stored is Markdown. `kind` decides the tools (see editorExtensions.js), and `marks` adds
+ * Cut, Add and Highlight inside a quote, for critiques. Pages use it through
+ * LazyTextEditor, so readers do not download it.
  *
  * onChange(markdown, { source, growth }) fires only when the text really changed. `source`
  * is typed, pasted, imported, format or undo; `growth` is about how many characters it added.
@@ -24,7 +26,7 @@ const shortcutLabel = (keys) => (MAC ? keys.replace('Ctrl+', '⌘').replace('Shi
 
 const BOX = 'text-editor group/box w-full rounded-md border border-[var(--color-line-hi)] bg-[color-mix(in_srgb,var(--color-void)_70%,black)] transition-colors focus-within:border-[var(--color-ember)]'
 
-function Tool({ label, keys, pressed, onClick, disabled, wide = false, className = '', children, ...rest }) {
+function Tool({ label, tip, keys, pressed, onClick, disabled, wide = false, className = '', children, ...rest }) {
   return (
     <span className={`group/tip relative inline-flex ${className}`}>
       <button
@@ -48,7 +50,7 @@ function Tool({ label, keys, pressed, onClick, disabled, wide = false, className
         aria-hidden="true"
         className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--color-bone)] px-2.5 py-1 text-xs text-[var(--color-void)] group-hover/tip:block"
       >
-        {label}{keys ? ` (${shortcutLabel(keys)})` : ''}
+        {tip || label}{keys ? ` (${shortcutLabel(keys)})` : ''}
       </span>
     </span>
   )
@@ -155,7 +157,7 @@ function LinkBar({ editor, onClose }) {
 
 const nothingActive = { undo: false, redo: false }
 
-function Toolbar({ editor, kind, disabled, importing, onImport, onLink, linking, children }) {
+function Toolbar({ editor, kind, marks, disabled, importing, onImport, onLink, linking, children }) {
   const [more, setMore] = useState(false)
   const fileInput = useRef(null)
   const on = useEditorState({
@@ -183,6 +185,9 @@ function Toolbar({ editor, kind, disabled, importing, onImport, onLink, linking,
   const comment = kind === 'comment'
   // Second row on a phone for a story; everything fits in one for the rest.
   const extra = comment || more ? '' : 'max-md:hidden'
+  // The marks take the place of tools a quoted line has no use for. The bar stays one row,
+  // so the text does not jump under the finger that has just tapped it.
+  const marking = comment && marks && !!on.quote
 
   const lists = (
     <>
@@ -210,8 +215,8 @@ function Toolbar({ editor, kind, disabled, importing, onImport, onLink, linking,
         <Icon><path d="m16 5 4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h3" /></Icon>
       </Tool>
       <Divider />
-      <Tool label="Bold" keys="Ctrl+B" pressed={!!on.bold} disabled={off} onClick={format((c) => c.toggleBold())}><strong>B</strong></Tool>
-      <Tool label="Italic" keys="Ctrl+I" pressed={!!on.italic} disabled={off} onClick={format((c) => c.toggleItalic())}><em>I</em></Tool>
+      <Tool label="Bold" className={marking ? 'max-sm:hidden' : ''} keys="Ctrl+B" pressed={!!on.bold} disabled={off} onClick={format((c) => c.toggleBold())}><strong>B</strong></Tool>
+      <Tool label="Italic" className={marking ? 'max-sm:hidden' : ''} keys="Ctrl+I" pressed={!!on.italic} disabled={off} onClick={format((c) => c.toggleItalic())}><em>I</em></Tool>
       <Divider />
       {kind === 'story' && (
         <Tool label="Heading" keys="Ctrl+Alt+2" pressed={!!on.heading} disabled={off} onClick={format((c) => c.toggleHeading({ level: 2 }))}>
@@ -228,7 +233,14 @@ function Toolbar({ editor, kind, disabled, importing, onImport, onLink, linking,
         <span className={`hidden text-sm ${comment ? 'sm:inline' : '@min-[45rem]:inline'}`}>Quote</span>
       </Tool>
       {kind !== 'ritual' && <Divider />}
-      {comment && lists}
+      {comment && !marking && lists}
+      {marking && (
+        <>
+          <Tool label="Cut" tip="Strike out these words" wide pressed={!!on.strike} disabled={off} onClick={format((c) => c.command(toggleQuoteMark('strike')))}><span className="mark-cut">Cut</span></Tool>
+          <Tool label="Add" tip="Suggest new words" wide pressed={!!on.underline} disabled={off} onClick={format((c) => c.command(startAdding))}><span className="mark-add">Add</span></Tool>
+          <Tool label="Highlight" tip="Point at these words" wide pressed={!!on.highlight} disabled={off} onClick={format((c) => c.command(toggleQuoteMark('highlight')))}><span className="mark-look">Highlight</span></Tool>
+        </>
+      )}
       {kind === 'story' && (
         <>
           <Tool label="More tools" className="md:hidden" pressed={more} disabled={off} onClick={() => setMore(!more)}>
@@ -269,7 +281,7 @@ function sourceOf(transaction) {
   return ['paste', 'drop'].includes(transaction.getMeta('uiEvent')) ? 'pasted' : 'typed'
 }
 
-function VisualBox({ kind, id, label, doc, onChange, placeholder, rows, disabled, takeFocus, splitProse }) {
+function VisualBox({ kind, marks, id, label, doc, onChange, placeholder, rows, disabled, takeFocus, splitProse }) {
   const [sizeIndex, setSizeIndex] = useState(() => (kind === 'ritual' ? readSize() : DEFAULT_SIZE))
   const [linking, setLinking] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -368,12 +380,13 @@ function VisualBox({ kind, id, label, doc, onChange, placeholder, rows, disabled
   }
 
   return (
-    <div className={`${BOX} ${disabled ? 'opacity-60' : ''}`}>
+    <div className={`${BOX} ${marks ? 'quote-marks' : ''} ${disabled ? 'opacity-60' : ''}`}>
       {/* While someone is writing, the tools go over a series story's own sticky bar (z-40). */}
       <div className="@container sticky top-18 z-10 group-focus-within/box:z-41 rounded-t-md bg-[var(--color-surface)]">
         <Toolbar
           editor={editor}
           kind={kind}
+          marks={marks}
           disabled={disabled}
           importing={importing}
           onImport={importFile}
