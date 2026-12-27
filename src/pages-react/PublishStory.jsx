@@ -1,12 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { toast } from '../lib/notify'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import { supabase } from '../supabaseClient'
 import { screenContent } from '../lib/screenContent'
 import { createComposeTracker, recordComposeSignals } from '../lib/composeSignals'
 import { useAuth } from '../components/AuthContext'
-import MarkdownEditor from '../components/MarkdownEditor'
+import TextEditor from '../components/LazyTextEditor'
 import StoryCardPreview from '../components/StoryCardPreview'
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { fetchAuthorSeriesOptions, applySeriesChoice } from '../lib/series'
@@ -435,11 +433,13 @@ function PublishStory({ bookId }) {
               )}
             </div>
 
-            <MarkdownEditor
+            <TextEditor
+              kind="story"
+              label="Story manuscript"
               value={content}
-              onChange={(e) => {
-                trackerRef.current.change(e, content.length, e.target.value.length)
-                setContent(e.target.value)
+              onChange={(text, change) => {
+                trackerRef.current.change(change)
+                setContent(text)
                 noteWriting()
               }}
               rows={18}

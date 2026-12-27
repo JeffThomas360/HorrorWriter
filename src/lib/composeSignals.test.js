@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { classifyChange, createComposeTracker, recordComposeSignals } from './composeSignals'
+import { classifyInput, createComposeTracker, recordComposeSignals } from './composeSignals'
 
-const typedEvent = { target: {}, nativeEvent: { inputType: 'insertText' } }
-const pasteEvent = { target: {}, nativeEvent: { inputType: 'insertFromPaste' } }
+const typed = (growth) => ({ source: 'typed', growth })
+const pasted = (growth) => ({ source: 'pasted', growth })
 
 /** A clock the test moves by hand. */
 function clock(start = 1_000_000) {
@@ -12,21 +12,19 @@ function clock(start = 1_000_000) {
   return now
 }
 
-describe('classifyChange', () => {
-  it('reads a change with no native event as imported (toolbar and file import)', () => {
-    expect(classifyChange({ target: {} })).toBe('imported')
-  })
+describe('classifyInput (the plain box)', () => {
+  const change = (inputType, value = 'abcd') => ({ target: { value }, nativeEvent: { inputType } })
 
   it('reads paste, drop and yank as pasted', () => {
-    expect(classifyChange(pasteEvent)).toBe('pasted')
-    expect(classifyChange({ nativeEvent: { inputType: 'insertFromDrop' } })).toBe('pasted')
-    expect(classifyChange({ nativeEvent: { inputType: 'insertFromYank' } })).toBe('pasted')
+    for (const type of ['insertFromPaste', 'insertFromDrop', 'insertFromYank']) {
+      expect(classifyInput(change(type), 'a')).toEqual({ source: 'pasted', growth: 3 })
+    }
   })
 
   it('reads everything else as typed', () => {
-    expect(classifyChange(typedEvent)).toBe('typed')
-    expect(classifyChange({ nativeEvent: { inputType: 'insertReplacementText' } })).toBe('typed')
-    expect(classifyChange({ nativeEvent: {} })).toBe('typed')
+    expect(classifyInput(change('insertText'), 'abc')).toEqual({ source: 'typed', growth: 1 })
+    expect(classifyInput(change('insertReplacementText'), 'abc').source).toBe('typed')
+    expect(classifyInput({ target: { value: '' } }, 'abc')).toEqual({ source: 'typed', growth: -3 })
   })
 })
 
@@ -36,7 +34,7 @@ describe('createComposeTracker', () => {
     const tracker = createComposeTracker(undefined, now)
     tracker.open(0)
     for (let i = 0; i < 10; i++) {
-      tracker.change(typedEvent, i, i + 1)
+      tracker.change(typed(1))
       now.tick(1000)
     }
     const snap = tracker.snapshot(10)
@@ -48,32 +46,41 @@ describe('createComposeTracker', () => {
 
   it('counts pastes and remembers the largest', () => {
     const tracker = createComposeTracker(undefined, clock())
-    tracker.change(pasteEvent, 0, 4000)
+    tracker.change(pasted(4000))
     expect(tracker.snapshot(4000)).toMatchObject({ pasted: 4000, pastes: 1, largest_paste: 4000 })
-    tracker.change(pasteEvent, 4000, 4500)
+    tracker.change(pasted(500))
     expect(tracker.snapshot(4500)).toMatchObject({ pasted: 4500, pastes: 2, largest_paste: 4000 })
   })
 
-  it('counts a change with no native event as imported', () => {
+  it('counts an imported file', () => {
     const tracker = createComposeTracker(undefined, clock())
-    tracker.change({ target: {} }, 0, 3000)
+    tracker.change({ source: 'imported', growth: 3000 })
     expect(tracker.snapshot(3000)).toMatchObject({ imported: 3000, typed: 0, pasted: 0, pastes: 0 })
+  })
+
+  it('counts nothing for undo, redo or formatting', () => {
+    const tracker = createComposeTracker(undefined, clock())
+    tracker.change(pasted(4000))
+    tracker.change({ source: 'undo', growth: -4000 })
+    tracker.change({ source: 'undo', growth: 4000 })
+    tracker.change({ source: 'format', growth: 2 })
+    expect(tracker.snapshot(4000)).toMatchObject({ typed: 0, pasted: 4000, pastes: 1, imported: 0 })
   })
 
   it('counts nothing for a deletion', () => {
     const tracker = createComposeTracker(undefined, clock())
-    tracker.change(typedEvent, 0, 5)
-    tracker.change(typedEvent, 5, 2)
-    tracker.change(pasteEvent, 2, 2)
+    tracker.change(typed(5))
+    tracker.change(typed(-3))
+    tracker.change(pasted(0))
     expect(tracker.snapshot(2)).toMatchObject({ typed: 5, pasted: 0, pastes: 0 })
   })
 
   it('adds no editor time across a long gap', () => {
     const now = clock()
     const tracker = createComposeTracker(undefined, now)
-    tracker.change(typedEvent, 0, 1)
+    tracker.change(typed(1))
     now.tick(5 * 60 * 1000)
-    tracker.change(typedEvent, 1, 2)
+    tracker.change(typed(1))
     expect(tracker.snapshot(2).active_ms).toBe(0)
   })
 
@@ -90,7 +97,7 @@ describe('createComposeTracker', () => {
     }
     const tracker = createComposeTracker(saved, clock())
     tracker.open(500)
-    for (let i = 0; i < 5; i++) tracker.change(typedEvent, 500 + i, 501 + i)
+    for (let i = 0; i < 5; i++) tracker.change(typed(1))
     expect(tracker.snapshot(505)).toMatchObject({
       typed: 505, sittings: 3, chars_at_open: 0, active_ms: 60000,
     })

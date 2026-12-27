@@ -177,7 +177,8 @@ File: `publish-a-story.md`
   (`validateStoryContent`, `src/lib/storyValidation.js`; the counter turns red outside that range).
 - Optional on the form: a feedback focus ("What feedback do you want from other writers?": First 250 Words / Hook,
   Atmosphere & Dread, Pacing & Plot Twist, Proofreading & Polish, Read Only / General Feedback), a cover
-  (VHS sleeve) and "Part of a series?". The manuscript uses the Markdown editor and a **Dictate** button.
+  (VHS sleeve) and "Part of a series?". The manuscript box shows the text as it
+  will be published (`src/components/TextEditor.jsx`), with an Import button and a **Dictate** button.
 - The form saves a copy in the browser every 1.5 seconds and offers "Restore Draft" if the page is closed
   (`src/lib/draftAutosave.js`). That draft is local to that browser, not on the account.
 - The button reads "Publish Story to Archives". The member lands on `/library/read/<id>/`.

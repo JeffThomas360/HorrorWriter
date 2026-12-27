@@ -6,7 +6,7 @@ import ReportModal from '../components/ReportModal'
 import AppealButton from '../components/AppealButton'
 import CommunityGuidelines from '../components/CommunityGuidelines'
 import InlineModControls from '../components/mod/InlineModControls'
-import MarkdownEditor from '../components/LazyMarkdownEditor'
+import TextEditor from '../components/LazyTextEditor'
 import RitualEntryActions, { EditedMarker, RestoredMarker } from '../components/RitualEntryActions'
 import RitualRevisionPanel, { StartRevision } from '../components/RitualRevisionPanel'
 import { fetchRevisionPlaceholders } from '../lib/ritualRevision'
@@ -28,6 +28,7 @@ import { threadPath } from '../lib/urls'
 import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
 import { noteStep } from '../lib/steps'
+import { clearDraft, draftText, keepDraft } from '../lib/draftAutosave'
 
 const PAGE_SIZE = 15
 
@@ -166,6 +167,11 @@ function ThreadView({ id, initialThread, initialPosts }) {
   // every token refresh, and rebuilding the channel each time stopped live replies.
   const userId = session?.user?.id
 
+  // What a member has written here stays on this device, under their name, until it is posted.
+  const draftKey = (parentId) => userId && `reply_${userId}_${id}${parentId ? `_${parentId}` : ''}`
+  const replyDraftKey = draftKey()
+  useEffect(() => setReplyContent((now) => now || draftText(replyDraftKey)), [replyDraftKey])
+
   // The server-rendered posts are what a signed-out reader may see. Once the
   // session is known, fetch again so the author and moderators get what RLS
   // lets them see (an entry under revision, their own hidden posts).
@@ -228,6 +234,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
       return data
     },
     onSuccess: (newPost, vars) => {
+      clearDraft(draftKey(vars?.parentId))
       if (vars?.parentId) { setCommentContent(''); setCommentFor(null) } else setReplyContent('')
       queryClient.invalidateQueries({ queryKey: ['posts', id] })
       queryClient.invalidateQueries({ queryKey: ['threads'] })
@@ -335,6 +342,8 @@ function ThreadView({ id, initialThread, initialPosts }) {
   // opening post is the prompt (already shown in the banner), top-level posts
   // are entries, and posts with parent_post_id are critique on one entry.
   const isRitual = thread?.category_id === 'rituals'
+  // Where replies work on someone's own lines: Ritual entries, and First Lines & Snags.
+  const marks = isRitual || thread?.category_id === 'crypt'
   const opId = isRitual && posts[0] && !posts[0].author_id ? posts[0].id : null
   const entries = isRitual ? posts.filter((p) => !p.parent_post_id && p.id !== opId) : []
   const timeline = isRitual
@@ -351,7 +360,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
 
   const openReply = (parentId) => {
     if (!session) { window.dispatchEvent(new CustomEvent('open-signin')); return }
-    setCommentFor(parentId); setCommentContent(''); setCommentError(null)
+    setCommentFor(parentId); setCommentContent(draftText(draftKey(parentId))); setCommentError(null)
   }
 
   const authorName = (p) => p.profiles?.handle ? (
@@ -371,15 +380,9 @@ function ThreadView({ id, initialThread, initialPosts }) {
     </div>
   )
 
-  const postEditor = (p, { rows, label, save }) => (
+  const postEditor = (p, { rows, label, save, kind = 'comment' }) => (
     <div className="flex flex-col gap-3">
-      <textarea
-        value={editingPostText}
-        onChange={(e) => setEditingPostText(e.target.value)}
-        rows={rows}
-        aria-label={label}
-        className="field"
-      />
+      <TextEditor kind={kind} marks={marks && kind === 'comment'} label={label} value={editingPostText} onChange={setEditingPostText} rows={rows} />
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -431,7 +434,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
             {editingPostId === p.id ? (
               <div className="mt-2">{postEditor(p, { rows: 3, label: 'Edit comment', save: 'Save' })}</div>
             ) : (
-              <div className={`${COMMENT_PROSE} mt-1`}>
+              <div className={`${COMMENT_PROSE} quote-marks mt-1`}>
                 <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
               </div>
             )}
@@ -483,10 +486,12 @@ function ThreadView({ id, initialThread, initialPosts }) {
   const replyForm = (parentId, submit, placeholder, { guide = false } = {}) => (
     <form onSubmit={(e) => handleComment(e, parentId)} className="flex flex-col gap-4">
       {guide && <CritiqueGuide text={commentContent} />}
-      <MarkdownEditor
+      <TextEditor
+        marks={marks}
         value={commentContent}
-        onChange={(e) => {
-          setCommentContent(e.target.value)
+        onChange={(text) => {
+          setCommentContent(text)
+          keepDraft(draftKey(parentId), text)
           noteStep(userId, 'critique', 'started')
         }}
         placeholder={placeholder}
@@ -510,7 +515,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
       commentFor === parentId ? (
         replyForm(parentId, submit, placeholder, { guide })
       ) : (
-        <button type="button" onClick={() => { setCommentFor(parentId); setCommentContent(''); setCommentError(null) }} className="btn self-start">
+        <button type="button" onClick={() => openReply(parentId)} className="btn self-start">
           {open}
         </button>
       )
@@ -752,9 +757,9 @@ function ThreadView({ id, initialThread, initialPosts }) {
             {margin(p, postLabel)}
             <div className="min-w-0">
               {editingPostId === p.id ? (
-                postEditor(p, { rows: 5, label: 'Edit post', save: 'Save post' })
+                postEditor(p, { rows: 5, label: 'Edit post', save: 'Save post', kind: isOpening ? 'story' : 'comment' })
               ) : (
-                <div className={isOpening ? openingProse(p.content) : REPLY_PROSE}>
+                <div className={isOpening ? openingProse(p.content) : `${REPLY_PROSE} ${marks ? 'quote-marks' : ''}`}>
                   <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
                 </div>
               )}
@@ -823,10 +828,12 @@ function ThreadView({ id, initialThread, initialPosts }) {
               {/* "Opened" is the box being used, not drawn: it is on every thread, and
                   noting it on sight would record that a member read one. */}
               <div className="mb-5" onFocus={() => noteStep(userId, 'post', 'opened')}>
-                <MarkdownEditor
+                <TextEditor
+                  marks={marks}
                   value={replyContent}
-                  onChange={(e) => {
-                    setReplyContent(e.target.value)
+                  onChange={(text) => {
+                    setReplyContent(text)
+                    keepDraft(draftKey(), text)
                     noteStep(userId, 'post', 'started')
                   }}
                   placeholder="Write your reply…"

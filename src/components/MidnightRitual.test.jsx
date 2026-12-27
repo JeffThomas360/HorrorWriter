@@ -9,7 +9,7 @@ vi.mock('./AuthContext', () => ({
 vi.mock('../lib/screenContent', () => ({ screenContent: vi.fn(async () => {}) }))
 vi.mock('../supabaseClient', () => ({ supabase: {} }))
 // The real editor is ProseMirror; these tests are about the box around it.
-vi.mock('./RitualEditor', () => ({
+vi.mock('./LazyTextEditor', () => ({
   default: ({ id, value, onChange, placeholder }) => (
     <textarea id={id} aria-label={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
   ),

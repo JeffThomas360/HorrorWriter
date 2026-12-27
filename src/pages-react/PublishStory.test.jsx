@@ -36,6 +36,8 @@ vi.mock('../lib/composeSignals', async (importOriginal) => ({
   recordComposeSignals: (...a) => recordComposeSignals(...a),
 }))
 
+// The visual editor never arrives here, so the plain box that stands in for it is what is used.
+vi.mock('../components/TextEditor', () => ({ default: null }))
 const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
 const PublishStory = (await import('./PublishStory')).default

@@ -26,7 +26,9 @@ export async function parseFileToMarkdown(file) {
       })
 
       const arrayBuffer = await file.arrayBuffer()
-      const result = await mammoth.convertToHtml({ arrayBuffer })
+      // A picture would come through as megabytes of text in the middle of the story.
+      const convertImage = mammoth.images.imgElement(async () => ({ src: '' }))
+      const result = await mammoth.convertToHtml({ arrayBuffer }, { convertImage })
       const html = result.value
       // Convert HTML to Markdown
       const markdown = turndownService.turndown(html)
