@@ -49,6 +49,24 @@ test('the live prompt is locked: no edit, approve, un-schedule or reject', async
   expect(within(live).queryByRole('button')).toBeNull()
 })
 
+test('only the live prompt can be posted to Reddit', async () => {
+  rows = [
+    row('live', 'scheduled', '2026-10-09T07:00:00Z', 'The well answers back.'),
+    row('next', 'scheduled', '2026-10-16T07:00:00Z'),
+    row('p1', 'pending', null),
+  ]
+  renderTab()
+  const live = await screen.findByRole('region', { name: /live now/i })
+  const link = within(live).getByRole('link', { name: 'Post to Reddit' })
+  expect(screen.getAllByRole('link', { name: 'Post to Reddit' })).toEqual([link])
+  const u = new URL(link.href)
+  expect(u.pathname).toBe('/r/HorrorWriterOrg/submit')
+  expect(u.searchParams.get('title')).toBe('Horror writing prompt: The well answers back.')
+  expect(u.searchParams.get('url')).toContain('prompt=live')
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(within(live).getByText(/whichever reddit account you are signed in to/i)).toBeInTheDocument()
+})
+
 test('upcoming prompts show their slot and can be un-scheduled', async () => {
   rows = [row('next', 'scheduled', '2026-10-16T07:00:00Z')]
   renderTab()

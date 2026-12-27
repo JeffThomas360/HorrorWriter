@@ -6,8 +6,9 @@ import { absoluteUrl } from '../lib/urls'
  * Share row for a story or a prompt thread.
  * `path` is the page's own path (e.g. storyPath(id)); the shared link is always
  * the horrorwriter.org address, never a preview or localhost one.
+ * `toSubreddit` points the Reddit button at our own subreddit.
  */
-export default function ShareBar({ path, title = 'Horror Writer' }) {
+export default function ShareBar({ path, title = 'Horror Writer', toSubreddit = false }) {
   const [copied, setCopied] = useState(false)
   // The phone/desktop share sheet. Only known in the browser, so it starts off
   // and the plain links below are what the server renders.
@@ -47,7 +48,7 @@ export default function ShareBar({ path, title = 'Horror Writer' }) {
             Share
           </button>
         )}
-        {shareTargets({ url: shareUrl, title }).map((t) => (
+        {shareTargets({ url: shareUrl, title, toSubreddit }).map((t) => (
           <a key={t.id} href={t.href} target="_blank" rel="noopener noreferrer" className="btn">
             {t.label}
           </a>

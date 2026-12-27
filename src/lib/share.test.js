@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { shareTargets, promptShareTitle } from './share'
+import { shareTargets, promptShareTitle, promptPostUrl } from './share'
 
 describe('shareTargets', () => {
   const targets = shareTargets({
@@ -24,6 +24,43 @@ describe('shareTargets', () => {
     const u = new URL(byId.bluesky.href)
     expect(u.origin + u.pathname).toBe('https://bsky.app/intent/compose')
     expect(u.searchParams.get('text')).toBe('The Cellar & the "Thing" by @night-owl https://horrorwriter.org/library/read/abc/')
+  })
+})
+
+describe('shareTargets to our subreddit', () => {
+  const [reddit, bluesky] = shareTargets({
+    url: 'https://horrorwriter.org/forum/thread/t1/',
+    title: 'Horror writing prompt: The well answers back.',
+    toSubreddit: true,
+  })
+
+  it('opens a new post in r/HorrorWriterOrg and says so', () => {
+    const u = new URL(reddit.href)
+    expect(reddit.label).toBe('r/HorrorWriterOrg')
+    expect(u.origin + u.pathname).toBe('https://www.reddit.com/r/HorrorWriterOrg/submit')
+    expect(u.searchParams.get('url')).toBe('https://horrorwriter.org/forum/thread/t1/')
+    expect(u.searchParams.get('title')).toBe('Horror writing prompt: The well answers back.')
+  })
+
+  it('leaves Bluesky as it was', () => {
+    expect(bluesky.label).toBe('Bluesky')
+    expect(bluesky.href).toContain('https://bsky.app/intent/compose')
+  })
+})
+
+describe('promptPostUrl', () => {
+  const u = new URL(promptPostUrl({ id: 'p 1&x', body: 'The well answers back.' }))
+
+  it('opens a new post in r/HorrorWriterOrg titled with the prompt', () => {
+    expect(u.origin + u.pathname).toBe('https://www.reddit.com/r/HorrorWriterOrg/submit')
+    expect(u.searchParams.get('title')).toBe('Horror writing prompt: The well answers back.')
+  })
+
+  it("links to that prompt's writing box, tagged so a new member's case file says Reddit", () => {
+    const link = new URL(u.searchParams.get('url'))
+    expect(link.origin + link.pathname + link.hash).toBe('https://horrorwriter.org/#midnight-ritual')
+    expect(link.searchParams.get('prompt')).toBe('p 1&x')
+    expect(link.searchParams.get('utm_source')).toBe('reddit')
   })
 })
 

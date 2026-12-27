@@ -15,6 +15,13 @@ test('links to Reddit and Bluesky with the horrorwriter.org address, whatever ho
   expect(screen.getByRole('link', { name: 'Bluesky' }).href).toContain('bsky.app/intent/compose')
 })
 
+test('a Ritual prompt is shared to our own subreddit', () => {
+  render(<ShareBar path="/forum/thread/t1/" title="A prompt" toSubreddit />)
+  expect(screen.queryByRole('link', { name: 'Reddit' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'r/HorrorWriterOrg' }).href)
+    .toContain('https://www.reddit.com/r/HorrorWriterOrg/submit?')
+})
+
 test('shows no Share button where the browser has no share sheet', () => {
   render(<ShareBar path="/library/read/abc/" title="t" />)
   expect(screen.queryByRole('button', { name: 'Share' })).toBeNull()
