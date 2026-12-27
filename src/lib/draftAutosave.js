@@ -33,3 +33,12 @@ export function clearDraft(key) {
     console.error('Failed to clear draft:', err)
   }
 }
+
+/** Keep a post being written on this device, or forget it once the box is empty. No key, no draft. */
+export function keepDraft(key, content) {
+  if (!key) return
+  if (content.trim()) saveDraft(key, { content })
+  else clearDraft(key)
+}
+
+export const draftText = (key) => (key && getDraft(key)?.content) || ''

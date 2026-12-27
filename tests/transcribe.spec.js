@@ -52,7 +52,7 @@ test.describe('Audio Transcription', () => {
     await expect(dialog).not.toBeVisible()
     // Toast visibility check skipped in dev — Astro islands have separate Sonner module instances (documented CLAUDE.md).
     // Textarea injection proves the feature works end-to-end; toast is verified in production builds.
-    await expect(page.locator('textarea.md-textarea')).toHaveValue('Darkness fell upon the ancient house.')
+    await expect(page.getByRole('textbox', { name: 'Story manuscript' })).toHaveText('Darkness fell upon the ancient house.')
   })
 
   test('Upload path: choose a file, review, add to the story', async ({ page }) => {
@@ -70,7 +70,7 @@ test.describe('Audio Transcription', () => {
 
     await dialog.getByRole('button', { name: /Add to post/i }).click()
     await expect(dialog).not.toBeVisible()
-    await expect(page.locator('textarea.md-textarea')).toHaveValue('Darkness fell upon the ancient house.')
+    await expect(page.getByRole('textbox', { name: 'Story manuscript' })).toHaveText('Darkness fell upon the ancient house.')
   })
 
   test('Upload path injects text into the thread body', async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe('Audio Transcription', () => {
 
     await dialog.getByRole('button', { name: /Add to post/i }).click()
     await expect(dialog).not.toBeVisible()
-    await expect(page.locator('textarea.md-textarea')).toHaveValue('Darkness fell upon the ancient house.')
+    await expect(page.getByRole('textbox', { name: 'Initial post' })).toHaveText('Darkness fell upon the ancient house.')
   })
 
   test('A file over 4 MB shows the size error and does not transcribe', async ({ page }) => {

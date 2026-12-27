@@ -27,6 +27,8 @@ vi.mock('../lib/series', () => ({ fetchStorySeriesContext: () => Promise.resolve
 const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
 vi.mock('../components/NameBadges', () => ({ default: ({ userId }) => <i data-testid="badges" data-user={userId} /> }))
+// The visual editor never arrives here, so the plain box that stands in for it is what is used.
+vi.mock('../components/TextEditor', () => ({ default: null }))
 const { default: ReadStory } = await import('./ReadStory')
 
 const id = '726bf613-20ea-4d2c-a0b7-f3fb044d062a'
@@ -37,7 +39,7 @@ const book = {
 const networkDown = () => Promise.resolve({ data: null, error: { message: 'TypeError: Failed to fetch', code: '' } })
 
 beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => {}) })
-afterEach(() => { cleanup(); vi.restoreAllMocks(); critiques = [] })
+afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); critiques = [] })
 
 test('a failed re-read keeps the server-rendered story on screen', async () => {
   const reread = vi.fn(networkDown)
@@ -123,4 +125,20 @@ test('a critique shows its underline, highlight and line breaks, and nothing uns
   expect(critique.querySelector('br')).not.toBeNull()
   expect(critique.textContent).not.toContain('<u>')
   expect(critique.querySelector('[onerror]')).toBeNull()
+})
+
+test('an unposted critique is there on the next visit, for its writer only', async () => {
+  bookResult = () => Promise.resolve({ data: book, error: null })
+  const visit = async (userId) => {
+    cleanup()
+    authState = { session: { user: { id: userId } }, profile: null }
+    render(<ReadStory id={id} initialBook={book} />)
+    return screen.findByPlaceholderText(/what worked/i)
+  }
+  fireEvent.change(await visit('u2'), { target: { value: 'The door stayed with me.' } })
+  expect(await visit('u3')).toHaveValue('')
+  steps.noteStep.mockClear()
+  expect(await visit('u2')).toHaveValue('The door stayed with me.')
+  expect(steps.noteStep).not.toHaveBeenCalled()
+  authState = { session: null, profile: null }
 })

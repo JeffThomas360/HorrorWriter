@@ -14,14 +14,10 @@ const IDLE_GAP_MS = 60000
 
 const COUNT_KEYS = ['typed', 'pasted', 'pastes', 'largest_paste', 'dictated', 'imported', 'active_ms']
 
-/**
- * The editor's toolbar and file import call onChange with a bare `{ target }`,
- * so a change with no native event did not come from the keyboard or clipboard.
- */
-export function classifyChange(event) {
-  const native = event?.nativeEvent
-  if (!native) return 'imported'
-  return PASTE_INPUT_TYPES.has(native.inputType) ? 'pasted' : 'typed'
+/** What a plain <textarea> change did, in the shape TextEditor reports: { source, growth }. */
+export function classifyInput(event, before = '') {
+  const pasted = PASTE_INPUT_TYPES.has(event?.nativeEvent?.inputType)
+  return { source: pasted ? 'pasted' : 'typed', growth: event.target.value.length - before.length }
 }
 
 const count = (value) => (Number.isFinite(value) && value > 0 ? Math.floor(value) : 0)
@@ -50,13 +46,12 @@ export function createComposeTracker(saved, now = Date.now) {
     open(length) {
       if (charsAtOpen === null) charsAtOpen = count(length)
     },
-    change(event, prevLength, nextLength) {
+    // Undo and redo put back text that was already counted when it first arrived.
+    change({ source, growth }) {
       touch()
-      const growth = nextLength - prevLength
-      if (!(growth > 0)) return
-      const kind = classifyChange(event)
-      counts[kind] += growth
-      if (kind === 'pasted') {
+      if (!(growth > 0) || !['typed', 'pasted', 'imported'].includes(source)) return
+      counts[source] += growth
+      if (source === 'pasted') {
         counts.pastes += 1
         counts.largest_paste = Math.max(counts.largest_paste, growth)
       }

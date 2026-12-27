@@ -6,12 +6,13 @@ import { test, expect, vi, afterEach, beforeEach } from 'vitest'
 // record that a member read a thread. Only touching the box counts.
 
 let rows
+let insert
 vi.mock('../supabaseClient', () => {
   const chain = (table) => {
     const q = {
-      select: () => q, eq: () => q, order: () => q, insert: () => q,
+      select: () => q, eq: () => q, order: () => q, insert: (row) => { insert?.(row); return q },
       range: () => Promise.resolve({ data: rows.posts, error: null }),
-      single: () => Promise.resolve(table === 'threads' ? { data: rows.thread, error: null } : { data: null, error: { message: 'refused' } }),
+      single: () => Promise.resolve(table === 'threads' ? { data: rows.thread, error: null } : insert ? { data: {}, error: null } : { data: null, error: { message: 'refused' } }),
     }
     return q
   }
@@ -27,6 +28,8 @@ const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
 
 vi.mock('../components/NameBadges', () => ({ default: ({ userId, compact }) => <i data-testid="badges" data-user={userId} data-compact={!!compact} /> }))
+// The visual editor never arrives here, so the plain box that stands in for it is what is used.
+vi.mock('../components/TextEditor', () => ({ default: null }))
 const { default: ThreadView } = await import('./ThreadView')
 
 const post = (id, over = {}) => ({
@@ -43,7 +46,7 @@ const show = (t, posts) => {
 }
 
 beforeEach(() => steps.noteStep.mockClear())
-afterEach(cleanup)
+afterEach(() => { cleanup(); localStorage.clear(); insert = undefined })
 
 test('reading a thread notes nothing; using the reply box does', async () => {
   show(thread(), [post('p1')])
@@ -112,4 +115,38 @@ test('a post, a reply and a critique show the formatting their Preview showed', 
   ])
   await waitFor(() => expect(document.querySelector('#post-c1 .prose')).not.toBeNull())
   check(document.querySelector('#post-c1 .prose'))
+})
+
+// A reply that was never posted is kept on the device, each under what it answers.
+test('unposted replies are kept apart, and forgotten once posted', async () => {
+  const ritual = () => show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('one', { title: 'Paper', created_at: '2026-11-02T00:00:00Z' }),
+    post('two', { title: 'Glass', created_at: '2026-11-03T00:00:00Z' }),
+  ])
+  const openBox = async (n) => { fireEvent.click((await screen.findAllByRole('button', { name: /critique/i }))[n]); return screen.getByRole('textbox') }
+  ritual()
+  const first = await openBox(0)
+  fireEvent.change(first, { target: { value: 'The last line stayed.' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(await openBox(1)).toHaveValue('')
+
+  cleanup()
+  steps.noteStep.mockClear()
+  ritual()
+  expect(await openBox(0)).toHaveValue('The last line stayed.')
+  expect(steps.noteStep).not.toHaveBeenCalled()
+
+  insert = vi.fn()
+  fireEvent.submit(screen.getByRole('textbox').closest('form'))
+  await waitFor(() => expect(localStorage.length).toBe(0))
+  expect(insert.mock.calls[0][0]).toMatchObject({ content: 'The last line stayed.' })
+})
+
+test('an unposted reply to a thread is there on the next visit', async () => {
+  show(thread(), [post('p1')])
+  fireEvent.change(await screen.findByPlaceholderText('Write your reply…'), { target: { value: 'Same here.' } })
+  cleanup()
+  show(thread(), [post('p1')])
+  expect(await screen.findByPlaceholderText('Write your reply…')).toHaveValue('Same here.')
 })

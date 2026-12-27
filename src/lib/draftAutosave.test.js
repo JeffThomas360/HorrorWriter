@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { saveDraft, getDraft, clearDraft } from './draftAutosave'
+import { saveDraft, getDraft, clearDraft, keepDraft, draftText } from './draftAutosave'
 
 const mockLocalStorage = (() => {
   let store = {}
@@ -41,5 +41,22 @@ describe('draftAutosave', () => {
 
     clearDraft('story_123')
     expect(getDraft('story_123')).toBeNull()
+  })
+})
+
+describe('a post being written', () => {
+  beforeEach(() => window.localStorage.clear())
+
+  it('is kept until its box is emptied', () => {
+    keepDraft('reply_u1_t1', 'Same here.')
+    expect(draftText('reply_u1_t1')).toBe('Same here.')
+    keepDraft('reply_u1_t1', ' \n')
+    expect(getDraft('reply_u1_t1')).toBeNull()
+  })
+
+  it('is neither kept nor shown when nobody is signed in', () => {
+    keepDraft(undefined, 'Same here.')
+    expect(draftText(undefined)).toBe('')
+    expect(getDraft(undefined)).toBeNull()
   })
 })

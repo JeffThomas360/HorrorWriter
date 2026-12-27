@@ -644,16 +644,30 @@ a:hover {
   position: relative;
 }
 
-/* Split Editor */
-.md-split-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+/* The writing box (TextEditor.jsx). Its text is styled by .prose, like the page it will be
+   on; this is only the box. It scrolls inside, so the toolbar and the button under it stay
+   in reach however long the story is. */
+.text-editor-body {
+  max-height: 70svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-@media (min-width: 768px) {
-  .md-split-grid {
-    grid-template-columns: 1fr 1fr;
-  }
+.text-editor-body .ProseMirror {
+  min-height: calc(var(--rows) * 1.85em + 2.5rem);
+  padding: 1.25rem;
+  outline: none;
+  overflow-wrap: break-word;
 }
+.text-editor-body .ProseMirror > :first-child { margin-top: 0; }
+.text-editor-body .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-ash);
+  opacity: 0.85;
+}
+.text-editor-body hr.ProseMirror-selectednode { outline: 2px solid var(--color-ember); outline-offset: 6px; }
 
 /* ==========================================================================
    Library books. The writer picks the cover colour; the engraving is chosen by

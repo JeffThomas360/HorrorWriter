@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from './AuthContext'
 import { ART } from '../lib/coverArt'
 import { withProviders } from './Providers'
@@ -6,6 +6,7 @@ import { supabase } from '../supabaseClient'
 import { formatSlot, isThisWeeks } from '../lib/ritualSchedule'
 import { screenContent } from '../lib/screenContent'
 import TranscribeButton from './TranscribeButton'
+import TextEditor from './LazyTextEditor'
 import {
   WORD_LIMIT,
   MIN_WORDS,
@@ -26,9 +27,6 @@ import {
   fetchEntryCounts,
 } from '../lib/ritualDraft'
 import { noteStep } from '../lib/steps'
-
-// The visual editor is only needed once the box opens.
-const RitualEditor = lazy(() => import('./RitualEditor'))
 
 const ROTATING_FALLBACK_PROMPTS = [
   'The astronomer realized the stars were not burning out—something vast was standing between the telescope and the sky.',
@@ -347,16 +345,16 @@ function MidnightRitual() {
             </span>
           </div>
 
-          <Suspense fallback={<div className="min-h-[14rem] border border-[var(--color-line)] bg-[var(--color-void)]" aria-busy="true" />}>
-            {/* One editor per prompt: a shared one lets undo bring back the last prompt's text. */}
-            <RitualEditor
-              key={activeChannel?.id}
-              id="ritual-text"
-              value={text}
-              onChange={handleChange}
-              placeholder="Begin where the prompt ends…"
-            />
-          </Suspense>
+          {/* One editor per prompt: a shared one lets undo bring back the last prompt's text. */}
+          <TextEditor
+            key={activeChannel?.id}
+            kind="ritual"
+            id="ritual-text"
+            value={text}
+            onChange={handleChange}
+            placeholder="Begin where the prompt ends…"
+            rows={7}
+          />
 
           <div>
             <TranscribeButton
