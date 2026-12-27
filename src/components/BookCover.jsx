@@ -20,9 +20,11 @@ const NEW_DAYS = 14
 /**
  * A Library story as a printed book: the writer's cover colour with one of the
  * house engravings over it (see src/lib/coverArt.js). Every number shown is real.
- * `preview` renders the same card without the link, for the publish form.
+ * A shelf passes `plate` (from shelfPlates) so neighbours never share an engraving; on
+ * its own a book shows its own. `preview` renders the same card without the link, for
+ * the publish form.
  */
-export default function BookCover({ story, preview = false }) {
+export default function BookCover({ story, plate, preview = false }) {
   if (!story) return null
 
   const seriesLink = Array.isArray(story.series_books) && story.series_books.length > 0 ? story.series_books[0] : null
@@ -46,7 +48,7 @@ export default function BookCover({ story, preview = false }) {
   return (
     <Shell {...shellProps} className="book">
       <div className={`book-cover book-${cover}`}>
-        <img className="book-plate" src={coverPlate(story.id).src} alt="" width="440" height="600" loading="lazy" decoding="async" />
+        <img className="book-plate" src={(plate ?? coverPlate(story.id)).src} alt="" width="440" height="600" loading="lazy" decoding="async" />
         {ribbon && <span className="book-ribbon">{ribbon}</span>}
         <div className="book-face">
           <h3 className="book-title">{story.title}</h3>
