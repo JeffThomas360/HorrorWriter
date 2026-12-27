@@ -111,7 +111,13 @@ export default function RitualEditor({ id, value, onChange, placeholder, disable
   useEffect(() => {
     if (!editor || value === lastEmitted.current) return
     lastEmitted.current = value
-    editor.commands.setContent(value || '', { contentType: 'markdown', emitUpdate: false })
+    // Text arriving in an empty box is a saved draft loading, not the writer's change, so
+    // undo must not take it away. Text added to what is there (dictation) can be undone.
+    editor
+      .chain()
+      .setMeta('addToHistory', !editor.isEmpty)
+      .setContent(value || '', { contentType: 'markdown', emitUpdate: false })
+      .run()
   }, [editor, value])
 
   useEffect(() => {

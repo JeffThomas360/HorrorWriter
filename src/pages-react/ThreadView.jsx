@@ -13,6 +13,8 @@ import { fetchRevisionPlaceholders } from '../lib/ritualRevision'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkBreaks from 'remark-breaks'
+import remarkProseParagraphs from '../lib/remarkProseParagraphs'
+import remarkUnderlineHighlight from '../lib/remarkUnderlineHighlight'
 import { withProviders } from '../components/Providers'
 import LoadError from '../components/LoadError'
 import { isMissingRow } from '../lib/loadFailure'
@@ -40,6 +42,9 @@ const PROSE =
 
 // Critique runs a little tighter than the fiction it answers.
 const COMMENT_PROSE = `${PROSE} text-lg [&_p]:leading-[1.65]! [&_p:not(:last-child)]:mb-4!`
+
+// A post shows what the editor's Preview showed (StoryMarkdown), without its HTML parser.
+const POST_PLUGINS = [remarkGfm, remarkProseParagraphs, remarkUnderlineHighlight, remarkBreaks]
 
 const REPLY_PROSE = `${PROSE} text-lg [&_p]:leading-[1.7]!`
 
@@ -427,7 +432,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
               <div className="mt-2">{postEditor(p, { rows: 3, label: 'Edit comment', save: 'Save' })}</div>
             ) : (
               <div className={`${COMMENT_PROSE} mt-1`}>
-                <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>{p.content}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
               </div>
             )}
             <div className="flex flex-wrap items-center gap-x-5 mt-1 text-xs text-[var(--color-ash)]">
@@ -750,7 +755,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
                 postEditor(p, { rows: 5, label: 'Edit post', save: 'Save post' })
               ) : (
                 <div className={isOpening ? openingProse(p.content) : REPLY_PROSE}>
-                  <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>{p.content}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
                 </div>
               )}
               <div className="flex flex-wrap items-center gap-x-5 mt-3 text-xs">

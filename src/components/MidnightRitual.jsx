@@ -348,7 +348,9 @@ function MidnightRitual() {
           </div>
 
           <Suspense fallback={<div className="min-h-[14rem] border border-[var(--color-line)] bg-[var(--color-void)]" aria-busy="true" />}>
+            {/* One editor per prompt: a shared one lets undo bring back the last prompt's text. */}
             <RitualEditor
+              key={activeChannel?.id}
               id="ritual-text"
               value={text}
               onChange={handleChange}
