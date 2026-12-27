@@ -1,4 +1,4 @@
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { test, expect, vi, afterEach, beforeEach } from 'vitest'
 
 // Where people give up (lib/steps.js), on the page where it would be easiest to overstep:
@@ -84,4 +84,32 @@ test('each post, entry and critique carries its own author\'s badges', async () 
   ])
   await screen.findByText('@edgar')
   expect(badgesOf(document.body)).toEqual(['u3', 'u4'])
+})
+
+// The box offers Underline and Highlight and its Preview shows them, so a posted
+// reply must show them too, not the tags spelled out.
+test('a post, a reply and a critique show the formatting their Preview showed', async () => {
+  const content = 'It was <u>under</u> the <mark>bed</mark>.\nStill is. <script>alert(1)</script>'
+  const check = (el) => {
+    expect(el.querySelector('u')).toHaveTextContent('under')
+    expect(el.querySelector('mark')).toHaveTextContent('bed')
+    expect(el.querySelector('br')).not.toBeNull()
+    expect(el.querySelector('script')).toBeNull()
+    expect(el.textContent).not.toContain('<u>')
+  }
+  show(thread(), [post('p1', { content }), post('p2', { content, author_id: 'u3' })])
+  const posts = await waitFor(() => {
+    const found = [...document.querySelectorAll('article .prose')]
+    expect(found).toHaveLength(2)
+    return found
+  })
+  posts.forEach(check)
+  cleanup()
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('e1'),
+    post('c1', { parent_post_id: 'e1', content }),
+  ])
+  await waitFor(() => expect(document.querySelector('#post-c1 .prose')).not.toBeNull())
+  check(document.querySelector('#post-c1 .prose'))
 })

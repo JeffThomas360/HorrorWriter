@@ -5,15 +5,16 @@ import { test, expect, vi, afterEach, beforeEach } from 'vitest'
 // fails must never replace a story the reader already has with "Not found".
 
 let bookResult
+let critiques = []
 let authState = { session: null, profile: null }
 vi.mock('../supabaseClient', () => {
-  const chain = (result) => {
-    const q = { select: () => q, eq: () => q, order: () => q, single: () => result(), then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej) }
+  const chain = (result, rows = []) => {
+    const q = { select: () => q, eq: () => q, order: () => q, single: () => result(), then: (res, rej) => Promise.resolve({ data: rows, error: null }).then(res, rej) }
     return q
   }
   return {
     supabase: {
-      from: (table) => chain(() => (table === 'books' ? bookResult() : Promise.resolve({ data: null, error: null }))),
+      from: (table) => chain(() => (table === 'books' ? bookResult() : Promise.resolve({ data: null, error: null })), table === 'book_comments' ? critiques : []),
     },
   }
 })
@@ -36,7 +37,7 @@ const book = {
 const networkDown = () => Promise.resolve({ data: null, error: { message: 'TypeError: Failed to fetch', code: '' } })
 
 beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => {}) })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); vi.restoreAllMocks(); critiques = [] })
 
 test('a failed re-read keeps the server-rendered story on screen', async () => {
   const reread = vi.fn(networkDown)
@@ -106,4 +107,20 @@ test('the byline carries the author\'s badges', async () => {
   render(<ReadStory id={id} initialBook={book} />)
   const byline = (await screen.findByText(/A story by/)).closest('p')
   expect(byline.querySelector('[data-testid=badges]').dataset.user).toBe('u1')
+})
+
+// What the critique box's Preview shows is what the author reads.
+test('a critique shows its underline, highlight and line breaks, and nothing unsafe', async () => {
+  critiques = [{
+    id: 'c1', author_id: 'u2', profiles: { handle: 'mary' }, created_at: '2026-11-02T00:00:00Z', mod_status: 'live',
+    content: 'The <u>stairs</u> are the <mark>best</mark> part.\nLess fog. <img src="x" onerror="alert(1)">',
+  }]
+  bookResult = () => Promise.resolve({ data: book, error: null })
+  render(<ReadStory id={id} initialBook={book} />)
+  const critique = (await screen.findByText('@mary')).closest('article').querySelector('.prose')
+  expect(critique.querySelector('u')).toHaveTextContent('stairs')
+  expect(critique.querySelector('mark')).toHaveTextContent('best')
+  expect(critique.querySelector('br')).not.toBeNull()
+  expect(critique.textContent).not.toContain('<u>')
+  expect(critique.querySelector('[onerror]')).toBeNull()
 })

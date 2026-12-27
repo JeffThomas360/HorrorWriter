@@ -250,3 +250,18 @@ test('a visitor who writes and then signs in is noted from there', async () => {
   rerender(<MidnightRitual />)
   await waitFor(() => expect(noted()).toEqual(expect.arrayContaining(['ritual.opened', 'ritual.started'])))
 })
+
+// One editor kept across prompts also kept its undo history: Ctrl+Z after switching put
+// the last prompt's text in this prompt's box, and saved it there.
+test('each prompt gets its own editor, so undo cannot bring back another prompt\'s text', async () => {
+  current = PROMPT
+  render(<MidnightRitual />)
+  const first = await open()
+  fireEvent.change(first, { target: { value: 'the walls breathe' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Prompt 2 of 5' }))
+  const second = await screen.findByRole('textbox')
+  expect(second).not.toBe(first)
+  expect(second.value).toBe('')
+  fireEvent.click(screen.getByRole('button', { name: /^(This week|Latest)/ }))
+  expect((await screen.findByRole('textbox')).value).toBe('the walls breathe')
+})

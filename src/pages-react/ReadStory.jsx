@@ -13,8 +13,6 @@ import InlineModControls from '../components/mod/InlineModControls'
 import MarkdownEditor from '../components/LazyMarkdownEditor'
 import StoryMarkdown, { dropCapClass } from '../components/StoryMarkdown'
 import KindleReader, { useKindlePrefs } from '../components/KindleReader'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import ShareBar from '../components/ShareBar'
 import LoadError from '../components/LoadError'
 import { isMissingRow } from '../lib/loadFailure'
@@ -474,7 +472,7 @@ function ReadStory({ id, initialBook }) {
                       </div>
                     ) : (
                       <div className="prose">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>{c.content}</ReactMarkdown>
+                        <StoryMarkdown content={c.content} />
                       </div>
                     )}
                     <div className="-ml-3 flex flex-wrap items-center">
