@@ -11,7 +11,8 @@ import {
   buildArticleSchema,
   metaDescription,
   SITE_DESCRIPTION,
-  BLUESKY_URL
+  BLUESKY_URL,
+  SUBREDDIT_URL
 } from './seo'
 
 describe('metaDescription', () => {
@@ -50,10 +51,13 @@ describe('buildWebSiteSchema', () => {
     expect(result['@graph'][1]).toMatchObject({ '@type': 'Organization', name: 'Horror Writer' })
   })
 
-  it('lists the Bluesky profile as the Organization sameAs', () => {
+  it('lists the Bluesky profile and the subreddit as the Organization sameAs', () => {
     const org = buildWebSiteSchema({})['@graph'].find((n) => n['@type'] === 'Organization')
-    expect(org.sameAs).toEqual(['https://bsky.app/profile/horrorwriter.org'])
-    expect(BLUESKY_URL).toBe(org.sameAs[0])
+    expect(org.sameAs).toEqual([
+      'https://bsky.app/profile/horrorwriter.org',
+      'https://www.reddit.com/r/HorrorWriterOrg/',
+    ])
+    expect(org.sameAs).toEqual([BLUESKY_URL, SUBREDDIT_URL])
   })
 })
 

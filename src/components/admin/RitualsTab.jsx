@@ -6,6 +6,7 @@ import {
   unschedulePrompt, rejectPrompt,
 } from '../../lib/ritualAdmin'
 import { formatSlot, splitQueue } from '../../lib/ritualSchedule'
+import { promptPostUrl } from '../../lib/share'
 
 /**
  * Midnight Ritual prompt queue. The keeper writes every prompt; there is no
@@ -111,6 +112,10 @@ export default function RitualsTab() {
           <div className="flex flex-col gap-2 rounded-md bg-[var(--color-surface)] p-5">
             <p className="max-w-3xl text-base">&ldquo;{live.body}&rdquo;</p>
             <span className="flex flex-wrap gap-x-5 text-sm text-[var(--color-ash)]"><span className="text-[var(--color-upside)]">Live — locked</span><span>since {formatSlot(live.goes_live_at)}</span></span>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <a href={promptPostUrl(live)} target="_blank" rel="noopener noreferrer" className="btn">Post to Reddit</a>
+              <span className="text-sm text-[var(--color-ash)]">Opens a filled-in post. It goes up when you press Post on Reddit, as whichever Reddit account you are signed in to there.</span>
+            </div>
           </div>
         ) : empty('Nothing has gone live yet.')}
       </Section>

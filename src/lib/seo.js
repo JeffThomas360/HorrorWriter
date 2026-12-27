@@ -10,6 +10,11 @@ export const SITE_DESCRIPTION = 'A community for serious horror writers: publish
 // record). Linked in the footer and listed as the Organization's `sameAs`.
 export const BLUESKY_URL = 'https://bsky.app/profile/horrorwriter.org';
 
+// The site's own subreddit: also in the footer and `sameAs`, and where Ritual prompts are
+// shared. Links only: Reddit closed its feeds and new API keys to outside sites in 2026.
+export const SUBREDDIT = 'r/HorrorWriterOrg';
+export const SUBREDDIT_URL = `https://www.reddit.com/${SUBREDDIT}/`;
+
 /**
  * Build a meta description from free text (a story lede, a bio, a series blurb).
  * Collapses whitespace and light markdown, cuts at a word boundary under `max`,
@@ -48,7 +53,7 @@ export function buildWebSiteSchema({ url = 'https://horrorwriter.org', name = 'H
         '@id': `${url}/#organization`,
         name: 'Horror Writer',
         url,
-        sameAs: [BLUESKY_URL],
+        sameAs: [BLUESKY_URL, SUBREDDIT_URL],
         logo: {
           '@type': 'ImageObject',
           url: `${url}/og.png`,

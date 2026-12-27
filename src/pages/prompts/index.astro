@@ -34,6 +34,7 @@ const ogImage = archive?.[0] ? promptCardPath(archive[0].id) : undefined;
 const shareLinks = (p) => shareTargets({
   url: absoluteUrl(p.threadId ? threadPath(p.threadId) : '/prompts/'),
   title: promptShareTitle(p.body),
+  toSubreddit: true,
 });
 ---
 

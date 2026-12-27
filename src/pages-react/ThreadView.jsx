@@ -657,7 +657,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
           {thread && <InlineModControls targetType="thread" targetId={thread.id} currentStatus={thread.mod_status} authorId={thread.author_id} />}
         </div>
 
-        {prompt?.body && <ShareBar path={threadPath(thread.id)} title={promptShareTitle(prompt.body)} />}
+        {prompt?.body && <ShareBar path={threadPath(thread.id)} title={promptShareTitle(prompt.body)} toSubreddit />}
       </header>
 
       {isRitual && (
