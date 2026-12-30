@@ -99,4 +99,10 @@ describe('BookCover', () => {
     cleanup()
     expect(src()).toBe(first)
   })
+
+  test('a shelf can hand the book another engraving, so neighbours never match', () => {
+    const story = { id: 'stable', title: 'Same', created_at: daysAgo(5) }
+    const { container } = render(<BookCover story={story} plate={{ src: '/art/bell.webp' }} />)
+    expect(container.querySelector('img').getAttribute('src')).toBe('/art/bell.webp')
+  })
 })

@@ -4,6 +4,7 @@ import { useAuth } from '../components/AuthContext'
 import { useQuery } from '@tanstack/react-query'
 import { withProviders } from '../components/Providers'
 import BookCover from '../components/BookCover'
+import { shelfPlates } from '../lib/coverArt'
 import LoadError from '../components/LoadError'
 import SealedLetter from '../components/SealedLetter'
 import { filterOneExamplePerGroup } from '../lib/storyHelpers'
@@ -120,6 +121,10 @@ function Library() {
     return list
   }, [books, shelfFilter, groupSeries])
 
+  // Each shelf's engravings, so no book shares one with its neighbours.
+  const plates = shelfPlates(filteredBooks)
+  const classicPlates = shelfPlates(archives)
+
   return (
     <div>
       {/* Filters are for everyone; publishing is for members. */}
@@ -204,12 +209,12 @@ function Library() {
           ) : (
             /* Two-up on phones: one-up made every book about a full screen tall. */
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 sm:gap-x-8">
-              {filteredBooks.map((b) => {
+              {filteredBooks.map((b, i) => {
                 const seriesObj = b?.series_books?.[0]?.series
                 const totalInSeries = seriesObj?.id ? (seriesPartCounts[seriesObj.id] || 1) : 0
                 return (
                   <div key={b.id} className="flex flex-col gap-2">
-                    <BookCover story={b} />
+                    <BookCover story={b} plate={plates[i]} />
                     {seriesObj?.id && (
                       <a href={seriesPath(seriesObj.id)} className="link text-xs" title={`View all parts in ${seriesObj.title}`}>
                         {totalInSeries > 1 ? `See all ${totalInSeries} parts` : 'See the series'}
@@ -231,8 +236,8 @@ function Library() {
             These public-domain classics are not member submissions. Read them in full, and critique them like any other story.
           </p>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-12 sm:gap-x-8">
-            {archives.map((story) => (
-              <BookCover key={story.id} story={story} />
+            {archives.map((story, i) => (
+              <BookCover key={story.id} story={story} plate={classicPlates[i]} />
             ))}
           </div>
 
