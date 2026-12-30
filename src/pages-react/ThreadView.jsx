@@ -18,6 +18,7 @@ import remarkUnderlineHighlight from '../lib/remarkUnderlineHighlight'
 import { withProviders } from '../components/Providers'
 import LoadError from '../components/LoadError'
 import { isMissingRow } from '../lib/loadFailure'
+import QuoteSelection from '../components/QuoteSelection'
 import KindleReader, { useKindlePrefs } from '../components/KindleReader'
 import NameBadges from '../components/NameBadges'
 import { authorLabel, isTombstone, TOMBSTONE_TEXT } from '../lib/storyHelpers'
@@ -29,6 +30,7 @@ import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
 import { noteStep } from '../lib/steps'
 import { clearDraft, draftText, keepDraft } from '../lib/draftAutosave'
+import { addQuote, goToBox } from '../lib/critiqueBox'
 
 const PAGE_SIZE = 15
 
@@ -363,6 +365,40 @@ function ThreadView({ id, initialThread, initialPosts }) {
     setCommentFor(parentId); setCommentContent(draftText(draftKey(parentId))); setCommentError(null)
   }
 
+  const writeCritique = (parentId, text) => {
+    setCommentContent(text)
+    keepDraft(draftKey(parentId), text)
+    noteStep(userId, 'critique', 'started')
+  }
+
+  const writeReply = (text) => {
+    setReplyContent(text)
+    keepDraft(draftKey(), text)
+    noteStep(userId, 'post', 'started')
+  }
+
+  const mayQuote = (p) => Boolean(userId) && p.author_id !== userId && !isSubmitting
+  const quotingEntry = (entry) => {
+    const open = commentFor === entry.id
+    return {
+      enabled: mayQuote(entry),
+      onQuote: (quote) => {
+        if (!open) openReply(entry.id)
+        writeCritique(entry.id, addQuote(open ? commentContent : draftText(draftKey(entry.id)), quote))
+      },
+      onGoTo: () => {
+        setFocusEntryId(null)
+        if (!open) openReply(entry.id)
+        goToBox(`critique-box-${entry.id}`)
+      },
+    }
+  }
+  const quotingOpening = {
+    into: 'reply',
+    onQuote: (quote) => writeReply(addQuote(replyContent, quote)),
+    onGoTo: () => goToBox('reply-box'),
+  }
+
   const authorName = (p) => p.profiles?.handle ? (
     <a href={`/u/${p.profiles.handle}/`} className="font-semibold hover:underline underline-offset-4">{authorLabel(p.profiles)}</a>
   ) : (
@@ -487,13 +523,10 @@ function ThreadView({ id, initialThread, initialPosts }) {
     <form onSubmit={(e) => handleComment(e, parentId)} className="flex flex-col gap-4">
       {guide && <CritiqueGuide text={commentContent} />}
       <TextEditor
+        id={`critique-box-${parentId}`}
         marks={marks}
         value={commentContent}
-        onChange={(text) => {
-          setCommentContent(text)
-          keepDraft(draftKey(parentId), text)
-          noteStep(userId, 'critique', 'started')
-        }}
+        onChange={(text) => writeCritique(parentId, text)}
         placeholder={placeholder}
         rows={3}
         disabled={isSubmitting}
@@ -570,7 +603,9 @@ function ThreadView({ id, initialThread, initialPosts }) {
         onNext={next ? () => setFocusEntryId(next.id) : undefined}
         nextLabel={next ? `Next entry: ${next.title || `Entry ${focusIndex + 2}`}` : undefined}
       >
-        <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>{entry.content}</ReactMarkdown>
+        <QuoteSelection {...quotingEntry(entry)}>
+          <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>{entry.content}</ReactMarkdown>
+        </QuoteSelection>
       </KindleReader>
     )
   }
@@ -707,9 +742,11 @@ function ThreadView({ id, initialThread, initialPosts }) {
                   <div className="flex flex-col gap-6 min-w-0">
                     {entry.mod_status === 'hidden' && <RitualRevisionPanel entry={entry} />}
                     {editingEntryId !== entry.id && (
-                      <div className={openingProse(entry.content)}>
-                        <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>{entry.content}</ReactMarkdown>
-                      </div>
+                      <QuoteSelection {...quotingEntry(entry)}>
+                        <div className={openingProse(entry.content)}>
+                          <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>{entry.content}</ReactMarkdown>
+                        </div>
+                      </QuoteSelection>
                     )}
                     {userId && entry.author_id === userId && (
                       <RitualEntryActions
@@ -759,9 +796,11 @@ function ThreadView({ id, initialThread, initialPosts }) {
               {editingPostId === p.id ? (
                 postEditor(p, { rows: 5, label: 'Edit post', save: 'Save post', kind: isOpening ? 'story' : 'comment' })
               ) : (
-                <div className={isOpening ? openingProse(p.content) : `${REPLY_PROSE} ${marks ? 'quote-marks' : ''}`}>
-                  <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
-                </div>
+                <QuoteSelection {...quotingOpening} enabled={isOpening && marks && !isTombstone(thread) && mayQuote(p)}>
+                  <div className={isOpening ? openingProse(p.content) : `${REPLY_PROSE} ${marks ? 'quote-marks' : ''}`}>
+                    <ReactMarkdown remarkPlugins={POST_PLUGINS}>{p.content}</ReactMarkdown>
+                  </div>
+                </QuoteSelection>
               )}
               <div className="flex flex-wrap items-center gap-x-5 mt-3 text-xs">
                 {userId && p.author_id === userId && editingPostId !== p.id && (
@@ -829,13 +868,10 @@ function ThreadView({ id, initialThread, initialPosts }) {
                   noting it on sight would record that a member read one. */}
               <div className="mb-5" onFocus={() => noteStep(userId, 'post', 'opened')}>
                 <TextEditor
+                  id="reply-box"
                   marks={marks}
                   value={replyContent}
-                  onChange={(text) => {
-                    setReplyContent(text)
-                    keepDraft(draftKey(), text)
-                    noteStep(userId, 'post', 'started')
-                  }}
+                  onChange={writeReply}
                   placeholder="Write your reply…"
                   rows={5}
                   disabled={isSubmitting}

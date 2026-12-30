@@ -142,3 +142,41 @@ test('an unposted critique is there on the next visit, for its writer only', asy
   expect(steps.noteStep).not.toHaveBeenCalled()
   authState = { session: null, profile: null }
 })
+
+// Selecting words offers to quote them (QuoteSelection.jsx).
+const pick = (el) => {
+  Range.prototype.getClientRects = () => []
+  getSelection().selectAllChildren(el)
+  fireEvent(document, new Event('selectionchange'))
+}
+
+test('a line can be quoted under a critique already begun, and the draft keeps it', async () => {
+  bookResult = () => Promise.resolve({ data: book, error: null })
+  authState = { session: { user: { id: 'u2' } }, profile: null }
+  try {
+    render(<ReadStory id={id} initialBook={book} />)
+    const box = await screen.findByPlaceholderText(/what worked/i)
+    fireEvent.change(box, { target: { value: 'The cellar works.' } })
+    pick(screen.getByText('Down the stairs she went.'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Quote in critique' }))
+    await waitFor(() => expect(box).toHaveValue('The cellar works.\n\n> Down the stairs she went.'))
+    cleanup()
+    render(<ReadStory id={id} initialBook={book} />)
+    expect(await screen.findByPlaceholderText(/what worked/i)).toHaveValue('The cellar works.\n\n> Down the stairs she went.')
+  } finally {
+    authState = { session: null, profile: null }
+  }
+})
+
+test.each([['a visitor', null], ['the author', { user: { id: 'u1' } }]])('%s is not offered a quote', async (_, session) => {
+  bookResult = () => Promise.resolve({ data: book, error: null })
+  authState = { session, profile: null }
+  try {
+    render(<ReadStory id={id} initialBook={book} />)
+    pick(await screen.findByText('Down the stairs she went.'))
+    await new Promise((r) => setTimeout(r, 300))
+    expect(screen.queryByRole('button', { name: 'Quote in critique' })).toBeNull()
+  } finally {
+    authState = { session: null, profile: null }
+  }
+})
