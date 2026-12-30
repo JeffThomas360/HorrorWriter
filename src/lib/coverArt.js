@@ -34,7 +34,33 @@ function hashString(str) {
   return h >>> 0
 }
 
-/** The engraving on a story's cover. Seeded by the story's id, so it never changes. */
+/** A story's own engraving. Seeded by the story's id, so it never changes. */
 export function coverPlate(storyId) {
   return ART[PLATES[hashString(storyId) % PLATES.length]]
+}
+
+/** How far along a shelf an engraving may not repeat. Four covers the books beside a
+ *  book and the one above it, whether the shelf is two, three or four across. */
+const SHELF_GAP = 4
+
+/**
+ * The engravings for a shelf of books, in shelf order. With this few engravings, chance
+ * alone puts the same one on neighbours in two rows out of five. So a book keeps its own
+ * (coverPlate) unless a book up to four places before it kept the same one; those few
+ * take the next engraving along that nothing within four places of them has.
+ */
+export function shelfPlates(books) {
+  const own = books.map((book) => hashString(book?.id) % PLATES.length)
+  const shelf = []
+  own.forEach((plate, i) => {
+    shelf[i] = shelf.slice(Math.max(0, i - SHELF_GAP), i).includes(plate) ? null : plate
+  })
+  shelf.forEach((plate, i) => {
+    if (plate !== null) return
+    const near = shelf.slice(Math.max(0, i - SHELF_GAP), i + SHELF_GAP + 1)
+    let next = own[i]
+    for (let tries = 0; near.includes(next) && tries < PLATES.length; tries++) next = (next + 1) % PLATES.length
+    shelf[i] = next
+  })
+  return shelf.map((plate) => ART[PLATES[plate]])
 }

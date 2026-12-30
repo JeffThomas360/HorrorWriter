@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchSeriesWithBooks } from '../lib/series'
 import { withProviders } from '../components/Providers'
 import BookCover from '../components/BookCover'
+import { shelfPlates } from '../lib/coverArt'
 import NameBadges from '../components/NameBadges'
 import TitlePage from '../components/TitlePage'
 import { storyPath } from '../lib/urls'
@@ -45,6 +46,8 @@ function SeriesHub({ seriesId }) {
     )
   }
 
+  const plates = shelfPlates(books)
+
   return (
     <>
       <TitlePage title={series.title} book={books[0]} className="-mt-8">
@@ -73,6 +76,7 @@ function SeriesHub({ seriesId }) {
             {/* Numbered by reading order (1..n), whatever gaps the saved positions
                 have. The series' own title is above, so its line says which part. */}
             <BookCover
+              plate={plates[idx]}
               story={{
                 ...book,
                 profiles: series.profiles,
