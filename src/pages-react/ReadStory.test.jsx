@@ -81,7 +81,7 @@ test('displays the author critique focus callout when critique_focus is set on t
   bookResult = () => Promise.resolve({ data: focusBook, error: null })
   render(<ReadStory id={id} initialBook={focusBook} />)
   const banner = screen.getByTestId('author-critique-focus')
-  expect(banner).toHaveTextContent('Pacing & Plot Twist')
+  expect(banner).toHaveTextContent('Pacing and the twist')
 })
 
 // Where people give up (lib/steps.js). Opening a story notes nothing: the site does not

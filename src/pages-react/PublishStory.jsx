@@ -9,7 +9,6 @@ import StoryCardPreview from '../components/StoryCardPreview'
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { fetchAuthorSeriesOptions, applySeriesChoice } from '../lib/series'
 import { validateStoryContent, countWords } from '../lib/storyValidation'
-import { readMinutes } from '../lib/readMinutes'
 import { saveDraft, getDraft, clearDraft } from '../lib/draftAutosave'
 import TranscribeButton from '../components/TranscribeButton'
 import { withProviders } from '../components/Providers'
@@ -19,12 +18,14 @@ import { CRITIQUE_FIRST_TEXT, firstCritiqueErrorText } from '../lib/critiqueRule
 import { noteStep } from '../lib/steps'
 
 export const CRITIQUE_TAGS = [
-  { id: 'hook', label: 'First 250 Words / Hook' },
-  { id: 'atmosphere', label: 'Atmosphere & Dread' },
-  { id: 'pacing', label: 'Pacing & Plot Twist' },
-  { id: 'proofreading', label: 'Proofreading & Polish' },
-  { id: 'readonly', label: 'Read Only / General Feedback' },
+  { id: 'hook', label: 'The opening' },
+  { id: 'atmosphere', label: 'The dread' },
+  { id: 'pacing', label: 'Pacing and the twist' },
+  { id: 'proofreading', label: 'Spelling and grammar' },
+  { id: 'readonly', label: 'Whatever you thought' },
 ]
+
+const savedWhen = (iso) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 function PublishStory({ bookId }) {
   const { session, profile, isLoading: authLoading } = useAuth()
@@ -34,32 +35,38 @@ function PublishStory({ bookId }) {
   const [lede, setLede] = useState('')
   const [cover, setCover] = useState('blood')
   const [critiqueFocus, setCritiqueFocus] = useState('')
-  const [content, setContent] = useState(() => {
-    if (!bookId && typeof window !== 'undefined') {
-      const seed = new URLSearchParams(window.location.search).get('seed')
-      if (seed && seed.trim()) return `> "${seed.trim()}"\n\n`
-    }
-    return ''
-  })
+  const [seed] = useState(() => (
+    bookId || typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('seed')?.trim() || ''
+  ))
+  const seedText = seed ? `> "${seed}"\n\n` : ''
+  const [content, setContent] = useState(seedText)
+  // A new story is written first and dressed second: the hook, the cover and the rest wait
+  // until the writer says the story is done. An edit shows everything at once.
+  const [finishing, setFinishing] = useState(Boolean(bookId))
+  const finishRef = useRef(null)
   const [error, setError] = useState(null)
   // House Rule 4. Asked afresh every time, edits included, and never saved with the
   // draft: it is a promise about what is being sent now.
   const [wroteIt, setWroteIt] = useState(false)
   const [seriesId, setSeriesId] = useState('')
-  const [activeTab, setActiveTab] = useState('write') // 'write' | 'preview'
   const [currentVersion, setCurrentVersion] = useState(1)
   const [fetchingBook, setFetchingBook] = useState(Boolean(bookId))
   // Edit mode: what the preview card needs from the saved story.
   const [existing, setExisting] = useState(null)
 
+  // Edit mode: a draft the author has yet to take or refuse. Nothing is saved over it meanwhile.
   const [pendingDraft, setPendingDraft] = useState(null)
+  // New story: when the draft that was put back had been saved.
+  const [restoredAt, setRestoredAt] = useState(null)
+  const [savedAt, setSavedAt] = useState(null)
 
   // Counts how the manuscript's text arrives (typed, pasted, dictated, imported).
   // Counts only, never the text. Kept with the draft and sent once at publish.
   const trackerRef = useRef(null)
   if (!trackerRef.current) trackerRef.current = createComposeTracker()
 
-  const draftKey = bookId ? `edit_${bookId}` : 'new_story'
+  // A story begun from a seed line is kept apart, so following such a link never touches the other.
+  const draftKey = bookId ? `edit_${bookId}` : `new_story${seed && `_${seed}`}`
 
   // Fetch author's series options
   const { data: seriesOptions = [] } = useQuery({
@@ -160,18 +167,39 @@ function PublishStory({ bookId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookId])
 
-  // Check for unsaved draft in localStorage
+  const applyDraft = (draft) => {
+    if (draft.title) setTitle(draft.title)
+    if (draft.lede) setLede(draft.lede)
+    if (draft.cover) setCover(draft.cover)
+    if (draft.content) setContent(draft.content)
+    if (draft.seriesId) setSeriesId(draft.seriesId)
+    if (draft.critiqueFocus) setCritiqueFocus(draft.critiqueFocus)
+    // Carry the draft's counts on as a new sitting. A draft saved before counts
+    // were kept has none, so it opens at the length it is restored with.
+    trackerRef.current = createComposeTracker(draft.compose)
+    trackerRef.current.open((draft.content || content).length)
+  }
+
+  // A new story picks up where it was left, without asking. An edit asks, because the
+  // published story may have moved on since the draft was kept.
   useEffect(() => {
     const saved = getDraft(draftKey)
-    if (saved && (saved.title || saved.content)) {
+    if (!saved || !(saved.title || saved.lede || saved.content)) return
+    if (bookId) {
       setPendingDraft(saved)
+      return
     }
+    applyDraft(saved)
+    setRestoredAt(saved.savedAt)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey])
 
-  // Auto-save draft on typing (debounced 1.5s)
+  // Auto-save draft on typing (debounced 1.5s), and at once if the page is closed first.
+  const unsaved = useRef(null)
   useEffect(() => {
-    if (authLoading || fetchingBook) return
-    if (!title && !lede && !content) return
+    unsaved.current = null
+    if (authLoading || fetchingBook || pendingDraft) return
+    if (!title && !lede && (!content || content === seedText)) return
     // In edit mode, wait until existing story is loaded and only autosave when
     // the form state actually differs from the saved story.
     if (bookId) {
@@ -181,38 +209,60 @@ function PublishStory({ bookId }) {
         lede === existing.lede &&
         cover === existing.cover &&
         content === existing.content &&
+        critiqueFocus === existing.critiqueFocus &&
         (seriesId || '') === (existing.seriesId || '')
       if (unchanged) return
     }
 
-    const timer = setTimeout(() => {
-      saveDraft(draftKey, { title, lede, cover, content, seriesId, compose: trackerRef.current.snapshot(content.length) })
-    }, 1500)
+    unsaved.current = () => {
+      unsaved.current = null
+      saveDraft(draftKey, { title, lede, cover, content, seriesId, critiqueFocus, compose: trackerRef.current.snapshot(content.length) })
+      setSavedAt(getDraft(draftKey)?.savedAt ?? null)
+    }
+    const timer = setTimeout(() => unsaved.current?.(), 1500)
 
     return () => clearTimeout(timer)
-  }, [title, lede, cover, content, seriesId, draftKey, authLoading, fetchingBook, bookId, existing])
+  }, [title, lede, cover, content, seriesId, critiqueFocus, draftKey, authLoading, fetchingBook, bookId, existing, pendingDraft, seedText])
+  useEffect(() => {
+    const flush = () => unsaved.current?.()
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [])
+
+  // Nothing may be written back once the draft has been let go of.
+  const dropDraft = () => {
+    unsaved.current = null
+    clearDraft(draftKey)
+  }
 
   // Their own words, typed, imported or dictated; not a seed line or a restored draft.
   const noteWriting = () => { if (!bookId) noteStep(userId, 'publish', 'started') }
 
   const handleRestoreDraft = () => {
     if (!pendingDraft) return
-    if (pendingDraft.title) setTitle(pendingDraft.title)
-    if (pendingDraft.lede) setLede(pendingDraft.lede)
-    if (pendingDraft.cover) setCover(pendingDraft.cover)
-    if (pendingDraft.content) setContent(pendingDraft.content)
-    if (pendingDraft.seriesId) setSeriesId(pendingDraft.seriesId)
-    // Carry the draft's counts on as a new sitting. A draft saved before counts
-    // were kept has none, so it opens at the length it is restored with.
-    trackerRef.current = createComposeTracker(pendingDraft.compose)
-    trackerRef.current.open((pendingDraft.content || content).length)
+    applyDraft(pendingDraft)
     setPendingDraft(null)
-    toast.success('Draft restored from local memory.')
   }
 
   const handleDismissDraft = () => {
     clearDraft(draftKey)
     setPendingDraft(null)
+  }
+
+  const handleStartBlank = () => {
+    if (!window.confirm('Delete this draft and start with a blank page? It cannot be brought back.')) return
+    dropDraft()
+    setTitle('')
+    setLede('')
+    setCover('blood')
+    setContent(seedText)
+    setSeriesId('')
+    setCritiqueFocus('')
+    trackerRef.current = createComposeTracker()
+    trackerRef.current.open(seedText.length)
+    setRestoredAt(null)
+    setSavedAt(null)
+    setFinishing(false)
   }
 
   const mutation = useMutation({
@@ -260,7 +310,7 @@ function PublishStory({ bookId }) {
       }
     },
     onSuccess: async (data, variables) => {
-      clearDraft(draftKey)
+      dropDraft()
       queryClient.invalidateQueries({ queryKey: ['books'] })
       queryClient.invalidateQueries({ queryKey: ['book', bookId] })
 
@@ -293,12 +343,34 @@ function PublishStory({ bookId }) {
     },
   })
 
+  // The first half is done: check it now, not after the rest has been filled in.
+  const handleFinish = () => {
+    setError(null)
+    if (!title.trim()) {
+      setError('Give it a title first.')
+      return
+    }
+    const validation = validateStoryContent(content)
+    if (!validation.valid) {
+      setError(validation.error)
+      return
+    }
+    setFinishing(true)
+  }
+  useEffect(() => {
+    if (finishing && !bookId) finishRef.current?.focus()
+  }, [finishing, bookId])
+
   const handleSubmit = (e) => {
     e.preventDefault()
+    if (!finishing) {
+      handleFinish()
+      return
+    }
     setError(null)
 
     if (!title.trim() || !lede.trim() || !content.trim()) {
-      setError('Title, lede, and content are required.')
+      setError('It needs a title, a first line for the shelf, and a story.')
       return
     }
 
@@ -318,7 +390,6 @@ function PublishStory({ bookId }) {
 
   const isSubmitting = mutation.isPending
   const wc = countWords(content)
-  const readMins = readMinutes(content)
   // The card's Vol ribbon: the story's saved place if it stays in its series,
   // otherwise the next place in the chosen series (positions are 0-based).
   const chosenSeries = seriesOptions.find((s) => s.id === seriesId)
@@ -338,16 +409,17 @@ function PublishStory({ bookId }) {
     </div>
   )
 
+  const errorLine = error && <p role="alert" className="form-err text-[var(--color-ember)]">{error}</p>
+
   return (
-    <div className="py-6">
-      <h1 className="title mb-10 flex flex-wrap items-baseline gap-x-5">
-        {bookId ? 'Revise story' : 'Publish a story'}
-        {bookId && <span className="font-serif text-lg text-[var(--color-ash)]">Version {currentVersion}</span>}
+    <form onSubmit={handleSubmit} className="write-page mx-auto max-w-[46rem] pt-4 pb-10">
+      <h1 className="mb-10 font-serif! text-lg! font-normal! text-[var(--color-ash)]">
+        {bookId ? `Revise story, version ${currentVersion}` : 'Write a story'}
       </h1>
 
       {/* One free post, then a critique. Shown before they write, not after. */}
       {!bookId && mayPost === false && (
-        <div role="status" className="mb-8 max-w-3xl rounded-md bg-[var(--color-raised)] p-6">
+        <div role="status" className="mb-10 rounded-md bg-[var(--color-raised)] p-6">
           <p className="text-xl font-semibold">One thing first.</p>
           <p className="mt-1 mb-4">
             {CRITIQUE_FIRST_TEXT} You can still write here and your draft is kept on this device.
@@ -355,37 +427,81 @@ function PublishStory({ bookId }) {
           <a href="/first-reader/" className="btn">See who is waiting for a reader</a>
         </div>
       )}
-      {/* Draft Backup Restore Banner */}
       {pendingDraft && (
-        <div className="mb-8 flex max-w-3xl flex-col items-start justify-between gap-4 rounded-md bg-[var(--color-raised)] p-6 sm:flex-row sm:items-center">
+        <div className="mb-10 flex flex-col items-start justify-between gap-4 rounded-md bg-[var(--color-raised)] p-6 sm:flex-row sm:items-center">
           <div>
-            <p className="text-xl font-semibold">Unsaved draft found</p>
-            <p>Saved locally on {new Date(pendingDraft.savedAt).toLocaleTimeString()}</p>
+            <p className="text-xl font-semibold">You have changes you never saved</p>
+            <p>Kept on this device, {savedWhen(pendingDraft.savedAt)}. Choose before you write more.</p>
           </div>
           <div className="flex gap-3">
-            <button type="button" onClick={handleRestoreDraft} className="btn">Restore draft</button>
+            <button type="button" onClick={handleRestoreDraft} className="btn btn-primary">Bring them back</button>
             <button type="button" onClick={handleDismissDraft} className="btn">Discard</button>
           </div>
         </div>
       )}
+      {restoredAt && (
+        <p className="mb-8 flex flex-wrap items-center gap-x-4 text-[var(--color-ash)]">
+          <span>Where you left it, {savedWhen(restoredAt)}.</span>
+          <button type="button" onClick={handleStartBlank} className="link min-h-11 cursor-pointer">Start a blank page</button>
+        </p>
+      )}
 
-      {/* The book being bound sits beside the form, or above it on a phone. */}
-      <div className="flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20">
-        <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-8">
-          <div className="flex flex-col gap-2">
-            <label className="font-semibold">Story title</label>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-              placeholder="The Music of Erich Zann"
-              className="field"
-            />
-          </div>
+      <textarea
+        aria-label="Story title"
+        value={title}
+        // A title is one line however it is pasted; Enter goes on to the story.
+        onChange={(e) => setTitle(e.target.value.replace(/\s*\n\s*/g, ' '))}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+          e.preventDefault()
+          document.querySelector('.write-page [aria-label="Story manuscript"]')?.focus()
+        }}
+        rows={1}
+        placeholder="Title"
+        className="write-title mb-6 break-words"
+      />
+
+      <TextEditor
+        kind="story"
+        label="Story manuscript"
+        value={content}
+        onChange={(text, change) => {
+          trackerRef.current.change(change)
+          setContent(text)
+          noteWriting()
+        }}
+        rows={12}
+        placeholder="Start with the thing you don’t want to write."
+      />
+
+      <div className="write-bar">
+        <p className="flex flex-wrap gap-x-5 text-xs text-[var(--color-ash)]" role="status">
+          {wc > 0 && <span className={wc > 10000 ? 'text-[var(--color-ember)]' : ''}>{wc.toLocaleString()} {wc === 1 ? 'word' : 'words'}</span>}
+          {savedAt ? <span>Draft kept on this device</span> : !bookId && wc === 0 && <span>Your draft is kept as you write</span>}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <TranscribeButton
+            onTranscribed={(text) => {
+              trackerRef.current.dictated(text.length)
+              setContent(prev => prev ? `${prev}\n\n${text}` : text)
+              noteWriting()
+            }}
+          />
+          {!finishing && <button type="submit" className="btn btn-primary">It’s finished</button>}
+        </div>
+        {!finishing && error && <div className="basis-full">{errorLine}</div>}
+      </div>
+
+      {finishing && (
+        <section aria-labelledby="finish-heading" className="mt-16 flex flex-col gap-12 border-t border-[var(--color-line)] pt-14">
+          <h2 id="finish-heading" ref={finishRef} tabIndex={-1} className="scroll-mt-28 text-5xl outline-none sm:text-6xl">
+            {bookId ? 'How it looks on the shelf' : 'Before you let it out'}
+          </h2>
 
           <div className="flex flex-col gap-2">
-            <label className="font-semibold">Lede, or back-cover hook</label>
+            <label htmlFor="story-lede" className="text-xl font-semibold">One line to make someone open it</label>
             <input
+              id="story-lede"
               value={lede}
               onChange={(e) => setLede(e.target.value)}
               required
@@ -394,9 +510,21 @@ function PublishStory({ bookId }) {
             />
           </div>
 
-          {/* Critique Feedback Wanted */}
-          <div className="flex flex-col gap-3">
-            <label className="font-semibold">What feedback do you want from other writers?</label>
+          <StoryCardPreview
+            storyId={bookId}
+            createdAt={existing?.createdAt}
+            critiqueCount={existing?.critiqueCount}
+            title={title}
+            lede={lede}
+            content={content}
+            cover={cover}
+            handle={profile?.handle}
+            series={previewSeries}
+            onCoverChange={setCover}
+          />
+
+          <fieldset>
+            <legend className="mb-3 text-xl font-semibold">What should readers look hardest at?</legend>
             <div className="flex flex-wrap gap-2">
               {CRITIQUE_TAGS.map((tag) => (
                 <button
@@ -410,52 +538,20 @@ function PublishStory({ bookId }) {
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="story-series" className="font-semibold">Part of a series?</label>
-            <select id="story-series" value={seriesId} onChange={(e) => setSeriesId(e.target.value)} className="field cursor-pointer">
-              <option value="">None, it stands alone</option>
-              {seriesOptions.map(s => (
-                <option key={s.id} value={s.id}>{s.title}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <label className="font-semibold">Story manuscript</label>
-              {wc > 0 && (
-                <span className={`flex gap-4 text-xs ${wc < 50 || wc > 10000 ? 'text-[var(--color-ember)]' : 'text-[var(--color-ash)]'}`}>
-                  <span>{wc.toLocaleString()} words</span>
-                  {readMins ? <span>{readMins} min read</span> : null}
-                </span>
-              )}
+          {/* Only for a writer who has a series: anyone else has nothing to choose. */}
+          {seriesOptions.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="story-series" className="text-xl font-semibold">Part of a series?</label>
+              <select id="story-series" value={seriesId} onChange={(e) => setSeriesId(e.target.value)} className="field cursor-pointer">
+                <option value="">None, it stands alone</option>
+                {seriesOptions.map(s => (
+                  <option key={s.id} value={s.id}>{s.title}</option>
+                ))}
+              </select>
             </div>
-
-            <TextEditor
-              kind="story"
-              label="Story manuscript"
-              value={content}
-              onChange={(text, change) => {
-                trackerRef.current.change(change)
-                setContent(text)
-                noteWriting()
-              }}
-              rows={18}
-              placeholder="True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?"
-            />
-
-            <div className="mt-2">
-              <TranscribeButton
-                onTranscribed={(text) => {
-                  trackerRef.current.dictated(text.length)
-                  setContent(prev => prev ? `${prev}\n\n${text}` : text)
-                  noteWriting()
-                }}
-              />
-            </div>
-          </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-x-5">
             <label className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -486,36 +582,23 @@ function PublishStory({ bookId }) {
               type="button"
               className="btn btn-lg"
               onClick={() => {
-                if (bookId) clearDraft(draftKey)
-                window.location.replace(bookId ? `/library/read/${bookId}/` : '/library/')
+                if (!bookId) {
+                  setFinishing(false)
+                  window.scrollTo({ top: 0 })
+                  return
+                }
+                dropDraft()
+                window.location.replace(`/library/read/${bookId}/`)
               }}
               disabled={isSubmitting}
             >
-              Cancel
+              {bookId ? 'Cancel' : 'Not yet'}
             </button>
-            {error && <span className="form-err text-[var(--color-ember)]">{error}</span>}
+            {errorLine}
           </div>
-        </form>
-
-        {/* The real Library card, live from the form */}
-        <div className="order-first lg:order-none">
-          <div className="lg:sticky lg:top-28">
-            <StoryCardPreview
-              storyId={bookId}
-              createdAt={existing?.createdAt}
-              critiqueCount={existing?.critiqueCount}
-              title={title}
-              lede={lede}
-              content={content}
-              cover={cover}
-              handle={profile?.handle}
-              series={previewSeries}
-              onCoverChange={setCover}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+        </section>
+      )}
+    </form>
   )
 }
 

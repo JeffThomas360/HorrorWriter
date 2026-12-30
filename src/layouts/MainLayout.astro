@@ -21,13 +21,19 @@ interface Props {
   ogImage?: string;
   /** Keep this page out of search results: sign-in-only pages, and 404s. */
   noindex?: boolean;
+  /** The black look. On the home and writing pages first; the rest keep the garnet. */
+  dread?: boolean;
+  /** Leave the footer off, for a page that is only for writing. */
+  bare?: boolean;
 }
 
 const {
   title = "Horror Writer — Horror Fiction Community, Critique & Prompts",
   description = "A community for serious horror writers: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.",
   ogImage,
-  noindex = false
+  noindex = false,
+  dread = false,
+  bare = false
 } = Astro.props;
 
 // Pages are served at their trailing-slash URL; never advertise the redirecting form.
@@ -39,14 +45,14 @@ const robots = noindex
 const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', Astro.site);
 ---
 
-<html lang="en">
+<html lang="en" class:list={{ dread }}>
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/grenze-gotisch-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#2A0711" />
+    <meta name="theme-color" content={dread ? '#090607' : '#2A0711'} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" type="application/rss+xml" title={FEED_TITLE} href={FEED_PATH} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -82,6 +88,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
             <a href="/" class="py-2">Home</a>
             <a href="/forum/" class="py-2">Forum</a>
             <a href="/library/" class="py-2">Library</a>
+            <a href="/library/publish/" class="py-2">Write</a>
             <NavModLinks client:load variant="desktop" />
           </nav>
 
@@ -114,6 +121,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
           <a href="/" class="py-3">Home</a>
           <a href="/forum/" class="py-3">Forum</a>
           <a href="/library/" class="py-3">Library</a>
+          <a href="/library/publish/" class="py-3">Write</a>
           <NavModLinks client:load variant="mobile" />
         </nav>
       </div>
@@ -122,7 +130,7 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
         <slot />
       </main>
 
-      <Footer />
+      {!bare && <Footer />}
 
       <SignInModalWrapper client:load />
       <Toaster client:load theme="dark" position="bottom-right" richColors />
@@ -148,6 +156,16 @@ const ogImageURL = ogImage ? new URL(ogImage, Astro.site) : new URL('/og.png', A
   // modal never opens. The flag carries the screen asked for ('signup' = Join).
   window.addEventListener('open-signin', (e) => {
     window.__signinPending = e.detail?.mode === 'signup' ? 'signup' : true;
+  });
+
+  // A book opened from a shelf carries its engraving onto the story's title page. Only the
+  // one pressed is named: two elements with one name would cancel the whole transition.
+  document.addEventListener('click', (e) => {
+    const plate = e.target.closest?.('a.book')?.querySelector('.book-cover');
+    if (plate) plate.style.viewTransitionName = 'story-plate';
+  });
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('.book-cover').forEach((el) => { el.style.viewTransitionName = ''; });
   });
 
   // Mobile menu toggle

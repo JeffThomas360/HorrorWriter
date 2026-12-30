@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../components/AuthContext'
+import { openSignin } from '../lib/openSignin'
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import ReportModal from '../components/ReportModal'
 import AppealButton from '../components/AppealButton'
@@ -359,7 +360,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
   if (isRitual) posts.forEach((p) => { if (p.parent_post_id) (childrenOf[p.parent_post_id] ||= []).push(p) })
 
   const openReply = (parentId) => {
-    if (!session) { window.dispatchEvent(new CustomEvent('open-signin')); return }
+    if (!session) { openSignin(); return }
     setCommentFor(parentId); setCommentContent(draftText(draftKey(parentId))); setCommentError(null)
   }
 
@@ -520,7 +521,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
         </button>
       )
     ) : (
-      <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))} className="btn self-start">
+      <button type="button" onClick={() => openSignin()} className="btn self-start">
         {signedOut}
       </button>
     )
@@ -852,7 +853,7 @@ function ThreadView({ id, initialThread, initialPosts }) {
             <button
               type="button"
               className="btn btn-primary justify-self-start"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
+              onClick={() => openSignin()}
             >
               Sign in to reply
             </button>

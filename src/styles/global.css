@@ -843,6 +843,129 @@ a:hover {
   .masthead-inner { padding-top: 2.5rem; }
 }
 
+/* The black look (html.dread, set by MainLayout): the garnet drained out. Ember is the
+   one light left, so it stays on the thing to press. */
+html.dread {
+  --color-void:    #090607;
+  --color-surface: #130C0D;
+  --color-raised:  #1E1314;
+  --color-line:    #38201F;
+  --color-line-hi: #76504E;
+  --color-bone:    #E8E0D5;
+  --color-ash:     #B5A69C;
+  --color-blood:   #A80F24;
+  --color-blood-hi: #8A0B1C;
+}
+.dread .arch { background: #B9AEA2; }
+.dread .arch img { filter: contrast(1.25) brightness(0.85); }
+
+.dread .hero-img {
+  inset: 0;
+  width: 100%;
+  object-position: 50% 12%;
+  mask-image: linear-gradient(to bottom, #000 38%, transparent 96%);
+  mask-composite: add;
+  filter: saturate(0.42) contrast(1.18) brightness(0.8);
+  animation: surface 2.6s cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
+}
+.dread .hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--color-void) 4%, transparent 62%),
+    linear-gradient(78deg, color-mix(in srgb, var(--color-void) 88%, transparent) 8%, transparent 52%);
+}
+.dread .hero-inner { min-height: min(56rem, calc(100svh - 4.5rem)); justify-content: flex-end; padding-block: 5rem 4rem; }
+.dread .hero h1 { max-width: none; font-size: clamp(4rem, 12.5vw, 12rem); line-height: 0.78; }
+.dread .hero h1, .dread .hero-lede, .dread .hero .btn { animation: arrive 1.1s 0.5s ease-out backwards; }
+.dread .hero-lede { animation-delay: 0.8s; }
+.dread .hero .btn { animation-delay: 1s; }
+@keyframes surface { from { opacity: 0; transform: scale(1.09); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+
+.dread .join-band { background: #000; }
+.dread .join-band-img {
+  width: min(48%, 40rem);
+  object-position: 50% 0;
+  mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to bottom, #000 70%, transparent);
+  mask-composite: intersect;
+  filter: contrast(1.25) brightness(0.62);
+  /* Past the plate's paper margin. */
+  transform: scale(1.06);
+  transform-origin: 40% 50%;
+}
+.dread .join-band-inner { padding-block: 9rem; }
+.dread .join-band h2 { max-width: 8em; font-size: clamp(3.25rem, 7.5vw, 6.5rem); }
+
+@media (max-width: 767px) {
+  .dread .hero-img { height: 100%; object-position: 71% 0; }
+  .dread .hero-inner { min-height: calc(100svh - 4.5rem); padding: 5rem 1.5rem 2.5rem; }
+  .dread .hero h1 { font-size: clamp(4rem, 23vw, 7rem); }
+  .dread .join-band-img { width: 100%; height: 100vw; }
+  .dread .join-band-inner { padding-block: 0 4rem; }
+}
+
+.unfinished {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: 3rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+/* The writing page: a title, a page, and the dark. */
+.write-title {
+  width: 100%;
+  field-sizing: content;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-bone);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3rem, 8vw, 5.25rem);
+  line-height: 1;
+  /* The capitals stand taller than the line. */
+  padding-block: 0.16em 0.1em;
+}
+.write-title::placeholder { color: var(--color-line-hi); opacity: 1; }
+.write-title:focus { outline: none; }
+.write-page .text-editor, .write-page textarea.field { border-color: transparent; background: transparent; }
+.write-page .text-editor [role='toolbar'] { opacity: 0.75; transition: opacity 0.2s ease; }
+.write-page .text-editor:focus-within [role='toolbar'], .write-page .text-editor:hover [role='toolbar'] { opacity: 1; }
+.write-page .text-editor-body { max-height: none; overflow: visible; font-size: 1.25rem; }
+.write-page .text-editor-body .ProseMirror { padding-inline: 0; }
+.write-page .text-editor-body .ProseMirror p { font-size: inherit; }
+.write-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1rem;
+  background: linear-gradient(to top, var(--color-void) 75%, transparent);
+}
+
+/* Pages dissolve through the dark instead of blinking. Browsers without this just load. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 160ms ease-in both sink; }
+::view-transition-new(root) { animation: 320ms 80ms ease-out both rise; }
+.site-header { view-transition-name: site-header; }
+@keyframes sink { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .dread .hero-img, .dread .hero h1, .dread .hero-lede, .dread .hero .btn { animation: none; }
+}
+
 /* The join band runs straight into the footer. */
 main:has(.join-band:not(.hidden)) { padding-bottom: 0; }
 main:has(.join-band:not(.hidden)) + footer { margin-top: 0; }

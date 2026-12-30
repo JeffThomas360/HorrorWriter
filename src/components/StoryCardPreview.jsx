@@ -33,8 +33,8 @@ export default function StoryCardPreview({
   }
 
   return (
-    <div className="flex items-start gap-6 lg:flex-col lg:gap-8">
-      <div className="w-[9.5rem] shrink-0 sm:w-52 lg:w-72">
+    <div className="flex items-start gap-6 sm:gap-10">
+      <div className="w-[9.5rem] shrink-0 sm:w-56">
         <BookCover story={story} preview />
       </div>
 

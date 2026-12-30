@@ -59,6 +59,14 @@ describe('palette', () => {
     expect(contrast(token(text), token(ground))).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('the black look (html.dread) keeps text and buttons readable too', () => {
+    const block = css().match(/html\.dread \{([^}]+)\}/)[1]
+    const dark = (name) => block.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? token(name)
+    for (const t of TEXT) for (const g of GROUNDS) expect(contrast(dark(t), dark(g))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(dark('void'), dark('ember'))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(dark('bone'), dark('blood'))).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('button labels are readable on their fills', () => {
     expect(contrast(token('void'), token('ember'))).toBeGreaterThanOrEqual(4.5)
     expect(contrast(token('bone'), token('blood'))).toBeGreaterThanOrEqual(4.5)

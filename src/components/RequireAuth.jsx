@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useAuth } from './AuthContext'
+import { openSignin } from '../lib/openSignin'
 
 /**
  * Wraps a route that requires the visitor to be signed in. If the auth
@@ -12,7 +13,7 @@ export default function RequireAuth({ children }) {
 
   useEffect(() => {
     if (!isLoading && !user) {
-      window.dispatchEvent(new CustomEvent('open-signin'))
+      openSignin()
     }
   }, [isLoading, user])
 
@@ -27,13 +28,13 @@ export default function RequireAuth({ children }) {
   if (!user) {
     return (
       <section className="flex min-h-[50vh] flex-col items-start justify-center">
-        <h2 className="text-5xl sm:text-6xl mb-4">Sign in required</h2>
-        <p className="text-lg mb-7">You need to be signed in to view this page.</p>
+        <h2 className="text-5xl sm:text-6xl mb-4">Members only from here</h2>
+        <p className="text-lg mb-7">Joining is free. You’ll come straight back to this page.</p>
         <button
           className="btn btn-primary btn-lg"
-          onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
+          onClick={() => openSignin()}
         >
-          Sign In
+          Join or sign in
         </button>
       </section>
     )

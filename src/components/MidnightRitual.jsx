@@ -27,6 +27,7 @@ import {
   fetchEntryCounts,
 } from '../lib/ritualDraft'
 import { noteStep } from '../lib/steps'
+import { openSignin } from '../lib/openSignin'
 
 const ROTATING_FALLBACK_PROMPTS = [
   'The astronomer realized the stars were not burning out—something vast was standing between the telescope and the sky.',
@@ -92,6 +93,13 @@ function MidnightRitual() {
       .then((prompts) => {
         if (!alive) return
         const list = prompts || []
+        // Anything typed before the real prompts arrived was kept under a stand-in's name.
+        list.forEach((p, i) => {
+          const early = readLocalDraft(`channel-${i}`)
+          if (!early || readLocalDraft(p.id) !== null) return
+          writeLocalDraft(p.id, early)
+          clearLocalDraft(`channel-${i}`)
+        })
         setActivePrompts(list)
         const requestedPrompt = typeof window !== 'undefined' && window.location?.search
           ? new URLSearchParams(window.location.search).get('prompt')
@@ -221,7 +229,7 @@ function MidnightRitual() {
     if (activeChannel.isDbPrompt && !user) {
       writeLocalDraft(activeChannel.id, text)
       setSaveAfterSignin(activeChannel.id)
-      window.dispatchEvent(new CustomEvent('open-signin'))
+      openSignin()
       setStatus({ kind: 'needs-signin' })
       return
     }
@@ -237,7 +245,7 @@ function MidnightRitual() {
     if (!user) {
       writeLocalDraft(activeChannel.id, text)
       setSaveAfterSignin(activeChannel.id)
-      window.dispatchEvent(new CustomEvent('open-signin'))
+      openSignin()
       setStatus({ kind: 'needs-signin', message: 'Sign in to publish your story for critique. Your draft is kept on this device.' })
       return
     }
@@ -294,7 +302,7 @@ function MidnightRitual() {
           <p className="text-[var(--color-ash)] mb-6">
             {activeChannel.showLiveSince
               ? `Live since ${formatSlot(activeChannel.goes_live_at)}. `
-              : 'A new writing prompt every week. '}
+              : ''}
             {`${MIN_WORDS} to ${WORD_LIMIT} words to publish.`}
             {activeChannelIndex === 0 && nextUnlock && ` Next: ${formatSlot(nextUnlock)}.`}
           </p>
@@ -308,7 +316,7 @@ function MidnightRitual() {
               {isWriting ? 'Close the editor' : 'Write your response'}
             </button>
             <p className="text-[var(--color-ash)] max-w-xs text-xs">
-              Written by a human. Save private drafts to your account or publish for critique in the Forum.
+              Yours, not a machine’s. Keep it private, or post it and be told the truth.
             </p>
           </div>
 

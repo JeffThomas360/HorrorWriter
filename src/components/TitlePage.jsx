@@ -30,7 +30,7 @@ export default function TitlePage({ title = '', book, className = '', children }
         {book && (
           <div
             className={`arch book-${COVERS.includes(book.cover) ? book.cover : 'blood'} aspect-[3/4] w-48 shrink-0 md:w-[17rem] md:rounded-b-none! lg:w-[23rem]`}
-            style={{ background: 'var(--book)' }}
+            style={{ background: 'var(--book)', viewTransitionName: 'story-plate' }}
           >
             <img src={coverPlate(book.id).src} width="440" height="600" alt="" fetchPriority="high" className="scale-105" />
           </div>
