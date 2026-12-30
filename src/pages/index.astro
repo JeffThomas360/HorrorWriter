@@ -10,7 +10,7 @@ import { supabase } from '../supabaseClient';
 import { buildWebSiteSchema } from '../lib/seo';
 import { isPlaywrightTest } from '../lib/testMode';
 import BookCover from '../components/BookCover.jsx';
-import { ART } from '../lib/coverArt';
+import { ART, shelfPlates } from '../lib/coverArt';
 
 const websiteSchema = buildWebSiteSchema({
   url: 'https://horrorwriter.org',
@@ -70,6 +70,9 @@ try {
   console.error('Error fetching latest threads:', e);
 }
 
+// The shelf's engravings, so no book shares one with its neighbours.
+const plates = shelfPlates(stories);
+
 // Where supabase-js keeps the session; the hero reads it to step aside for members.
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL;
 const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0] + '-auth-token' : null;
@@ -116,7 +119,7 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
         <a href="/library/" class="link">See every story</a>
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-10 sm:gap-x-8">
-        {stories.map((s) => <BookCover story={s} />)}
+        {stories.map((s, i) => <BookCover story={s} plate={plates[i]} />)}
       </div>
       <p class="mt-12">
         Read one and tell the writer what you thought.{' '}

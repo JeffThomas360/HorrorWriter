@@ -42,7 +42,7 @@
 }
 
 html {
-  /* .bleed is 100vw wide, which includes the scrollbar. */
+  /* On wide screens .bleed runs under the scrollbar. */
   overflow-x: clip;
   color-scheme: dark;
 }
@@ -58,10 +58,13 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* .bleed is sized from these two, and has to sit in the shell's full-width column. */
 main.shell {
-  max-width: 74rem;
+  --shell-max: 74rem;
+  --shell-pad: 1.5rem;
+  max-width: var(--shell-max);
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem var(--shell-pad);
 }
 
 .prose-book {
@@ -359,6 +362,16 @@ a:hover {
   font-size: 1.1875rem;
 }
 
+/* Badge emoji print in one ink, like the engravings, whichever emoji staff pick:
+   candle-toned for members, verdigris for staff. Colour emoji ignore `color`, so this
+   is a filter. */
+.badge-glyph {
+  filter: grayscale(1) contrast(0.8) brightness(1.3) sepia(0.85) saturate(1.7) hue-rotate(-12deg);
+}
+.mod-badge .badge-glyph {
+  filter: grayscale(1) contrast(0.8) brightness(1.3) sepia(0.85) saturate(1.2) hue-rotate(115deg);
+}
+
 /* A choice in a row of filters. Pair with aria-pressed. */
 .chip {
   min-height: 40px;
@@ -399,9 +412,15 @@ a:hover {
 /* ==========================================================================
    Pictures: full-bleed bands, arched frames, page mastheads
    ========================================================================== */
+/* Out to both edges of the page. Up to the shell's full width that only means its
+   padding, which keeps the scrollbar out of the sum: a plain 100vw counts it, and set
+   every band's text 7px left of the column on Windows. Past that width the band takes
+   the rest of the viewport too; its text is centred by then, so the scrollbar's share
+   no longer shows. */
 .bleed {
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  --bleed-past: max(0px, 100vw - var(--shell-max));
+  width: calc(100% + 2 * var(--shell-pad) + var(--bleed-past));
+  margin-inline: calc(-1 * var(--shell-pad) - var(--bleed-past) / 2);
 }
 
 /* A lancet-headed frame. The engraving is tinted by the garnet behind it. */

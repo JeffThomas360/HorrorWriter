@@ -51,6 +51,14 @@ test('a staff badge comes first, and stays apart from the ones that give no powe
   expect([...container.querySelectorAll('.mod-badge, .member-badge')].map((b) => b.className.split(' ')[0])).toEqual(['mod-badge', 'member-badge'])
 })
 
+// Colour emoji clash with the engravings; .badge-glyph prints them in one ink (global.css).
+test('every badge emoji, staff or not, is marked to print in the site ink', async () => {
+  const { container } = show(<NameBadges userId="boss" />)
+  await screen.findByText('Keeper')
+  await screen.findByText('Writer')
+  expect([...container.querySelectorAll('.badge-glyph')].map((g) => g.textContent)).toEqual(['🗝️', '🪶'])
+})
+
 test('in a list only the emoji shows, and the name is still there to hover or hear', async () => {
   show(<NameBadges userId="jc" compact />)
   expect(await screen.findByText('Writer')).toHaveClass('sr-only')

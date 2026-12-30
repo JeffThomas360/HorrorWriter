@@ -78,6 +78,21 @@ describe('palette', () => {
     }
   })
 
+  // 100vw counts the scrollbar: it set every band's text 7px left of the page column on Windows.
+  it('sizes full-width bands from the shell, never from a bare 100vw', () => {
+    const rule = css().match(/\n\.bleed\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/width:\s*calc\(100% \+ 2 \* var\(--shell-pad\)/)
+    expect(rule).not.toMatch(/width:\s*100vw/)
+    const shell = css().match(/\nmain\.shell\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(shell).toMatch(/max-width:\s*var\(--shell-max\)/)
+    expect(shell).toMatch(/padding:\s*\S+\s+var\(--shell-pad\)/)
+  })
+
+  it('prints badge emoji in one ink, with staff in their own', () => {
+    expect(css()).toMatch(/\n\.badge-glyph\s*\{\s*filter:\s*grayscale\(1\)/)
+    expect(css()).toMatch(/\n\.mod-badge \.badge-glyph\s*\{\s*filter:\s*grayscale\(1\)/)
+  })
+
   it('stops animate-pulse under prefers-reduced-motion', () => {
     const blocks = css().split(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/).slice(1)
     expect(blocks.some((b) => /\.animate-pulse\s*\{\s*animation:\s*none/.test(b.split(/\n\}/)[0]))).toBe(true)

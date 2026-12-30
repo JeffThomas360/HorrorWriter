@@ -9,7 +9,7 @@ export default function ModBadge({ role, compact = false }) {
   if (!badge) return null
   return (
     <span className="mod-badge whitespace-nowrap text-[var(--color-upside)]" title={`${badge.label}, site moderator`}>
-      <span aria-hidden="true">{badge.emoji}</span> {compact ? <span className="sr-only">{badge.label}</span> : badge.label}
+      <span aria-hidden="true" className="badge-glyph">{badge.emoji}</span> {compact ? <span className="sr-only">{badge.label}</span> : badge.label}
     </span>
   )
 }
