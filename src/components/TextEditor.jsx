@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useEditor, useEditorState, EditorContent } from '@tiptap/react'
 import { closeHistory, isHistoryTransaction, redoDepth, undoDepth } from '@tiptap/pm/history'
+import { Selection } from '@tiptap/pm/state'
 import { INPUT_RULES, editorExtensions, editorSchema } from '../lib/editorExtensions'
 import { docToMarkdown, markdownToDoc } from '../lib/editorMarkdown'
 import { dropBlankParagraphs, sliceOf, tidyPlainText } from '../lib/pastedText'
@@ -19,6 +20,8 @@ import { parseFileToMarkdown } from '../lib/fileParser'
  *
  * Text this box could not show without losing part of it (a table, a picture, raw HTML)
  * opens as plain Markdown instead.
+ *
+ * onReady(focus) says the box can be written in; `focus` puts the caret at the end of it.
  */
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -281,7 +284,14 @@ function sourceOf(transaction) {
   return ['paste', 'drop'].includes(transaction.getMeta('uiEvent')) ? 'pasted' : 'typed'
 }
 
-function VisualBox({ kind, marks, id, label, doc, onChange, placeholder, rows, disabled, takeFocus, splitProse }) {
+// TipTap keeps an empty line under a closing quote or list, to go on writing on, but only
+// from the first change. Text that opens the box needs it too.
+function roomBelow(doc) {
+  const { content, ...rest } = doc.toJSON()
+  return { ...rest, content: doc.lastChild.type.name === 'paragraph' ? content : [...content, { type: 'paragraph' }] }
+}
+
+function VisualBox({ kind, marks, id, label, doc, onChange, placeholder, rows, disabled, onReady, splitProse }) {
   const [sizeIndex, setSizeIndex] = useState(() => (kind === 'ritual' ? readSize() : DEFAULT_SIZE))
   const [linking, setLinking] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -294,11 +304,10 @@ function VisualBox({ kind, marks, id, label, doc, onChange, placeholder, rows, d
   const editor = useEditor({
     immediatelyRender: false,
     editable: !disabled,
-    autofocus: takeFocus ? 'end' : false,
     extensions,
     enableInputRules: INPUT_RULES,
     enablePasteRules: ['bold', 'italic', 'strike', 'link'],
-    content: doc.toJSON(),
+    content: roomBelow(doc),
     editorProps: {
       attributes: { ...(id && { id }), role: 'textbox', 'aria-multiline': 'true', 'aria-label': label || placeholder || 'Your text' },
       transformPasted: dropBlankParagraphs,
@@ -349,6 +358,17 @@ function VisualBox({ kind, marks, id, label, doc, onChange, placeholder, rows, d
     editor.chain().setMeta('addToHistory', !editor.isEmpty).setContent(doc.toJSON(), { emitUpdate: false }).run()
     written.markdown = docToMarkdown(editor.state.doc)
   }, [editor, doc, written])
+
+  // After the effect above, so that what is handed over is up to date.
+  useEffect(() => {
+    if (!editor) return
+    // Not TipTap's focus(), which waits for the next frame: keys pressed until then are lost.
+    onReady?.(() => {
+      const { state, view } = editor
+      view.dispatch(state.tr.setSelection(Selection.atEnd(state.doc)).scrollIntoView())
+      view.focus()
+    })
+  }, [editor])
 
   useEffect(() => {
     // false: don't report an update. By default TipTap announces one here, on opening.
@@ -407,13 +427,16 @@ function VisualBox({ kind, marks, id, label, doc, onChange, placeholder, rows, d
   )
 }
 
-function PlainBox({ id, label, value, onChange, placeholder, rows, disabled }) {
+function PlainBox({ id, label, value, onChange, placeholder, rows, disabled, onReady }) {
+  const box = useRef(null)
+  useEffect(() => { onReady?.(() => box.current.focus()) }, [])
   return (
     <div className={`${BOX} ${disabled ? 'opacity-60' : ''}`}>
       <p className="rounded-t-md bg-[var(--color-surface)] px-5 py-3 text-sm text-[var(--color-ash)]">
         This text has a table, picture or web code the editor can’t show, so you’re seeing its Markdown. Nothing is lost.
       </p>
       <textarea
+        ref={box}
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value, classifyInput(e, value))}

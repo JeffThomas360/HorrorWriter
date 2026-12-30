@@ -39,6 +39,26 @@ test.describe('Writing box', () => {
     expect((await posted).postDataJSON().content).toBe('1. The lamp\n2. The door\n\n- Cold\n- Dark');
   });
 
+  test('nothing typed is lost as the editor takes over from the plain box', async ({ page }) => {
+    // The editor's code comes late, in the middle of the typing.
+    await page.route('**/components/TextEditor.jsx*', async (route) => { await new Promise((r) => setTimeout(r, 500)); await route.continue(); });
+    await page.goto(thread);
+    await page.locator('textarea').click();
+    const box = page.getByRole('textbox', { name: 'Write your reply…' });
+    let typed = '';
+    const more = async (n) => {
+      for (let i = 0; i < n; i++) {
+        const letter = 'abcdefghij'[typed.length % 10];
+        await page.keyboard.type(letter);
+        typed += letter;
+      }
+    };
+    while (await page.locator('textarea').count()) await more(5);
+    await more(20);
+    await expect(box).toHaveAttribute('contenteditable', 'true');
+    await expect(box).toHaveText(typed);
+  });
+
   test('Quote quotes, and undo and redo step through it', async ({ page }) => {
     await page.goto(thread);
     const box = await visualBox(page, 'Write your reply…');

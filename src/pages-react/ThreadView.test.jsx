@@ -28,8 +28,10 @@ const steps = vi.hoisted(() => ({ noteStep: vi.fn() }))
 vi.mock('../lib/steps', () => steps)
 
 vi.mock('../components/NameBadges', () => ({ default: ({ userId, compact }) => <i data-testid="badges" data-user={userId} data-compact={!!compact} /> }))
-// The visual editor never arrives here, so the plain box that stands in for it is what is used.
-vi.mock('../components/TextEditor', () => ({ default: null }))
+// The visual editor is fetched when its box nears the screen. Here none ever does, so the plain
+// box that stands in for it is what is used. (Not a mocked module: when two boxes ask for one
+// at the same moment, vitest gives the second the real thing.)
+vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
 const { default: ThreadView } = await import('./ThreadView')
 
 const post = (id, over = {}) => ({
@@ -171,4 +173,61 @@ test('marks are coloured in workshop and Ritual critiques, and nowhere else', as
     post('c1', { parent_post_id: 'entry', content: line, created_at: '2026-11-03T00:00:00Z' }),
   ])
   expect(await coloured()).toEqual([false, true])
+})
+
+// Selecting words offers to quote them (QuoteSelection.jsx).
+const pick = async (words) => {
+  Range.prototype.getClientRects = () => []
+  getSelection().selectAllChildren(await screen.findByText(words))
+  fireEvent(document, new Event('selectionchange'))
+}
+
+test('quoting a Ritual entry adds to its own unposted critique and leaves the others alone', async () => {
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('one', { title: 'Paper', content: 'It wrote back.', created_at: '2026-11-02T00:00:00Z' }),
+    post('two', { title: 'Glass', content: 'She saw it first.', created_at: '2026-11-03T00:00:00Z' }),
+  ])
+  const box = () => screen.getByRole('textbox')
+  const buttons = await screen.findAllByRole('button', { name: 'Critique this entry' })
+  fireEvent.click(buttons[0])
+  fireEvent.change(box(), { target: { value: 'On Paper.' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Critique this entry' }))
+  fireEvent.change(box(), { target: { value: 'On Glass.' } })
+
+  await pick('It wrote back.')
+  fireEvent.click(await screen.findByRole('button', { name: 'Quote in critique' }))
+  await waitFor(() => expect(box()).toHaveValue('On Paper.\n\n> It wrote back.'))
+  fireEvent.click(screen.getByRole('button', { name: 'Critique this entry' }))
+  expect(box()).toHaveValue('On Glass.')
+
+  // The box asked for is the one that opens, whichever is open by now.
+  fireEvent.click(screen.getByRole('button', { name: 'Go to critique' }))
+  expect(box()).toHaveValue('On Paper.\n\n> It wrote back.')
+})
+
+test('the opening post of a workshop thread can be quoted in a reply; ordinary talk is not', async () => {
+  const posts = [post('p1', { content: 'The lamp went out.' }), post('p2', { content: 'Nice.' })]
+  show(thread({ category_id: 'crypt' }), posts)
+  await pick('The lamp went out.')
+  fireEvent.click(await screen.findByRole('button', { name: 'Quote in reply' }))
+  await waitFor(() => expect(screen.getByPlaceholderText('Write your reply…')).toHaveValue('> The lamp went out.'))
+  await pick('Nice.')
+  await new Promise((r) => setTimeout(r, 300))
+  expect(screen.queryByRole('button', { name: 'Quote in reply' })).toBeNull()
+  cleanup()
+  show(thread(), posts)
+  await pick('The lamp went out.')
+  await new Promise((r) => setTimeout(r, 300))
+  expect(screen.queryByRole('button', { name: 'Quote in reply' })).toBeNull()
+})
+
+test('your own entry is not offered as a quote', async () => {
+  show(thread({ category_id: 'rituals', prompt_id: 'pr1', author_id: null, profiles: null }), [
+    post('op', { author_id: null, profiles: null }),
+    post('mine', { title: 'Paper', author_id: 'u1', content: 'It wrote back.' }),
+  ])
+  await pick('It wrote back.')
+  await new Promise((r) => setTimeout(r, 300))
+  expect(screen.queryByRole('button', { name: 'Quote in critique' })).toBeNull()
 })

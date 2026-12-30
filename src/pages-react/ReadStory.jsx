@@ -12,6 +12,7 @@ import { withProviders } from '../components/Providers'
 import InlineModControls from '../components/mod/InlineModControls'
 import TextEditor from '../components/LazyTextEditor'
 import StoryMarkdown, { dropCapClass } from '../components/StoryMarkdown'
+import QuoteSelection from '../components/QuoteSelection'
 import KindleReader, { useKindlePrefs } from '../components/KindleReader'
 import ShareBar from '../components/ShareBar'
 import LoadError from '../components/LoadError'
@@ -28,6 +29,7 @@ import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
 import { noteStep } from '../lib/steps'
 import { clearDraft, draftText, keepDraft } from '../lib/draftAutosave'
+import { addQuote, goToBox } from '../lib/critiqueBox'
 
 const QUIET_BTN = 'min-h-10 rounded-full px-3 text-[var(--color-ash)] hover:text-[var(--color-ember)] cursor-pointer disabled:opacity-50'
 
@@ -212,6 +214,12 @@ function ReadStory({ id, initialBook }) {
     commentMutation.mutate(commentContent)
   }
 
+  const writeCritique = (text) => {
+    setCommentContent(text)
+    keepDraft(draftKey, text)
+    noteStep(userId, 'critique', 'started')
+  }
+
   // Only a definite "no such row" is Not found. A failed re-read keeps the
   // server-rendered story on screen; with nothing to show, offer a retry.
   const notFound = isMissingRow(queryError)
@@ -249,6 +257,11 @@ function ReadStory({ id, initialBook }) {
   const tombstone = isTombstone(book)
   const title = tombstone ? TOMBSTONE_TEXT : book.title
   const dropCap = dropCapClass(book.content)
+  const quoting = {
+    enabled: Boolean(userId) && !isOwner && !isSubmitting,
+    onQuote: (quote) => writeCritique(addQuote(commentContent, quote)),
+    onGoTo: () => { setIsKindleMode(false); goToBox('critique-box') },
+  }
 
   if (isKindleMode) {
     return (
@@ -266,7 +279,11 @@ function ReadStory({ id, initialBook }) {
         footerLeft={storyAuthorLabel(book)}
         wordCount={book?.content?.trim().split(/\s+/).length || 0}
       >
-        {tombstone ? null : <div className={dropCap}><StoryMarkdown content={book?.content} /></div>}
+        {tombstone ? null : (
+          <QuoteSelection {...quoting}>
+            <div className={dropCap}><StoryMarkdown content={book?.content} /></div>
+          </QuoteSelection>
+        )}
       </KindleReader>
     )
   }
@@ -375,14 +392,16 @@ function ReadStory({ id, initialBook }) {
 
               {/* Paragraphs carry their own font-family in the shared prose styles;
                   here they take the reader's saved font from the article. */}
-              <article
-                className={`prose-book prose mb-14! [&_p]:[font-family:inherit]! kindle-font-${kindle.font} kindle-leading-${kindle.spacing} ${
-                  kindle.format === 'novel' ? 'format-novel' : ''
-                } ${dropCap}`}
-                style={{ fontSize: `${kindle.size}px` }}
-              >
-                <StoryMarkdown content={book?.content} />
-              </article>
+              <QuoteSelection {...quoting}>
+                <article
+                  className={`prose-book prose mb-14! [&_p]:[font-family:inherit]! kindle-font-${kindle.font} kindle-leading-${kindle.spacing} ${
+                    kindle.format === 'novel' ? 'format-novel' : ''
+                  } ${dropCap}`}
+                  style={{ fontSize: `${kindle.size}px` }}
+                >
+                  <StoryMarkdown content={book?.content} />
+                </article>
+              </QuoteSelection>
 
               {/* Series part navigation at the end of the story */}
               {seriesContext && (prevSeriesPart || nextSeriesPart) && (
@@ -518,13 +537,10 @@ function ReadStory({ id, initialBook }) {
                 {!isOwner && <CritiqueGuide text={commentContent} />}
                 <div className="mb-5">
                   <TextEditor
+                    id="critique-box"
                     marks
                     value={commentContent}
-                    onChange={(text) => {
-                      setCommentContent(text)
-                      keepDraft(draftKey, text)
-                      noteStep(session.user.id, 'critique', 'started')
-                    }}
+                    onChange={writeCritique}
                     placeholder="What worked, what didn’t, and one thing to try…"
                     rows={5}
                     disabled={isSubmitting}
