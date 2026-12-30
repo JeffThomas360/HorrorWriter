@@ -6,6 +6,7 @@ export const prerender = false;
 import MainLayout from '../layouts/MainLayout.astro';
 import StructuredData from '../components/StructuredData.astro';
 import MidnightRitual from '../components/MidnightRitual.jsx';
+import UnfinishedStory from '../components/UnfinishedStory.jsx';
 import { supabase } from '../supabaseClient';
 import { buildWebSiteSchema } from '../lib/seo';
 import { isPlaywrightTest } from '../lib/testMode';
@@ -78,7 +79,7 @@ const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || import.meta.env.VITE_
 const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0] + '-auth-token' : null;
 ---
 
-<MainLayout title="Horror Writer — Horror Fiction Community, Critique & Prompts" description="A community for serious horror writers: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.">
+<MainLayout dread title="Horror Writer — Horror Fiction Community, Critique & Prompts" description="A community for serious horror writers: publish stories in The Library, get real critique in the Forum, and write to dark-fiction prompts.">
   <StructuredData data={websiteSchema} />
 
   <!--
@@ -88,12 +89,12 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
     running (the 2026-09-06 CSP outage left the landing page with no call to action).
   -->
   <section id="home-hero" class="hero bleed">
-    <img class="hero-img" src={ART.nightmare.src} srcset={`${ART.nightmare.small} 900w, ${ART.nightmare.src} 1800w`} sizes="(max-width: 767px) 100vw, 74vw" width={ART.nightmare.w} height={ART.nightmare.h} alt="Henry Fuseli's painting The Nightmare: a sleeping woman in white, a demon crouched on her chest, and a horse's head pushing through a dark red curtain." fetchpriority="high" />
+    <img class="hero-img" src={ART.nightmare.src} srcset={`${ART.nightmare.small} 900w, ${ART.nightmare.src} 1800w`} sizes="100vw" width={ART.nightmare.w} height={ART.nightmare.h} alt="Henry Fuseli's painting The Nightmare: a sleeping woman in white, a demon crouched on her chest, and a horse's head pushing through a dark red curtain." fetchpriority="high" />
     <div class="hero-inner">
-      <h1>Write the stories that keep them up at night.</h1>
+      <h1>No one is coming.</h1>
       <p class="hero-lede">
-        A free circle for horror writers. Answer a weekly prompt, post your pages
-        for honest critique, and read what other writers left in the dark.
+        So write it down. A free place for horror writers: a prompt to begin with,
+        and readers who will tell you the truth about your pages.
       </p>
       <button id="cta-join" class="btn btn-primary btn-lg">Join free and start writing</button>
     </div>
@@ -108,6 +109,8 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
       // The hero simply stays.
     }
   </script>
+
+  <UnfinishedStory client:load />
 
   <!-- The Midnight Ritual -->
   <MidnightRitual client:load />
@@ -150,10 +153,10 @@ const sessionKey = supabaseUrl ? 'sb-' + supabaseUrl.split('//')[1].split('.')[0
 
   <!-- Same rule as the hero: visible from the server, hidden for members. -->
   <section id="home-join" class="join-band bleed">
-    <img class="join-band-img" src={ART.vampire.src} width={ART.vampire.w} height={ART.vampire.h} alt="" loading="lazy" />
+    <img class="join-band-img" src={ART.reason.src} width="440" height="600" alt="" loading="lazy" />
     <div class="join-band-inner">
-      <h2 class="mb-5">Pull up a chair. Bring your pages.</h2>
-      <p class="text-lg mb-7">No cost. No algorithm deciding who sees you. Just other writers and a blank page.</p>
+      <h2 class="mb-5">You will not be saved.<br />You will be read.</h2>
+      <p class="text-lg mb-7">It costs nothing. No algorithm, no ads. Other writers, and a blank page.</p>
       <button id="cta-join-closing" class="btn btn-primary btn-lg">Join free and start writing</button>
     </div>
   </section>

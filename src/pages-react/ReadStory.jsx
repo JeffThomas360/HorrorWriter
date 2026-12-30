@@ -27,16 +27,17 @@ import { storyPath } from '../lib/urls'
 import CritiqueGuide from '../components/CritiqueGuide'
 import { firstCritiqueErrorText } from '../lib/critiqueRules'
 import { noteStep } from '../lib/steps'
+import { openSignin } from '../lib/openSignin'
 import { clearDraft, draftText, keepDraft } from '../lib/draftAutosave'
 
 const QUIET_BTN = 'min-h-10 rounded-full px-3 text-[var(--color-ash)] hover:text-[var(--color-ember)] cursor-pointer disabled:opacity-50'
 
 const CRITIQUE_FOCUS_LABELS = {
-  hook: 'First 250 Words / Hook',
-  atmosphere: 'Atmosphere & Dread',
-  pacing: 'Pacing & Plot Twist',
-  proofreading: 'Proofreading & Polish',
-  readonly: 'Read Only / General Feedback',
+  hook: 'The opening',
+  atmosphere: 'The dread',
+  pacing: 'Pacing and the twist',
+  proofreading: 'Spelling and grammar',
+  readonly: 'Whatever you thought',
 }
 
 function initials(handle) {
@@ -541,7 +542,7 @@ function ReadStory({ id, initialBook }) {
               <button
                 type="button"
                 className="btn btn-primary mt-8"
-                onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}
+                onClick={() => openSignin()}
               >
                 Sign in to critique
               </button>

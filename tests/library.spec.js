@@ -39,7 +39,7 @@ test.describe('Library Flows', () => {
     await page.goto('/library/publish');
 
     // Verify page title
-    await expect(page.locator('h1.title')).toContainText('Publish a story', { ignoreCase: true });
+    await expect(page.getByRole('heading', { level: 1, name: 'Write a story' })).toBeVisible();
 
     // Set up request listener before clicking submit
     const requestPromise = page.waitForRequest(req => 
@@ -47,9 +47,10 @@ test.describe('Library Flows', () => {
     );
 
     // Fill form fields
-    await page.getByPlaceholder('The Music of Erich Zann').fill('The Fall of the House of Usher');
-    await page.getByPlaceholder("In the Rue d'Auseil").fill('An eerie story about family decay.');
+    await page.getByRole('textbox', { name: 'Story title' }).fill('The Fall of the House of Usher');
     await page.getByRole('textbox', { name: 'Story manuscript' }).fill(STORY);
+    await page.getByRole('button', { name: 'It’s finished' }).click();
+    await page.getByPlaceholder("In the Rue d'Auseil").fill('An eerie story about family decay.');
 
     // Submit form
     await page.getByRole('checkbox', { name: /I wrote this myself/i }).check();
@@ -95,9 +96,10 @@ test.describe('Library Flows', () => {
     await page.goto('/library/publish');
 
     // Fill form fields
-    await page.getByPlaceholder('The Music of Erich Zann').fill('Failed Story');
-    await page.getByPlaceholder("In the Rue d'Auseil").fill('This will not save.');
+    await page.getByRole('textbox', { name: 'Story title' }).fill('Failed Story');
     await page.getByRole('textbox', { name: 'Story manuscript' }).fill(STORY);
+    await page.getByRole('button', { name: 'It’s finished' }).click();
+    await page.getByPlaceholder("In the Rue d'Auseil").fill('This will not save.');
 
     // Submit
     await page.getByRole('checkbox', { name: /I wrote this myself/i }).check();
@@ -141,11 +143,11 @@ test.describe('Library Flows', () => {
     await setupMockAuth(page);
     await page.goto('/library/publish');
 
-    await page.getByLabel('Part of a series?').selectOption({ label: MOCK_SERIES[0].title });
-
-    await page.getByPlaceholder('The Music of Erich Zann').fill('A Sequel');
-    await page.getByPlaceholder("In the Rue d'Auseil").fill('Continuing the descent.');
+    await page.getByRole('textbox', { name: 'Story title' }).fill('A Sequel');
     await page.getByRole('textbox', { name: 'Story manuscript' }).fill(STORY);
+    await page.getByRole('button', { name: 'It’s finished' }).click();
+    await page.getByPlaceholder("In the Rue d'Auseil").fill('Continuing the descent.');
+    await page.getByLabel('Part of a series?').selectOption({ label: MOCK_SERIES[0].title });
 
     const seriesRequestPromise = page.waitForRequest(req =>
       req.url().includes('/rest/v1/series_books') && req.method() === 'POST'

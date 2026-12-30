@@ -10,6 +10,7 @@ import SealedLetter from '../components/SealedLetter'
 import { filterOneExamplePerGroup } from '../lib/storyHelpers'
 import { readMinutes } from '../lib/readMinutes'
 import { seriesPath } from '../lib/urls'
+import { openSignin } from '../lib/openSignin'
 
 function Library() {
   const { session } = useAuth()
@@ -158,7 +159,7 @@ function Library() {
             <a href="/library/publish/" className="btn btn-primary">Publish a story</a>
           </div>
         ) : (
-          <button type="button" className="btn" onClick={() => window.dispatchEvent(new CustomEvent('open-signin'))}>Sign in to publish</button>
+          <button type="button" className="btn" onClick={() => openSignin()}>Sign in to publish</button>
         )}
       </div>
 
