@@ -53,6 +53,16 @@ describe('opening', () => {
     }
   })
 
+  test('a draft that ends in a quote or a list has an empty line under it to go on from', async () => {
+    for (const value of ['> A', '- A']) {
+      const { box, text } = await open({ value })
+      expect(box.lastElementChild.outerHTML).toMatch(/^<p\b/)
+      expect(box.lastElementChild).toHaveTextContent('')
+      expect(text()).toBe(value)
+      cleanup()
+    }
+  })
+
   test('a disabled box cannot be typed in', async () => {
     const { box } = await open({ disabled: true })
     expect(box).toHaveAttribute('contenteditable', 'false')
